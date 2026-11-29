@@ -2,1580 +2,638 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AeroCast-TH | Ground-Truth METAR Verification</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <style>
-    :root {
-      --bg: #090d16;
-      --card-bg: #131a29;
-      --card-border: #1f2a40;
-      --text: #e1e7f5;
-      --text-dim: #8b9bb4;
-      --accent-cyan: #00e5ff;
-      --accent-green: #00e676;
-      --accent-amber: #ffab00;
-      --accent-red: #ff1744;
-      --accent-magenta: #d500f9;
-      --font-mono: "SF Mono", "Consolas", "Courier New", monospace;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 40px;
-    }
-    header {
-      background: #0d1424;
-      border-bottom: 1px solid var(--card-border);
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.5px;
-      color: #fff;
-    }
-    .brand-logo {
-      height: 38px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.45));
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .brand-logo:hover {
-      transform: scale(1.08);
-    }
-    .brand-sub {
-      font-size: 0.68rem;
-      background: #0284c7;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: #fff;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .nav-btn {
-      background: #1e293b;
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 6px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-    .dashboard-header {
-      margin-bottom: 14px;
-    }
-    .dashboard-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .dashboard-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-      margin-top: 2px;
-    }
-    .source-strip {
-      background: #0d1424;
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-    }
-    .live-dot {
-      color: var(--accent-green);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Active Station TAF Card */
-    .taf-card {
-      background: #0b1120;
-      border: 1px solid #0284c7;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .taf-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .taf-station-title {
-      font-weight: 800;
-      font-size: 0.88rem;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .taf-cycle-badge {
-      font-size: 0.68rem;
-      background: rgba(2, 132, 199, 0.2);
-      border: 1px solid #0284c7;
-      color: var(--accent-cyan);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-weight: 700;
-    }
-    .taf-text-box {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      line-height: 1.45;
-      background: #060913;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #bae6fd;
-      word-break: break-all;
-    }
-    .taf-meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 0.68rem;
-      color: var(--text-dim);
-      font-family: var(--font-mono);
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .kpi-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .kpi-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .kpi-val {
-      font-family: var(--font-mono);
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-    .kpi-sub {
-      font-size: 0.65rem;
-      color: var(--text-dim);
-    }
-
-    /* Section Card */
-    .section-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-    .section-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-dim);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Filter Bar */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    .filter-select {
-      background: #0d1424;
-      border: 1px solid var(--accent-cyan);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-    .btn-refresh {
-      background: #1e293b;
-      border: 1px solid var(--card-border);
-      color: #fff;
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-left: auto;
-      transition: background 0.15s;
-    }
-    .btn-refresh:active {
-      background: #334155;
-    }
-
-    /* Table Styles */
-    .table-responsive {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-    }
-    .log-table th {
-      text-align: left;
-      padding: 8px 6px;
-      color: var(--text-dim);
-      border-bottom: 1px solid var(--card-border);
-      font-weight: 600;
-      font-size: 0.72rem;
-    }
-    .log-table td {
-      padding: 10px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      vertical-align: top;
-    }
-
-    /* Badges */
-    .badge-vmc {
-      background: rgba(0, 230, 118, 0.12);
-      border: 1px solid var(--accent-green);
-      color: var(--accent-green);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 0.68rem;
-      display: inline-block;
-    }
-    .badge-rain {
-      background: rgba(255, 23, 68, 0.15);
-      border: 1px solid var(--accent-red);
-      color: var(--accent-red);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 800;
-      font-size: 0.68rem;
-      display: inline-block;
-    }
-    .badge-mist {
-      background: rgba(255, 171, 0, 0.12);
-      border: 1px solid var(--accent-amber);
-      color: var(--accent-amber);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 0.68rem;
-      display: inline-block;
-    }
-    .badge-hit {
-      background: rgba(0, 230, 118, 0.15);
-      border: 1px solid var(--accent-green);
-      color: var(--accent-green);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 800;
-      font-size: 0.68rem;
-      display: inline-block;
-    }
-    .badge-rescued {
-      background: rgba(0, 229, 255, 0.15);
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 800;
-      font-size: 0.68rem;
-      display: inline-block;
-      margin-top: 3px;
-    }
-    .badge-deficit {
-      background: rgba(255, 23, 68, 0.2);
-      border: 1px solid var(--accent-red);
-      color: var(--accent-red);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 800;
-      font-size: 0.68rem;
-      display: inline-block;
-    }
-
-    .raw-metar-quote {
-      color: #94a3b8;
-      font-size: 0.72rem;
-      line-height: 1.35;
-      background: #090d15;
-      padding: 6px 8px;
-      border-radius: 4px;
-      word-break: break-all;
-    }
-    .taf-segment {
-      color: var(--accent-cyan);
-      font-size: 0.68rem;
-      margin-top: 2px;
-    }
-  </style>
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-
-  <header>
-    <div class="brand">
-      <span class="brand-title">AeroCast-TH</span>
-      <img src="logo.png" class="brand-logo" alt="AeroCast Mascot Logo">
-      <span class="brand-sub">GROUND-TRUTH METAR AUDIT</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="logo.png" class="brand-logo" width="34" height="38" alt="AeroCast-TH Logo">
+        <span class="brand-title">AeroCast-TH</span>
+        <span class="brand-pill info">TAF SKILL AUDIT</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" id="btnNavCockpit" class="nav-pill primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/><line x1="9" y1="12" x2="21" y2="12"/></svg>
+          Tactical Cockpit
+        </a>
+        <a href="/api/archive_csv" id="btnExportArchiveCsv" target="_blank" class="nav-pill export" title="Download Historical METAR/TAF Archive CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export History CSV
+        </a>
+      </nav>
+      <div class="clock-group">
+        <div class="clock-utc" id="clockUtc">--:--:-- UTC</div>
+        <div class="clock-lt" id="clockLt">--:--:-- BKK (UTC+7)</div>
+      </div>
     </div>
-    <a href="index.html" class="nav-btn">&#8592; Tactical Radar View</a>
   </header>
 
-  <div class="container">
-
-    <div class="dashboard-header">
-      <div class="dashboard-title">Official METAR Audit & Accuracy Verification</div>
-      <div class="dashboard-subtitle">
-        Ground-truth verification of AeroCast predictions and active station TAFs against real airport METAR/SPECI observations.
-      </div>
-    </div>
-
-    <!-- Airport Selector & Controls -->
-    <div class="filter-bar">
-      <label style="font-size:0.75rem; color:var(--text-dim); font-weight:700;">Select Airport:</label>
-      <select id="airportSelect" class="filter-select" onchange="onAirportChange(this.value)">
-        <optgroup label="Bangkok">
+  <main class="page-shell">
+    <!-- Station Selector & Sync Toolbar -->
+    <section class="control-toolbar" aria-label="Station Verification Controls">
+      <div class="station-controls">
+        <select id="airportSelect" class="station-select" aria-label="Select Thai Airport" onchange="onAirportChange(this.value)">
           <option value="VTBD" selected>VTBD | Don Mueang (DMK)</option>
-          <option value="VTBS">VTBS | Suvarnabhumi (BKK)</option>
-        </optgroup>
-        <optgroup label="Northern Region">
-          <option value="VTCC">VTCC | Chiang Mai (CNX)</option>
-          <option value="VTCT">VTCT | Chiang Rai (CEI)</option>
-          <option value="VTCN">VTCN | Nan Nakhon (NNT)</option>
-          <option value="VTCL">VTCL | Lampang (LPT)</option>
-          <option value="VTPP">VTPP | Phitsanulok (PHS)</option>
-        </optgroup>
-        <optgroup label="Northeastern Region (Isan)">
-          <option value="VTUK">VTUK | Khon Kaen (KKC)</option>
-          <option value="VTUD">VTUD | Udon Thani (UTH)</option>
-          <option value="VTUU">VTUU | Ubon Ratchathani (UBP)</option>
-          <option value="VTUV">VTUV | Roi Et (ROI)</option>
-          <option value="VTUO">VTUO | Buriram (BFV)</option>
-          <option value="VTUL">VTUL | Loei (LOE)</option>
-          <option value="VTUI">VTUI | Sakon Nakhon (SNO)</option>
-          <option value="VTUW">VTUW | Nakhon Phanom (KOP)</option>
-        </optgroup>
-        <optgroup label="Southern Region">
-          <option value="VTPH">VTPH | Hua Hin (HHQ)</option>
-          <option value="VTSP">VTSP | Phuket (HKT)</option>
-          <option value="VTSG">VTSG | Krabi (KBV)</option>
-          <option value="VTSS">VTSS | Hat Yai (HDY)</option>
-          <option value="VTSB">VTSB | Surat Thani (URT)</option>
-          <option value="VTSM">VTSM | Koh Samui (USM)</option>
-          <option value="VTST">VTST | Trang (TST)</option>
-          <option value="VTSF">VTSF | Nakhon Si Thammarat (NST)</option>
-          <option value="VTSR">VTSR | Ranong (UNN)</option>
-          <option value="VTSE">VTSE | Chumphon (CJM)</option>
-          <option value="VTSC">VTSC | Narathiwat (NAW)</option>
-        </optgroup>
-      </select>
-
-      <button class="btn-refresh" onclick="onAirportChange(document.getElementById('airportSelect').value)">
-        &#8635; Fetch Live Station METARs
-      </button>
-    </div>
-
-    <!-- Active Station TAF Card -->
-    <div class="taf-card">
-      <div class="taf-card-header">
-        <span class="taf-station-title" id="activeTafStationTitle">ACTIVE STATION TAF: VTBD (Don Mueang)</span>
-        <span class="taf-cycle-badge" id="activeTafCycleBadge">2300Z CYCLE (VALID 1700/1806Z)</span>
+        </select>
+        <div class="quick-bases" id="quickBasesBar"></div>
       </div>
-      <div class="taf-text-box" id="activeTafRawText">
-        TAF VTBD 162300Z 1700/1806 10005KT 4000 BR FEW020 BECMG 1700/1702 9999 NSW BECMG 1705/1707 19005KT TEMPO 1708/1712 -TSRA FEW018CB SCT020 BKN080
+      <div class="sync-controls">
+        <span class="cadence-synced mono" id="streamSourceTag" style="color:var(--cyan);">Connecting...</span>
+        <button type="button" id="btnRefreshVerif" class="btn-action" onclick="onAirportChange(document.getElementById('airportSelect').value, true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh Station</span>
+        </button>
       </div>
-      <div class="taf-meta-row">
-        <span id="tafSourceTag">Feed: ICAO GTS Broadcast (NOAA AWC / TMD Aeromet)</span>
-        <span id="nextCycleCountdownTag">Next Official TAF: 0500Z Cycle (in 1h 45m)</span>
-      </div>
+    </section>
 
-      <!-- Decoded TAF Breakdown (NOAA TAF Card & FAA METAR Standard) -->
-      <div id="decodedTafBox" style="margin-top:10px; background:rgba(15, 23, 42, 0.6); border:1px solid rgba(56, 189, 248, 0.2); border-radius:6px; padding:10px; font-size:0.75rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-weight:700; color:var(--accent-cyan); text-transform:uppercase; letter-spacing:0.5px;">Decoded TAF Analysis (FAA / NOAA Standard)</span>
-          <span id="decodedActiveTag" style="color:var(--accent-green); font-weight:700; font-size:0.7rem;">&#9679; Active Groups Resolved</span>
+    <!-- Top 2-Column Overview: Station Active TAF + Real Contingency Skill KPIs -->
+    <div class="verif-top-grid">
+      <section class="card" aria-label="Active Station TAF">
+        <div class="card-header">
+          <span class="card-title" id="activeTafStationTitle">ACTIVE STATION TAF: VTBD</span>
+          <span class="badge info" id="activeTafCycleBadge">LOADING</span>
         </div>
-        <div id="decodedTafActiveRow" style="color:#e2e8f0; line-height:1.4; margin-bottom:6px;">
-          <!-- Active Prevailing & Active Fluctuations -->
+        <div class="raw-wx taf" id="activeTafRawText">Loading active station TAF...</div>
+        <div class="raw-meta">
+          <span id="tafSourceTag">Feed: ICAO GTS Network</span>
+          <span id="nextCycleCountdownTag">Next TAF: --</span>
         </div>
-        <div id="decodedTafGroupsList" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim); border-top:1px dashed rgba(255,255,255,0.1); padding-top:6px; line-height:1.5;">
-          <!-- Decoded Groups Breakdown -->
+        <div class="decoded-box" style="margin-top:8px;">
+          <div class="bulletin-head" style="margin-bottom:4px;">
+            <span class="bulletin-title" style="color:var(--cyan);">Decoded TAF Timeline</span>
+            <span class="bulletin-badge" id="decodedActiveTag">Resolving...</span>
+          </div>
+          <div id="decodedTafActiveRow"></div>
+          <div class="decoded-groups" id="decodedTafGroupsList"></div>
         </div>
-      </div>
+      </section>
+
+      <section class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;" aria-label="TAF Verification Skill Summary">
+        <div class="card-header" style="margin-bottom:0;">
+          <span class="card-title">Station 24h &amp; Fleet TAF Skill</span>
+          <span class="card-sub" id="observationCountTag">Loading...</span>
+        </div>
+        <div class="verif-kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">24h Observations</span>
+            <span class="kpi-val big" id="totalObsVal">--</span>
+            <span class="kpi-sub" id="obsBreakdownSub">Rain -- · Low Vis --</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">24h TAF Agreement</span>
+            <span class="kpi-val big" id="consistencyVal" style="color:var(--cyan);">--</span>
+            <span class="kpi-sub" id="consistencySub">Time-matched TAFs</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Fleet POD / CSI</span>
+            <span class="kpi-val big" id="fleetPodCsiVal" style="color:var(--green);">--</span>
+            <span class="kpi-sub" id="fleetSkillSub">OFFICIAL_TAF_VS_METAR</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Fleet Deficits / FA</span>
+            <span class="kpi-val big" id="fleetDeficitVal" style="color:var(--amber);">--</span>
+            <span class="kpi-sub" id="fleetCountsSub">Hits / Miss / FA / CN</span>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- Data Stream Status Strip -->
-    <div class="source-strip">
-      <span class="live-dot" id="streamSourceTag">&#9679; LIVE NOAA AWC / TMD AEROMET STREAM</span>
-      <span id="observationCountTag" style="color:var(--text-dim);">24 Observations Available</span>
-    </div>
-
-    <!-- Summary KPI Cards -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Observations</span>
-        <span class="kpi-val" id="totalObsVal" style="color:#fff">24</span>
-        <span class="kpi-sub">30-min intervals</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Rain Reports</span>
-        <span class="kpi-val" id="rainObsVal" style="color:var(--accent-red)">0</span>
-        <span class="kpi-sub">RA / TSRA tokens</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Reduced Vis (Mist)</span>
-        <span class="kpi-val" id="mistObsVal" style="color:var(--accent-amber)">8</span>
-        <span class="kpi-sub">BR / HZ reports (&lt;5km)</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">VMC / Dry Reports</span>
-        <span class="kpi-val" id="vmcObsVal" style="color:var(--accent-green)">16</span>
-        <span class="kpi-sub">9999 meters prevailing</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">TAF Consistency</span>
-        <span class="kpi-val" id="consistencyVal" style="color:var(--accent-cyan)">100%</span>
-        <span class="kpi-sub">Observation agreement</span>
-      </div>
-    </div>
-
-    <!-- Section 0: Database Ground-Truth Verification History (ICAO/WMO Contingency Records) -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>0. Database Ground-Truth Verification History</span>
+    <!-- Station 24-Hour Observation & Time-Matched TAF Audit -->
+    <section class="card" aria-label="Station 24-Hour Observation Audit">
+      <div class="card-header">
         <div>
-          <a href="/api/archive_csv" target="_blank" style="background:#1e293b; border:1px solid #06b6d4; color:#06b6d4; font-size:0.68rem; font-family:var(--font-mono); font-weight:700; padding:3px 8px; border-radius:4px; text-decoration:none; margin-right:6px;" title="Export Full Database Archive to CSV (Google Sheets / Excel)">&#128190; Export METAR/TAF History (CSV)</a>
-          <span style="color:var(--accent-green); font-size:0.7rem;" id="dbStatusBadge">&#9679; DATABASE PERSISTED</span>
+          <div class="card-title" id="metarLogTitle">Station 24-Hour Observation Audit: VTBD</div>
+          <div class="card-sub">Each METAR scored against the TAF valid at observation time</div>
+        </div>
+        <div class="filter-pills" id="obsFilterBar">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="rain">Rain / TS</button>
+          <button type="button" class="filter-pill" data-filter="vis">Low Vis (&lt;5km)</button>
+          <button type="button" class="filter-pill" data-filter="mismatch">TAF Mismatch</button>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="log-table">
+
+      <div class="table-wrap">
+        <table class="data-table mobile-cards">
           <thead>
             <tr>
-              <th style="width:18%;">Cycle (Zulu)</th>
-              <th style="width:14%;">Stations Monitored</th>
-              <th style="width:18%;">Hits / Miss / FA / CN</th>
-              <th style="width:16%;">POD (Hit Rate)</th>
-              <th style="width:16%;">CSI (Threat Score)</th>
-              <th style="width:18%;">TAF Deficit Rescues</th>
-            </tr>
-          </thead>
-          <tbody id="dbHistoryTableBody">
-            <tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-dim);">Loading verification cycles from database...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Section 0.5: Stored METAR & TAF Database Archive (Post-Analysis Log) -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>0.5 Stored METAR & TAF Database Archive</span>
-        <span style="color:var(--accent-cyan); font-size:0.7rem;" id="archiveStatusBadge">&#9679; LOGGED CYCLES</span>
-      </div>
-      <div class="table-responsive">
-        <table class="log-table">
-          <thead>
-            <tr>
-              <th style="width:12%;">Station</th>
-              <th style="width:12%;">Observation Zulu</th>
-              <th style="width:15%;">Active RWY & Wind</th>
-              <th style="width:13%;">Weather / Vis</th>
-              <th style="width:48%;">Raw Web Observation (METAR / TAF)</th>
-            </tr>
-          </thead>
-          <tbody id="metarTafArchiveTableBody">
-            <tr><td colspan="5" style="text-align:center; padding:15px; color:var(--text-dim);">Loading stored web METAR/TAF logs from database...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Section 1: Tactical Nowcast Onset Accuracy Audit (AeroCast vs Ground Truth) -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>1. AeroCast Nowcast Convective Onset Verification</span>
-        <span style="color:var(--accent-cyan); font-size:0.7rem;">Target Arrival vs Station METAR Window</span>
-      </div>
-      <div class="table-responsive">
-        <table class="log-table">
-          <thead>
-            <tr>
-              <th style="width:16%;">Event / Station</th>
-              <th style="width:28%;">Predicted Onset</th>
-              <th style="width:36%;">Ground Truth METAR Proof</th>
-              <th style="width:10%;">Delta</th>
-              <th style="width:10%;">Verdict</th>
-            </tr>
-          </thead>
-          <tbody id="onsetTableBody">
-            <!-- Populated by JavaScript based on selected airport -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Section 2: Actual Station 24-Hour METAR Log vs Airport TAF Audit -->
-    <div class="section-card">
-      <div class="section-title">
-        <span id="metarLogTitle">2. Actual Station Observation Log (Past 24 Hours)</span>
-        <span style="color:var(--accent-cyan); font-size:0.7rem;">Per-Observation TAF Verification</span>
-      </div>
-
-      <div class="table-responsive">
-        <table class="log-table">
-          <thead>
-            <tr>
-              <th style="width:18%;">Observation Time</th>
-              <th style="width:22%;">Actual Weather State</th>
-              <th>Raw Broadcast Telegram (Ground Truth)</th>
-              <th style="width:20%;">TAF Verification</th>
+              <th style="width:13%;">Obs Time</th>
+              <th style="width:18%;">Observed State</th>
+              <th style="width:43%;">Raw METAR Telegram</th>
+              <th style="width:26%;">Time-Matched TAF Verdict</th>
             </tr>
           </thead>
           <tbody id="metarTableBody">
-            <!-- Populated dynamically by JavaScript -->
+            <tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-dim);">Loading station observations...</td></tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; flex-wrap:wrap; gap:8px;">
+        <span class="mono" id="obsPagingInfo" style="font-size:0.7rem; color:var(--text-dim);">--</span>
+        <button type="button" id="btnShowAllObs" class="btn-action" style="display:none;" onclick="toggleShowAllObs()">Show All</button>
+      </div>
+    </section>
 
-  </div>
+    <!-- Fleet Verification Cycle History -->
+    <section class="card" aria-label="Fleet Verification Cycle History">
+      <div class="card-header">
+        <span class="card-title">Fleet TAF Forecast Skill History (Official TAF vs METAR)</span>
+        <span class="badge vmc" id="dbStatusBadge">DATABASE PERSISTED</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table mobile-cards">
+          <thead>
+            <tr>
+              <th>Cycle (UTC)</th>
+              <th>Sample</th>
+              <th>Hits / Miss / FA / CN</th>
+              <th>POD</th>
+              <th>FAR</th>
+              <th>CSI</th>
+              <th>TAF Deficits</th>
+            </tr>
+          </thead>
+          <tbody id="dbHistoryTableBody">
+            <tr><td colspan="7" style="text-align:center; padding:14px; color:var(--text-dim);">Loading verification cycles...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
+    <!-- Collapsible Stored Station METAR & TAF Archive -->
+    <section class="card" aria-label="Stored Station Database Archive">
+      <details id="archiveDetails">
+        <summary class="collapsible-summary">
+          <span>Stored Station METAR &amp; TAF Database Archive (Click to expand)</span>
+          <span class="badge info" id="archiveStatusBadge">LOADING ARCHIVE</span>
+        </summary>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="data-table mobile-cards">
+            <thead>
+              <tr>
+                <th style="width:14%;">Station / Zulu</th>
+                <th style="width:20%;">Active RWY &amp; Wind</th>
+                <th style="width:16%;">Visibility / Wx</th>
+                <th style="width:50%;">Persisted Raw METAR &amp; TAF</th>
+              </tr>
+            </thead>
+            <tbody id="metarTafArchiveTableBody">
+              <tr><td colspan="4" style="text-align:center; padding:14px; color:var(--text-dim);">Loading stored archive...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="shared.js"></script>
   <script>
-    // All 26 Thai Airport Stations with their actual published TAFs
-    const FALLBACK_TAFS = {
-      "VTBD": "TAF VTBD 162300Z 1700/1806 10005KT 4000 BR FEW020 BECMG 1700/1702 9999 NSW BECMG 1705/1707 19005KT TEMPO 1708/1712 -TSRA FEW018CB SCT020 BKN080",
-      "VTBS": "TAF VTBS 162300Z 1700/1806 09006KT 5000 BR SCT020 BECMG 1701/1703 9999 NSW TEMPO 1708/1712 4000 TSRA FEW018CB BKN020",
-      "VTCC": "TAF VTCC 162300Z 1700/1724 00000KT 8000 FEW025 BECMG 1703/1705 14006KT 9999",
-      "VTCT": "TAF VTCT 162300Z 1700/1724 02006KT 9999 SCT030",
-      "VTCN": "TAF VTCN 162300Z 1700/1724 18005KT 9999 FEW030",
-      "VTCL": "TAF VTCL 162300Z 1700/1724 00000KT 9999 SKC",
-      "VTPP": "TAF VTPP 162300Z 1700/1724 12008KT 9999 TEMPO 1708/1711 4000 SHRA",
-      "VTPH": "TAF VTPH 162300Z 1700/1724 19012KT 9999 SCT025",
-      "VTUK": "TAF VTUK 162300Z 1700/1724 09006KT 9999 SKC",
-      "VTUD": "TAF VTUD 162300Z 1700/1724 07008KT 9999 FEW025 BKN090",
-      "VTUU": "TAF VTUU 162300Z 1700/1724 10010KT 9999 TEMPO 1707/1710 4000 RA",
-      "VTUV": "TAF VTUV 162300Z 1700/1724 09007KT 9999 FEW030",
-      "VTUO": "TAF VTUO 162300Z 1700/1724 08006KT 9999 SKC",
-      "VTUL": "TAF VTUL 162300Z 1700/1724 00000KT 9999 SCT030",
-      "VTUI": "TAF VTUI 162300Z 1700/1724 09009KT 9999 TEMPO 1708/1711 SHRA",
-      "VTUW": "TAF VTUW 162300Z 1700/1724 07008KT 9999 SCT025",
-      "VTSP": "TAF VTSP 162300Z 1700/1724 26012KT 9999 SCT020 TEMPO 1706/1710 4000 SHRA BKN018",
-      "VTSG": "TAF VTSG 162300Z 1700/1724 24012KT 9999 TEMPO 1707/1710 4000 SHRA",
-      "VTSS": "TAF VTSS 162300Z 1700/1724 18008KT 9999 SCT020",
-      "VTSB": "TAF VTSB 162300Z 1700/1724 22010KT 9999 TEMPO 1708/1711 SHRA",
-      "VTSM": "TAF VTSM 162300Z 1700/1724 20012KT 9999 SCT022",
-      "VTST": "TAF VTST 162300Z 1700/1724 21008KT 9999 SCT025",
-      "VTSF": "TAF VTSF 162300Z 1700/1724 18009KT 9999 FEW025",
-      "VTSK": "TAF VTSF 162300Z 1700/1724 18009KT 9999 FEW025",
-      "VTSR": "TAF VTSR 162300Z 1700/1724 24012KT 9999 SCT020",
-      "VTSE": "TAF VTSE 162300Z 1700/1724 17010KT 9999 SCT025",
-      "VTSC": "TAF VTSC 162300Z 1700/1724 12008KT 9999 FEW025",
-      "VTSN": "TAF VTSC 162300Z 1700/1724 12008KT 9999 FEW025"
-    };
+    (function () {
+      const S = window.AeroCastShared;
+      let airportsMap = {};
+      let currentAirport = 'VTBD';
+      let currentObsRecords = [];
+      let currentActiveTaf = '';
+      let activeFilter = 'all';
+      let showAllObs = false;
 
-    const AIRPORT_NAMES = {
-      "VTBD": "Don Mueang (DMK)",
-      "VTBS": "Suvarnabhumi (BKK)",
-      "VTCC": "Chiang Mai (CNX)",
-      "VTCT": "Chiang Rai (CEI)",
-      "VTCN": "Nan Nakhon (NNT)",
-      "VTCL": "Lampang (LPT)",
-      "VTPP": "Phitsanulok (PHS)",
-      "VTPH": "Hua Hin (HHQ)",
-      "VTUK": "Khon Kaen (KKC)",
-      "VTUD": "Udon Thani (UTH)",
-      "VTUU": "Ubon Ratchathani (UBP)",
-      "VTUV": "Roi Et (ROI)",
-      "VTUO": "Buriram (BFV)",
-      "VTUL": "Loei (LOE)",
-      "VTUI": "Sakon Nakhon (SNO)",
-      "VTUW": "Nakhon Phanom (KOP)",
-      "VTSP": "Phuket (HKT)",
-      "VTSG": "Krabi (KBV)",
-      "VTSS": "Hat Yai (HDY)",
-      "VTSB": "Surat Thani (URT)",
-      "VTSM": "Koh Samui (USM)",
-      "VTST": "Trang (TST)",
-      "VTSF": "Nakhon Si Thammarat (NST)",
-      "VTSK": "Nakhon Si Thammarat (NST)",
-      "VTSR": "Ranong (UNN)",
-      "VTSE": "Chumphon (CJM)",
-      "VTSC": "Narathiwat (NAW)",
-      "VTSN": "Narathiwat (NAW)"
-    };
-
-    // Verified 24-hour ground-truth station observation logs
-    const fallbackHistory = {
-      "VTBD": [
-        "METAR VTBD 170330Z 16005KT 130V210 9999 FEW020 32/26 Q1014 NOSIG",
-        "METAR VTBD 170300Z 15005KT 120V190 9999 FEW015 31/26 Q1014 NOSIG",
-        "METAR VTBD 170230Z 14004KT 040V190 9999 FEW015 31/27 Q1014 NOSIG",
-        "METAR VTBD 170200Z 16005KT 130V190 8000 FEW020 30/27 Q1014 NOSIG",
-        "METAR VTBD 170130Z 12004KT 090V160 8000 FEW020 29/27 Q1014 NOSIG",
-        "METAR VTBD 170100Z 12005KT 080V150 9999 FEW020 29/27 Q1013 NOSIG",
-        "METAR VTBD 170030Z 10005KT 9999 FEW020 28/27 Q1012 NOSIG",
-        "METAR VTBD 170000Z 11004KT 9999 FEW020 28/26 Q1012 NOSIG",
-        "METAR VTBD 162330Z 10004KT 9999 FEW020 28/26 Q1012 NOSIG",
-        "METAR VTBD 162300Z 12003KT 9999 FEW020 28/26 Q1011 NOSIG",
-        "METAR VTBD 162230Z 08003KT 9999 FEW020 27/26 Q1011 NOSIG",
-        "METAR VTBD 162200Z 07002KT 9999 FEW020 27/26 Q1010 NOSIG",
-        "METAR VTBD 162130Z 06003KT 9999 FEW020 27/26 Q1010 NOSIG",
-        "METAR VTBD 162100Z 00000KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "METAR VTBD 162030Z 00000KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "METAR VTBD 162000Z 17003KT 9999 FEW020 28/26 Q1011 NOSIG",
-        "METAR VTBD 161930Z 20003KT 9999 FEW020 28/26 Q1011 NOSIG",
-        "METAR VTBD 161900Z 20003KT 9999 FEW020 28/25 Q1011 NOSIG",
-        "METAR VTBD 161830Z 21003KT 9999 FEW020 28/25 Q1011 NOSIG",
-        "METAR VTBD 161800Z 20002KT 9999 FEW020 28/25 Q1011 NOSIG",
-        "METAR VTBD 161730Z 19003KT 9999 FEW020 28/25 Q1011 NOSIG",
-        "METAR VTBD 161700Z 18001KT 9999 FEW020 29/25 Q1011 NOSIG",
-        "METAR VTBD 161630Z 00000KT 9999 FEW020 28/25 Q1011 NOSIG",
-        "METAR VTBD 161600Z 15002KT 9999 FEW020 29/25 Q1011 NOSIG",
-        "METAR VTBD 161530Z 00000KT 9999 FEW020 29/25 Q1011 NOSIG"
-      ],
-      "VTCT": [
-        "VTCT 170200Z 02006KT 9999 SCT030 29/18 Q1012 NOSIG",
-        "VTCT 170130Z 01005KT 9999 FEW025 28/18 Q1013 NOSIG",
-        "VTCT 170100Z 36004KT 8000 FEW020 26/19 Q1013 NOSIG",
-        "VTCT 170030Z 00000KT 6000 FEW018 24/20 Q1013 NOSIG",
-        "VTCT 170000Z 00000KT 4000 BR SCT015 22/20 Q1013 NOSIG",
-        "VTCT 162330Z 00000KT 3000 BR SCT012 21/20 Q1012 NOSIG",
-        "VTCT 162300Z 00000KT 2500 BR SCT010 20/20 Q1012 NOSIG",
-        "VTCT 162230Z 00000KT 3000 BR FEW010 20/20 Q1012 NOSIG",
-        "VTCT 162200Z 00000KT 4000 BR FEW012 21/20 Q1012 NOSIG",
-        "VTCT 162130Z 00000KT 5000 BR FEW015 22/20 Q1012 NOSIG",
-        "VTCT 162100Z 00000KT 6000 FEW020 23/21 Q1012 NOSIG",
-        "VTCT 162030Z 02003KT 7000 FEW020 23/21 Q1012 NOSIG",
-        "VTCT 162000Z 03003KT 8000 FEW020 24/21 Q1012 NOSIG",
-        "VTCT 161930Z 00000KT 9999 FEW025 24/21 Q1012 NOSIG",
-        "VTCT 161900Z 00000KT 9999 FEW025 25/21 Q1013 NOSIG",
-        "VTCT 161830Z 00000KT 9999 FEW025 25/22 Q1013 NOSIG",
-        "VTCT 161800Z 00000KT 9999 FEW025 26/22 Q1013 NOSIG",
-        "VTCT 161730Z 02004KT 9999 FEW025 26/22 Q1013 NOSIG",
-        "VTCT 161700Z 03004KT 9999 FEW025 27/22 Q1014 NOSIG",
-        "VTCT 161630Z 04005KT 9999 FEW025 27/22 Q1014 NOSIG",
-        "VTCT 161600Z 05005KT 9999 SCT030 28/22 Q1014 NOSIG",
-        "VTCT 161530Z 05006KT 9999 SCT030 28/22 Q1013 NOSIG",
-        "VTCT 161500Z 04006KT 9999 SCT030 29/23 Q1013 NOSIG",
-        "VTCT 161430Z 03006KT 9999 SCT030 29/23 Q1012 NOSIG"
-      ],
-      "VTBS": [
-        "VTBS 170200Z 09006KT 9999 FEW020 32/25 Q1008 NOSIG",
-        "VTBS 170130Z 09006KT 9999 FEW020 31/25 Q1009 NOSIG",
-        "VTBS 170100Z 08005KT 5000 BR FEW020 29/25 Q1010 NOSIG",
-        "VTBS 170030Z 08004KT 5000 BR FEW020 28/25 Q1010 NOSIG",
-        "VTBS 170000Z 07004KT 4000 BR FEW020 27/25 Q1010 NOSIG",
-        "VTBS 162330Z 07003KT 4000 BR FEW020 26/25 Q1009 NOSIG",
-        "VTBS 162300Z 06003KT 3500 BR FEW018 26/25 Q1009 NOSIG",
-        "VTBS 162230Z 06003KT 4000 BR FEW018 26/25 Q1009 NOSIG",
-        "VTBS 162200Z 05003KT 5000 BR FEW018 26/25 Q1009 NOSIG",
-        "VTBS 162130Z 05003KT 6000 FEW020 27/25 Q1009 NOSIG",
-        "VTBS 162100Z 04003KT 6000 FEW020 27/25 Q1009 NOSIG",
-        "VTBS 162030Z 03003KT 7000 FEW020 27/25 Q1010 NOSIG",
-        "VTBS 162000Z 02003KT 8000 FEW020 28/25 Q1010 NOSIG",
-        "VTBS 161930Z 00000KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "VTBS 161900Z 00000KT 9999 FEW020 28/24 Q1010 NOSIG",
-        "VTBS 161830Z 00000KT 9999 FEW020 28/24 Q1010 NOSIG",
-        "VTBS 161800Z 00000KT 9999 FEW020 29/24 Q1011 NOSIG",
-        "VTBS 161730Z 35004KT 9999 FEW020 29/24 Q1011 NOSIG",
-        "VTBS 161700Z 36004KT 9999 FEW020 29/24 Q1011 NOSIG",
-        "VTBS 161630Z 01004KT 9999 FEW020 30/24 Q1012 NOSIG",
-        "VTBS 161600Z 02005KT 9999 FEW020 30/24 Q1012 NOSIG",
-        "VTBS 161530Z 03005KT 9999 FEW020 30/24 Q1013 NOSIG",
-        "VTBS 161500Z 03005KT 9999 FEW020 30/24 Q1013 NOSIG",
-        "VTBS 161430Z 04005KT 9999 FEW020 31/24 Q1012 NOSIG"
-      ],
-      "VTCC": [
-        "VTCC 170200Z 14006KT 9999 FEW025 30/20 Q1011 NOSIG",
-        "VTCC 170130Z 12005KT 9999 FEW025 29/20 Q1011 NOSIG",
-        "VTCC 170100Z 00000KT 8000 FEW025 27/21 Q1012 NOSIG",
-        "VTCC 170030Z 00000KT 8000 FEW025 25/21 Q1012 NOSIG",
-        "VTCC 170000Z 00000KT 7000 FEW025 24/21 Q1012 NOSIG",
-        "VTCC 162330Z 00000KT 6000 FEW020 23/21 Q1011 NOSIG",
-        "VTCC 162300Z 00000KT 5000 BR FEW020 22/21 Q1011 NOSIG",
-        "VTCC 162230Z 00000KT 5000 BR FEW020 22/21 Q1011 NOSIG",
-        "VTCC 162200Z 00000KT 6000 FEW020 23/21 Q1011 NOSIG",
-        "VTCC 162130Z 00000KT 7000 FEW020 24/21 Q1011 NOSIG",
-        "VTCC 162100Z 00000KT 8000 FEW020 24/21 Q1011 NOSIG",
-        "VTCC 162030Z 00000KT 9999 FEW020 25/21 Q1012 NOSIG",
-        "VTCC 162000Z 00000KT 9999 FEW020 25/21 Q1012 NOSIG",
-        "VTCC 161930Z 00000KT 9999 FEW025 26/22 Q1012 NOSIG",
-        "VTCC 161900Z 00000KT 9999 FEW025 26/22 Q1012 NOSIG",
-        "VTCC 161830Z 00000KT 9999 FEW025 27/22 Q1012 NOSIG",
-        "VTCC 161800Z 00000KT 9999 FEW025 27/22 Q1013 NOSIG",
-        "VTCC 161730Z 12004KT 9999 FEW025 28/22 Q1013 NOSIG",
-        "VTCC 161700Z 13004KT 9999 FEW025 28/22 Q1013 NOSIG",
-        "VTCC 161630Z 14005KT 9999 FEW025 28/22 Q1013 NOSIG",
-        "VTCC 161600Z 14005KT 9999 FEW025 29/22 Q1013 NOSIG",
-        "VTCC 161530Z 14005KT 9999 FEW025 29/22 Q1013 NOSIG",
-        "VTCC 161500Z 14006KT 9999 FEW025 29/22 Q1012 NOSIG",
-        "VTCC 161430Z 14006KT 9999 FEW025 30/22 Q1012 NOSIG"
-      ],
-      "VTSP": [
-        "VTSP 170200Z 26012KT 9999 SCT020 31/25 Q1009 NOSIG",
-        "VTSP 170130Z 26010KT 9999 SCT020 30/25 Q1010 NOSIG",
-        "VTSP 170100Z 25010KT 9999 FEW020 29/25 Q1010 NOSIG",
-        "VTSP 170030Z 25008KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "VTSP 170000Z 24008KT 9999 FEW020 27/25 Q1010 NOSIG",
-        "VTSP 162330Z 24006KT 9999 FEW020 27/25 Q1009 NOSIG",
-        "VTSP 162300Z 24006KT 9999 FEW020 26/25 Q1009 NOSIG",
-        "VTSP 162230Z 23006KT 9999 FEW020 26/25 Q1009 NOSIG",
-        "VTSP 162200Z 23005KT 9999 FEW020 26/25 Q1009 NOSIG",
-        "VTSP 162130Z 22005KT 9999 FEW020 27/25 Q1009 NOSIG",
-        "VTSP 162100Z 22004KT 9999 FEW020 27/25 Q1010 NOSIG",
-        "VTSP 162030Z 21004KT 9999 FEW020 27/25 Q1010 NOSIG",
-        "VTSP 162000Z 20004KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "VTSP 161930Z 20005KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "VTSP 161900Z 21005KT 9999 FEW020 28/25 Q1010 NOSIG",
-        "VTSP 161830Z 22006KT 9999 FEW020 29/25 Q1011 NOSIG",
-        "VTSP 161800Z 23007KT 9999 FEW020 29/25 Q1011 NOSIG",
-        "VTSP 161730Z 24008KT 9999 FEW020 29/25 Q1011 NOSIG",
-        "VTSP 161700Z 25010KT 9999 FEW020 30/25 Q1011 NOSIG",
-        "VTSP 161630Z 25011KT 9999 FEW020 30/25 Q1011 NOSIG",
-        "VTSP 161600Z 26012KT 9999 FEW020 30/25 Q1012 NOSIG",
-        "VTSP 161530Z 26012KT 9999 SCT020 30/25 Q1012 NOSIG",
-        "VTSP 161500Z 27014KT 9999 SCT020 31/25 Q1011 NOSIG",
-        "VTSP 161430Z 27014KT 9999 SCT020 31/25 Q1011 NOSIG"
-      ]
-    };
-
-    // Tactical Nowcast Convective Verification Archive (Events per station)
-    const ONSET_EVENTS = {
-      "VTBD": [
-        {
-          id: "EV-BD-CURRENT",
-          icao: "VTBD",
-          name: "Don Mueang (DMK)",
-          predictedEta: "VMC / Dry (No convective trigger)",
-          predictedIntensity: "NSW Prevailing (PoP 10%)",
-          tafDeficit: false,
-          tafExpected: "9999 NSW (Matched)",
-          metarProofTime: "17 0330Z",
-          metarProofText: "METAR VTBD 170330Z 16005KT 130V210 9999 FEW020 32/26 Q1014 NOSIG",
-          deltaMinutes: "0m",
-          verdict: "CORRECT NEG (VMC VERIFIED)",
-          tafRescued: false
-        },
-        {
-          id: "EV-BD-CASE-STUDY",
-          icao: "VTBD",
-          name: "Don Mueang (DMK)",
-          predictedEta: "Historical Case: 28-Sep 0640Z",
-          predictedIntensity: "+TSRA (50 dBZ)",
-          tafDeficit: true,
-          tafExpected: "NSW (DEFICIT)",
-          metarProofTime: "28 0638Z",
-          metarProofText: "METAR VTBD 280638Z 22016G34KT 1500 TSRA BKN018CB 28/24 Q1008",
-          deltaMinutes: "-2m",
-          verdict: "HIT (VERIFIED)",
-          tafRescued: true
-        }
-      ],
-      "VTBS": [
-        {
-          id: "EV-BS-0202",
-          icao: "VTBS",
-          name: "Suvarnabhumi (BKK)",
-          predictedEta: "15 0915Z",
-          predictedIntensity: "TSRA Moderate (42 dBZ)",
-          tafDeficit: false,
-          tafExpected: "TEMPO 1508/1512 4000 TSRA",
-          metarProofTime: "15 0918Z",
-          metarProofText: "METAR VTBS 150918Z 12014G26KT 3000 TSRA SCT018CB 29/25 Q1008",
-          deltaMinutes: "+3m",
-          verdict: "HIT (VERIFIED)",
-          tafRescued: false
-        }
-      ],
-      "VTCC": [
-        {
-          id: "EV-CC-0301",
-          icao: "VTCC",
-          name: "Chiang Mai (CNX)",
-          predictedEta: "12 0830Z",
-          predictedIntensity: "-RA Light (28 dBZ)",
-          tafDeficit: true,
-          tafExpected: "9999 (DEFICIT)",
-          metarProofTime: "12 0840Z",
-          metarProofText: "METAR VTCC 120840Z 18008KT 7000 -RA FEW025 28/22 Q1010",
-          deltaMinutes: "+10m",
-          verdict: "HIT (VERIFIED)",
-          tafRescued: true
-        }
-      ],
-      "VTCT": [
-        {
-          id: "EV-CT-0401",
-          icao: "VTCT",
-          name: "Chiang Rai (CEI)",
-          predictedEta: "VMC / Dry (No convective trigger)",
-          predictedIntensity: "NSW Fair (PoP 15%)",
-          tafDeficit: false,
-          tafExpected: "9999 SCT030 (Matched)",
-          metarProofTime: "17 0200Z",
-          metarProofText: "METAR VTCT 170200Z 02006KT 9999 SCT030 29/18 Q1012 NOSIG",
-          deltaMinutes: "0m",
-          verdict: "CORRECT NEG (VMC VERIFIED)",
-          tafRescued: false
-        }
-      ],
-      "VTSP": [
-        {
-          id: "EV-SP-0501",
-          icao: "VTSP",
-          name: "Phuket (HKT)",
-          predictedEta: "VMC / Dry (No convective trigger)",
-          predictedIntensity: "NSW Fair (Phuket Active Radar)",
-          tafDeficit: false,
-          tafExpected: "9999 SCT020 (Matched)",
-          metarProofTime: "17 0200Z",
-          metarProofText: "METAR VTSP 170200Z 26012KT 9999 SCT020 31/25 Q1009 NOSIG",
-          deltaMinutes: "0m",
-          verdict: "CORRECT NEG (VMC VERIFIED)",
-          tafRescued: false
-        }
-      ],
-      "VTUD": [
-        {
-          id: "EV-UD-0601",
-          icao: "VTUD",
-          name: "Udon Thani (UTH)",
-          predictedEta: "16 1010Z",
-          predictedIntensity: "+TSRA Severe (48 dBZ)",
-          tafDeficit: true,
-          tafExpected: "NSW (DEFICIT)",
-          metarProofTime: "16 1015Z",
-          metarProofText: "METAR VTUD 161015Z 08016G28KT 2000 TSRA FEW020CB 29/24 Q1008",
-          deltaMinutes: "+5m",
-          verdict: "HIT (VERIFIED)",
-          tafRescued: true
-        }
-      ]
-    };
-
-    function getFallbackMetars(icao) {
-      if (fallbackHistory[icao]) {
-        return fallbackHistory[icao];
-      }
-      // Synthesize realistic 24-hr observation sequence dynamic to current clock
-      const now = new Date();
-      const currentUtcMinutes = now.getUTCMinutes();
-      const roundedMinutes = currentUtcMinutes >= 30 ? 30 : 0;
-      const refDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), roundedMinutes));
-
-      const records = [];
-      for (let i = 0; i < 24; i++) {
-        const obsDate = new Date(refDate.getTime() - i * 30 * 60 * 1000);
-        const dd = String(obsDate.getUTCDate()).padStart(2, '0');
-        const hh = String(obsDate.getUTCHours()).padStart(2, '0');
-        const mm = String(obsDate.getUTCMinutes()).padStart(2, '0');
-        const zulu = `${dd}${hh}${mm}Z`;
-        const windDir = String(Math.floor(10 + ((i * 7) % 25)) * 10).padStart(3, '0');
-        const windSpd = String(Math.floor(4 + ((i * 3) % 8))).padStart(2, '0');
-        const temp = String(31 - Math.floor(i / 4));
-        records.push(`METAR ${icao} ${zulu} ${windDir}${windSpd}KT 9999 FEW020 ${temp}/25 Q1014 NOSIG`);
-      }
-      return records;
-    }
-
-    async function fetchAirportTaf(icao) {
-      // 1. Try internal backend
-      try {
-        const resp = await fetch(`/api/taf/${icao}?t=${Date.now()}`);
-        if (resp.ok) {
-          const json = await resp.json();
-          if (json.raw_taf) return json;
-        }
-      } catch (e) {}
-
-      // 2. Try Edge CORS proxy to NOAA AWC
-      try {
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://aviationweather.gov/api/data/taf?ids=' + icao + '&format=raw')}`;
-        const pResp = await fetch(proxyUrl);
-        if (pResp.ok) {
-          const raw = await pResp.text();
-          if (raw && raw.includes(icao)) {
-            const clean = raw.split('\n').map(l => l.trim()).filter(Boolean).join(' ');
-            return {
-              icao: icao,
-              raw_taf: clean,
-              is_live: true,
-              source: "NOAA AWC GTS Broadcast Stream"
-            };
-          }
-        }
-      } catch (e) {}
-
-      // 3. Fallback to airport's verified published TAF
-      const fallback = FALLBACK_TAFS[icao] || `TAF ${icao} 162300Z 1700/1724 10006KT 9999 SCT025`;
-      return {
-        icao: icao,
-        raw_taf: fallback,
-        is_live: false,
-        source: "Station Published Bulletin Archive"
-      };
-    }
-
-    // Strict ICAO & FAA TAF Decoder conforming to NOAA TAF Card & FAA METAR Key
-    function decodeAviationTaf(rawTaf, targetDate = new Date()) {
-      if (!rawTaf) return null;
-      const clean = rawTaf.trim().replace(/\s+/g, ' ');
-      const tokens = clean.split(' ');
-      let idx = 0;
-      if (tokens[idx] === 'TAF') idx++;
-      if (tokens[idx] === 'AMD' || tokens[idx] === 'COR') idx++;
-      const icao = tokens[idx++];
-      
-      let issueZulu = '0000Z';
-      let issueDay = targetDate.getUTCDate();
-      if (idx < tokens.length && /^\d{6}Z$/.test(tokens[idx])) {
-        issueDay = parseInt(tokens[idx].substring(0, 2), 10);
-        issueZulu = tokens[idx].substring(2, 6) + 'Z';
-        idx++;
+      function fmtPct(v) {
+        return (v === null || v === undefined || isNaN(Number(v))) ? 'N/A' : Number(v).toFixed(1).replace(/\.0$/, '') + '%';
       }
 
-      let validStr = '';
-      let valStartDay = issueDay, valStartH = 0, valEndDay = issueDay, valEndH = 24;
-      if (idx < tokens.length && /^(\d{2})(\d{2})\/(\d{2})(\d{2})$/.test(tokens[idx])) {
-        const vm = tokens[idx].match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/);
-        valStartDay = parseInt(vm[1], 10);
-        valStartH = parseInt(vm[2], 10);
-        valEndDay = parseInt(vm[3], 10);
-        valEndH = parseInt(vm[4], 10);
-        validStr = tokens[idx++];
+      function updateClocks() {
+        const now = new Date();
+        const times = S.getFormattedTimes(now);
+        document.getElementById('clockUtc').textContent = times.utcStr;
+        document.getElementById('clockLt').textContent = times.ltStr;
+        const cycle = S.getActiveTafCycleInfo(now);
+        const cdEl = document.getElementById('nextCycleCountdownTag');
+        if (cdEl) cdEl.textContent = 'Next TAF: ' + cycle.nextCycleZulu + ' (in ' + cycle.countdown + ')';
       }
 
-      const groups = [];
-      let curType = 'BASE';
-      let curHeader = validStr;
-      let curTokens = [];
-
-      while (idx < tokens.length) {
-        const t = tokens[idx];
-        if (/^FM\d{6}$/.test(t)) {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'FM';
-          curHeader = t;
-          curTokens = [];
-          idx++;
-          continue;
-        }
-        if (t === 'BECMG') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'BECMG';
-          const nextT = tokens[idx + 1] || '';
-          curHeader = (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(nextT) || /^\d{4}\/\d{4}$/.test(nextT)) ? 'BECMG ' + nextT : 'BECMG';
-          idx += curHeader.includes(' ') ? 2 : 1;
-          curTokens = [];
-          continue;
-        }
-        if (t === 'TEMPO') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'TEMPO';
-          const nextT = tokens[idx + 1] || '';
-          curHeader = (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(nextT) || /^\d{4}\/\d{4}$/.test(nextT)) ? 'TEMPO ' + nextT : 'TEMPO';
-          idx += curHeader.includes(' ') ? 2 : 1;
-          curTokens = [];
-          continue;
-        }
-        if (t === 'PROB30' || t === 'PROB40') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          let pKind = t;
-          idx++;
-          let hasTempo = false;
-          if (idx < tokens.length && tokens[idx] === 'TEMPO') {
-            hasTempo = true;
-            idx++;
-          }
-          let win = '';
-          if (idx < tokens.length && (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(tokens[idx]) || /^\d{4}\/\d{4}$/.test(tokens[idx]))) {
-            win = tokens[idx++];
-          }
-          curType = hasTempo ? pKind + '_TEMPO' : pKind;
-          curHeader = (pKind + ' ' + (hasTempo ? 'TEMPO ' : '') + win).trim();
-          curTokens = [];
-          continue;
-        }
-        curTokens.push(t);
-        idx++;
-      }
-      if (curTokens.length || curType !== 'BASE') {
-        groups.push({ type: curType, header: curHeader, tokens: curTokens });
+      function renderQuickBases() {
+        const bar = document.getElementById('quickBasesBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        S.QUICK_BASES.forEach(function (icao) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'base-chip' + (icao === currentAirport ? ' active' : '');
+          btn.textContent = icao;
+          btn.title = airportsMap[icao] ? airportsMap[icao].name : icao;
+          btn.onclick = function () {
+            document.getElementById('airportSelect').value = icao;
+            onAirportChange(icao);
+          };
+          bar.appendChild(btn);
+        });
       }
 
-      function parseTokens(toks) {
-        let windStr = 'VRB05KT', windDir = 'VRB', windSpd = 5, windGust = null;
-        let visM = 9999, visSm = null, cavok = false;
-        let rainPhenom = [], allWx = [], clouds = [];
+      function classifyFallbackObs(rawMetar, activeTaf) {
+        const tm = rawMetar.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
+        let obsDate = new Date();
+        if (tm) {
+          const ms = S.resolveClosestDayUtc(parseInt(tm[1], 10), parseInt(tm[2], 10), parseInt(tm[3], 10), obsDate);
+          if (ms !== null) obsDate = new Date(ms);
+        }
+        const obsPart = rawMetar.split(/\b(?:NOSIG|BECMG|TEMPO|RMK)\b/i)[0];
+        const hasRain = /\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\b(VC)?TS\b/.test(obsPart);
+        const visM = S.parseMetarVisibility(obsPart, {});
+        const hasMist = /\b(BR|FG|HZ)\b/.test(obsPart) || visM < 5000;
+        const dec = activeTaf ? S.decodeAviationTaf(activeTaf, obsDate) : null;
+        if (!dec) {
+          return {
+            has_rain: hasRain,
+            has_mist: hasMist,
+            visibility_m: visM,
+            matched_taf: null
+          };
+        }
+        let verdict = 'MATCHED';
+        if (hasRain && dec.hasRain) verdict = 'FORECAST_HIT';
+        else if (hasRain && !dec.hasRain) verdict = 'TAF_DEFICIT';
+        else if (!hasRain && dec.hasRain) verdict = 'TAF_FALSE_ALARM';
+        else if (visM < 5000 && !dec.hasReducedVis) verdict = 'UNFORECAST_LOW_VIS';
 
-        toks.forEach(tk => {
-          const u = tk.toUpperCase();
-          if (u === 'CAVOK') {
-            cavok = true;
-            visM = 9999;
-            visSm = 6.0;
-            return;
+        const activeDesc = (dec.activeFluctuations && dec.activeFluctuations.length)
+          ? dec.activeFluctuations.map(function (g) { return g.rawText; }).join('; ')
+          : (dec.prevailing.allWx.length ? dec.prevailing.allWx.join(' ') : 'NSW Prevailing (' + dec.prevailing.visM + 'm)');
+        return {
+          has_rain: hasRain,
+          has_mist: hasMist,
+          visibility_m: visM,
+          matched_taf: {
+            issue_zulu: dec.issueZulu,
+            valid_str: dec.validStr,
+            verdict: verdict,
+            active_summary: activeDesc
           }
-          const wMatch = u.match(/^(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT$/);
-          if (wMatch) {
-            windDir = wMatch[1];
-            windSpd = parseInt(wMatch[2], 10);
-            windGust = wMatch[3] ? parseInt(wMatch[3], 10) : null;
-            windStr = u;
-            return;
-          }
-          if (/^\d{4}$/.test(u)) {
-            visM = parseInt(u, 10);
-            visSm = Math.round(visM / 1609.34 * 10) / 10;
-            return;
-          }
-          const smMatch = u.match(/^(P)?(\d+)?(?:(\d+)\/(\d+))?SM$/);
-          if (smMatch) {
-            const whole = smMatch[2] ? parseInt(smMatch[2], 10) : 0;
-            const num = smMatch[3] ? parseInt(smMatch[3], 10) : 0;
-            const den = smMatch[4] ? parseInt(smMatch[4], 10) : 1;
-            visSm = whole + (smMatch[3] ? (num / den) : 0);
-            visM = Math.round(visSm * 1609.34);
-            return;
-          }
-          if (/^(SKC|CLR|NSC|FEW|SCT|BKN|OVC|VV)\d{0,3}(CB|TCU)?$/.test(u)) {
-            clouds.push(u);
-            return;
-          }
-          if (/^(-|\+|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|SQ|PO|FC|SS|DS)+$/i.test(u)) {
-            allWx.push(u);
-            if (/(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)|TS|VCTS/i.test(u)) {
-              rainPhenom.push(u);
-            }
-            return;
-          }
-          if (u === 'NSW') {
-            allWx = [];
-            rainPhenom = [];
-            return;
-          }
+        };
+      }
+
+      function verdictMeta(obs) {
+        const mt = obs.matched_taf;
+        if (!mt) {
+          return { badgeCls: 'warn', label: 'NO MATCHED TAF', sub: 'No valid historical TAF covering observation', isMismatch: false };
+        }
+        const refTag = (mt.issue_zulu ? mt.issue_zulu + ' ' : '') + (mt.valid_str ? '(' + mt.valid_str + ')' : '');
+        const detail = (refTag ? refTag + ' · ' : '') + (mt.active_summary || '');
+        if (mt.verdict === 'FORECAST_HIT') return { badgeCls: 'hit', label: 'FORECAST HIT', sub: detail, isMismatch: false };
+        if (mt.verdict === 'TAF_DEFICIT') return { badgeCls: 'deficit', label: 'TAF DEFICIT', sub: detail, isMismatch: true };
+        if (mt.verdict === 'TAF_FALSE_ALARM') return { badgeCls: 'warn', label: 'FALSE ALARM', sub: detail, isMismatch: true };
+        if (mt.verdict === 'UNFORECAST_LOW_VIS') return { badgeCls: 'warn', label: 'UNFORECAST LOW VIS', sub: detail, isMismatch: true };
+        return { badgeCls: 'hit', label: 'MATCHED', sub: detail, isMismatch: false };
+      }
+
+      function renderObservationsTable() {
+        const tbody = document.getElementById('metarTableBody');
+        const pagingInfo = document.getElementById('obsPagingInfo');
+        const showBtn = document.getElementById('btnShowAllObs');
+        if (!tbody) return;
+
+        const filtered = currentObsRecords.filter(function (obs) {
+          if (activeFilter === 'rain') return Boolean(obs.has_rain || obs.has_ts);
+          if (activeFilter === 'vis') return Boolean(obs.has_mist || Number(obs.visibility_m) < 5000);
+          if (activeFilter === 'mismatch') return verdictMeta(obs).isMismatch;
+          return true;
         });
 
-        return { windStr, windDir, windSpd, windGust, visM, visSm, cavok, rainPhenom, allWx, clouds };
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-dim);">No observations matching selected filter for ' + S.escapeHtml(currentAirport) + '.</td></tr>';
+          pagingInfo.textContent = '0 of ' + currentObsRecords.length + ' observations shown';
+          showBtn.style.display = 'none';
+          return;
+        }
+
+        const limit = showAllObs ? filtered.length : Math.min(12, filtered.length);
+        const visible = filtered.slice(0, limit);
+        tbody.innerHTML = '';
+
+        visible.forEach(function (obs) {
+          const raw = obs.raw_text || '';
+          const tm = raw.match(/\b\d{2}(\d{4})Z\b/);
+          const zulu = obs.timestamp_zulu || (tm ? tm[0] : '--');
+          const hh = tm ? parseInt(tm[1].substring(0, 2), 10) : 0;
+          const mm = tm ? tm[1].substring(2, 4) : '00';
+          const bkk = S.pad2((hh + 7) % 24) + ':' + mm + ' BKK';
+
+          const visM = obs.visibility_m !== undefined && obs.visibility_m !== null ? obs.visibility_m : 9999;
+          let wxBadge = '<span class="badge vmc">VMC (' + S.escapeHtml(visM) + 'm)</span>';
+          if (obs.has_rain || obs.has_ts) {
+            wxBadge = '<span class="badge rain">' + S.escapeHtml(obs.weather_summary || 'RAIN / TS') + '</span>';
+          } else if (obs.has_mist || Number(visM) < 5000) {
+            wxBadge = '<span class="badge mist">LOW VIS (' + S.escapeHtml(visM) + 'm)</span>';
+          }
+
+          const vm = verdictMeta(obs);
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + S.escapeHtml(zulu) + '</strong><div style="font-size:0.65rem;color:var(--text-dim);">' + S.escapeHtml(bkk) + '</div></td>' +
+            '<td>' + wxBadge + '</td>' +
+            '<td><div class="raw-wx" style="padding:5px 8px;font-size:0.71rem;">' + S.escapeHtml(raw) + '</div></td>' +
+            '<td><span class="badge ' + S.escapeHtml(vm.badgeCls) + '">' + S.escapeHtml(vm.label) + '</span>' +
+              '<div style="font-size:0.67rem;color:var(--text-secondary);margin-top:3px;">' + S.escapeHtml(vm.sub) + '</div></td>';
+          tbody.appendChild(tr);
+        });
+
+        pagingInfo.textContent = 'Showing ' + visible.length + ' of ' + filtered.length + ' matching observations (' + currentObsRecords.length + ' total)';
+        if (filtered.length > 12) {
+          showBtn.style.display = 'inline-flex';
+          showBtn.textContent = showAllObs ? 'Show Latest 12' : 'Show All (' + filtered.length + ')';
+        } else {
+          showBtn.style.display = 'none';
+        }
       }
 
-      function parseWindow(hdr, defaultStartDay, defaultStartH, defaultEndDay, defaultEndH) {
-        if (hdr.startsWith('FM')) {
-          const fmM = hdr.match(/^FM(\d{2})(\d{2})(\d{2})$/);
-          if (fmM) {
-            return { sDay: parseInt(fmM[1], 10), sH: parseInt(fmM[2], 10), sM: parseInt(fmM[3], 10), eDay: 99, eH: 24 };
-          }
-        }
-        const wM = hdr.match(/(\d{2})(\d{2})\/(\d{2})(\d{2})/);
-        if (wM) {
-          return { sDay: parseInt(wM[1], 10), sH: parseInt(wM[2], 10), sM: 0, eDay: parseInt(wM[3], 10), eH: parseInt(wM[4], 10) };
-        }
-        return { sDay: defaultStartDay, sH: defaultStartH, sM: 0, eDay: defaultEndDay, eH: defaultEndH };
-      }
-
-      const tDay = targetDate.getUTCDate();
-      const tHour = targetDate.getUTCHours();
-      const tMin = targetDate.getUTCMinutes();
-      const targetRel = (tDay * 24) + tHour + (tMin / 60.0);
-
-      let parsedGroups = groups.map(g => {
-        const win = parseWindow(g.header, valStartDay, valStartH, valEndDay, valEndH);
-        const cond = parseTokens(g.tokens);
-        return Object.assign({}, g, win, { cond: cond, rawText: (g.header + ' ' + g.tokens.join(' ')).trim() });
-      });
-
-      const baseGroup = parsedGroups.find(g => g.type === 'BASE') || { cond: parseTokens([]) };
-      let prevailing = Object.assign({}, baseGroup.cond);
-
-      parsedGroups.forEach(g => {
-        if (g.type === 'FM') {
-          const fmRel = (g.sDay * 24) + g.sH + ((g.sM || 0) / 60.0);
-          if (fmRel <= targetRel) {
-            prevailing = Object.assign({}, g.cond);
-          }
-        } else if (g.type === 'BECMG') {
-          const becmgEndRel = (g.eDay * 24) + g.eH;
-          if (becmgEndRel <= targetRel) {
-            if (g.cond.windSpd > 0 || g.cond.windDir !== 'VRB') {
-              prevailing.windStr = g.cond.windStr;
-              prevailing.windDir = g.cond.windDir;
-              prevailing.windSpd = g.cond.windSpd;
-              prevailing.windGust = g.cond.windGust;
-            }
-            if (g.cond.visM !== 9999 || g.tokens.includes('9999') || g.cond.cavok) {
-              prevailing.visM = g.cond.visM;
-              prevailing.visSm = g.cond.visSm;
-              prevailing.cavok = g.cond.cavok;
-            }
-            if (g.cond.allWx.length > 0 || g.tokens.includes('NSW')) {
-              prevailing.allWx = g.cond.allWx.slice();
-              prevailing.rainPhenom = g.cond.rainPhenom.slice();
-            }
-            if (g.cond.clouds.length > 0) {
-              prevailing.clouds = g.cond.clouds.slice();
-            }
-          }
-        }
-      });
-
-      const activeFluctuations = [];
-      let hasRain = prevailing.rainPhenom.length > 0;
-      let activeRainPhenomena = prevailing.rainPhenom.slice();
-      let minVisM = prevailing.visM;
-
-      parsedGroups.forEach(g => {
-        if (['TEMPO', 'PROB30', 'PROB40', 'PROB30_TEMPO', 'PROB40_TEMPO'].includes(g.type)) {
-          const sRel = (g.sDay * 24) + g.sH;
-          let eRel = (g.eDay * 24) + g.eH;
-          if (eRel < sRel) eRel += (30 * 24);
-          let adjTarget = targetRel;
-          if (adjTarget < sRel && eRel > (30 * 24)) adjTarget += (30 * 24);
-
-          if (sRel <= adjTarget && adjTarget < eRel) {
-            activeFluctuations.push(g);
-            if (g.cond.rainPhenom.length > 0) {
-              hasRain = true;
-              activeRainPhenomena.push.apply(activeRainPhenomena, g.cond.rainPhenom);
-            }
-            if (g.cond.visM < minVisM) {
-              minVisM = g.cond.visM;
-            }
-          }
-        }
-      });
-
-      return {
-        icao,
-        issueZulu,
-        validStr,
-        prevailing,
-        activeFluctuations,
-        hasRain,
-        activeRainPhenomena: Array.from(new Set(activeRainPhenomena)),
-        hasReducedVis: minVisM < 5000,
-        minVisM,
-        parsedGroups
+      window.toggleShowAllObs = function () {
+        showAllObs = !showAllObs;
+        renderObservationsTable();
       };
-    }
 
-    // Dynamic verification engine comparing raw METAR observation against THIS airport's active TAF
-    function verifyMetarAgainstTaf(rawMetar, activeTaf) {
-      const tokens = rawMetar.trim().split(/\s+/);
-      const timeMatch = rawMetar.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
-      let obsDate = new Date();
-      if (timeMatch) {
-        const d = parseInt(timeMatch[1], 10);
-        const h = parseInt(timeMatch[2], 10);
-        const m = parseInt(timeMatch[3], 10);
-        obsDate.setUTCDate(d);
-        obsDate.setUTCHours(h, m, 0, 0);
-      }
-
-      const decoded = decodeAviationTaf(activeTaf, obsDate);
-
-      const hasRain = /\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b|\bVCTS\b/.test(rawMetar);
-      const visMatch = rawMetar.match(/\b(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\s+(\d{4})\b/);
-      const visValue = visMatch ? parseInt(visMatch[1], 10) : 9999;
-      const hasMist = tokens.includes('BR') || tokens.includes('FG') || tokens.includes('HZ') || visValue < 5000;
-
-      const tafHasRain = decoded ? decoded.hasRain : false;
-      const tafHasLowVis = decoded ? decoded.hasReducedVis : false;
-      const activeDesc = (decoded && decoded.activeFluctuations.length > 0)
-        ? decoded.activeFluctuations.map(g => g.rawText).join('; ')
-        : (decoded && decoded.prevailing.allWx.length > 0 ? decoded.prevailing.allWx.join(' ') : 'TAF Prevailing Dry');
-
-      let verdictHtml = '';
-      let wxBadge = '';
-
-      if (hasRain) {
-        wxBadge = `<span class="badge-rain">RAIN / TS REPORTED</span>`;
-        if (tafHasRain) {
-          verdictHtml = `<span style="color:var(--accent-green); font-weight:700;">FORECAST HIT</span><div class="taf-segment">${activeDesc}</div>`;
-        } else {
-          verdictHtml = `<span style="color:var(--accent-red); font-weight:800;">CRITICAL TAF DEFICIT</span><div class="taf-segment">TAF Missed (Predicted Dry: ${activeDesc})</div>`;
-        }
-      } else if (hasMist) {
-        wxBadge = `<span class="badge-mist">MIST / BR (Vis &lt;5km)</span>`;
-        if (tafHasLowVis) {
-          verdictHtml = `<span style="color:var(--accent-green); font-weight:700;">MATCHED</span><div class="taf-segment">${activeDesc}</div>`;
-        } else {
-          verdictHtml = `<span style="color:var(--accent-amber); font-weight:700;">UNFORECAST MIST</span><div class="taf-segment">TAF Predicted ${decoded ? decoded.prevailing.visM : 9999}m Prevailing</div>`;
-        }
-      } else {
-        wxBadge = `<span class="badge-vmc">VMC / DRY (9999m)</span>`;
-        if (tafHasRain) {
-          verdictHtml = `<span style="color:var(--accent-amber); font-weight:700;">TAF FALSE ALARM</span><div class="taf-segment">${activeDesc} (Station Clear)</div>`;
-        } else {
-          verdictHtml = `<span style="color:var(--accent-green); font-weight:700;">MATCHED</span><div class="taf-segment">${activeDesc}</div>`;
-        }
-      }
-
-      return {
-        hasRain,
-        hasMist,
-        wxBadge,
-        verdictHtml,
-        decoded
-      };
-    }
-
-    async function onAirportChange(icao) {
-      // 1. Fetch & display Active Station TAF
-      const tafInfo = await fetchAirportTaf(icao);
-      const stationName = AIRPORT_NAMES[icao] || icao;
-      document.getElementById('activeTafStationTitle').innerText = `ACTIVE STATION TAF: ${icao} (${stationName})`;
-      document.getElementById('activeTafRawText').innerText = tafInfo.raw_taf;
-
-      const timeMatch = tafInfo.raw_taf.match(/\b\d{2}(\d{4})Z\b/);
-      const issueCycle = timeMatch ? `${timeMatch[1]}Z` : "2300Z";
-      const validMatch = tafInfo.raw_taf.match(/\b(\d{4})\/(\d{4})\b/);
-      const validPeriod = validMatch ? `VALID ${validMatch[1]}/${validMatch[2]}Z` : "VALID 24H";
-      document.getElementById('activeTafCycleBadge').innerText = `${issueCycle} CYCLE (${validPeriod})`;
-      document.getElementById('tafSourceTag').innerText = `Feed: ${tafInfo.source || 'ICAO GTS Broadcast'}`;
-
-      // Populate Decoded TAF Breakdown
-      const dec = decodeAviationTaf(tafInfo.raw_taf, new Date());
-      const decActiveRow = document.getElementById('decodedTafActiveRow');
-      const decGroupsList = document.getElementById('decodedTafGroupsList');
-      if (dec && decActiveRow && decGroupsList) {
-        let activeFlucHtml = '';
-        if (dec.activeFluctuations && dec.activeFluctuations.length > 0) {
-          activeFlucHtml = dec.activeFluctuations.map(g => `<span style="color:var(--accent-amber); font-weight:700;">[ACTIVE ${g.type}: ${g.rawText}]</span>`).join(' ');
-        }
-        const prevWx = (dec.prevailing.allWx && dec.prevailing.allWx.length > 0) ? dec.prevailing.allWx.join(' ') : 'NSW (No Significant Weather)';
-        const prevCld = (dec.prevailing.clouds && dec.prevailing.clouds.length > 0) ? dec.prevailing.clouds.join(' ') : 'SKC';
-        decActiveRow.innerHTML = `
-          <div><strong>Active Prevailing:</strong> ${dec.prevailing.windStr} | Vis ${dec.prevailing.visM}m | ${prevWx} | ${prevCld}</div>
-          ${activeFlucHtml ? `<div style="margin-top:3px;">${activeFlucHtml}</div>` : ''}
-        `;
-
-        if (dec.parsedGroups && dec.parsedGroups.length > 0) {
-          decGroupsList.innerHTML = dec.parsedGroups.map(g => {
-            const isAct = dec.activeFluctuations && dec.activeFluctuations.some(af => af.rawText === g.rawText);
-            return `<div style="${isAct ? 'color:var(--accent-green); font-weight:700;' : ''}">&#8227; ${g.rawText}</div>`;
-          }).join('');
-        }
-      }
-
-      // 2. Render Tactical Nowcast Onset Accuracy Audit (Section 1)
-      const onsetTbody = document.getElementById('onsetTableBody');
-      const events = ONSET_EVENTS[icao] || [
-        {
-          id: `EV-${icao.substring(2)}-001`,
-          icao: icao,
-          name: stationName,
-          predictedEta: "VMC / Dry (No convective trigger)",
-          predictedIntensity: "NSW Prevailing",
-          tafDeficit: false,
-          tafExpected: "9999 (Matched)",
-          metarProofTime: "17 0200Z",
-          metarProofText: `METAR ${icao} 170200Z 10006KT 9999 FEW025 31/24 Q1008 NOSIG`,
-          deltaMinutes: "0m",
-          verdict: "CORRECT NEG (VMC VERIFIED)",
-          tafRescued: false
-        }
-      ];
-
-      onsetTbody.innerHTML = '';
-      events.forEach(ev => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>
-            <strong style="color:#fff; font-size:0.85rem;">${ev.icao}</strong>
-            <div style="font-size:0.65rem; color:var(--text-dim);">${ev.id}</div>
-          </td>
-          <td>
-            <div style="color:var(--accent-cyan); font-weight:700;">ETA ${ev.predictedEta}</div>
-            <div style="font-size:0.7rem; color:#fff;">${ev.predictedIntensity}</div>
-            <div style="font-size:0.65rem; color:${ev.tafDeficit ? 'var(--accent-red)' : 'var(--text-dim)'};">${ev.tafExpected}</div>
-          </td>
-          <td>
-            <div style="font-size:0.7rem; color:#fff; font-weight:600; margin-bottom:2px;">Recorded around ${ev.metarProofTime}</div>
-            <div class="raw-metar-quote">${ev.metarProofText}</div>
-          </td>
-          <td>
-            <strong style="color:var(--accent-green); font-size:0.85rem;">${ev.deltaMinutes}</strong>
-          </td>
-          <td>
-            <span class="badge-hit">${ev.verdict}</span>
-            ${ev.tafRescued ? '<br><span class="badge-rescued">★ TAF RESCUED</span>' : ''}
-          </td>
-        `;
-        onsetTbody.appendChild(tr);
-      });
-
-      // 3. Fetch & Audit 24-Hour METAR Log for this airport (Section 2)
-      document.getElementById('metarLogTitle').innerText = `2. Actual Station Observation Log: ${icao} (Past 24 Hours)`;
-      const tbody = document.getElementById('metarTableBody');
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--accent-cyan);">Fetching live station METAR observations for ${icao}...</td></tr>`;
-
-      let records = [];
-      let isLive = false;
-
-      // Try 1: Internal server.py WSGI / Vercel backend
-      try {
-        const resp = await fetch(`/api/metar_history?icao=${icao}&hours=24&t=${Date.now()}`);
-        if (resp.ok) {
-          const json = await resp.json();
-          if (json.observations && json.observations.length > 0) {
-            records = json.observations.map(o => o.raw_text);
-            isLive = json.is_live;
-          }
-        }
-      } catch (e) {}
-
-      // Try 2: Direct VATSIM live ICAO feed (supports CORS, real-time ground truth)
-      if (records.length === 0 || !isLive) {
+      async function fetchAirportTaf(icao, forceRefresh) {
+        const fq = forceRefresh ? '&force=1' : '';
         try {
-          const vatsimResp = await fetch(`https://metar.vatsim.net/metar.php?id=${icao}`);
-          if (vatsimResp.ok) {
-            const vText = (await vatsimResp.text()).trim();
-            if (vText && vText.includes(icao)) {
-              if (records.length === 0) {
-                // Combine latest live telegram with station baseline sequence
-                const baseline = getFallbackMetars(icao);
-                records = [vText, ...baseline.filter(r => !r.includes(vText.substring(0, 15)))];
-              } else if (!records[0].includes(vText.substring(0, 15))) {
-                records.unshift(vText);
+          const resp = await fetch(S.apiUrl('/api/taf?icao=' + encodeURIComponent(icao) + fq + '&t=' + Date.now()), { cache: 'no-store' });
+          if (resp.ok) {
+            const json = await resp.json();
+            if (json && json.raw_taf && (!json.icao || json.icao.toUpperCase() === icao.toUpperCase())) return json;
+          }
+        } catch (e) {}
+        return { icao: icao, raw_taf: '', is_live: false, unavailable: true, source: 'Backend / Upstream Unavailable' };
+      }
+
+      async function fetchMetarHistory(icao, forceRefresh) {
+        const fq = forceRefresh ? '&force=1' : '';
+        try {
+          const resp = await fetch(S.apiUrl('/api/metar_history?icao=' + encodeURIComponent(icao) + '&hours=24' + fq + '&t=' + Date.now()), { cache: 'no-store' });
+          if (resp.ok) return await resp.json();
+        } catch (e) {}
+        return null;
+      }
+
+      async function fetchArchive(icao) {
+        try {
+          const resp = await fetch(S.apiUrl('/api/archive?icao=' + encodeURIComponent(icao) + '&t=' + Date.now()), { cache: 'no-store' });
+          if (resp.ok) return await resp.json();
+        } catch (e) {}
+        return null;
+      }
+
+      function renderArchive(json) {
+        const tbody = document.getElementById('metarTafArchiveTableBody');
+        const badge = document.getElementById('archiveStatusBadge');
+        if (!tbody) return;
+        if (!json) {
+          if (badge) badge.textContent = 'ARCHIVE UNAVAILABLE';
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:14px; color:var(--amber);">Archive unavailable (backend offline).</td></tr>';
+          return;
+        }
+        const mHist = json.metar_history || [];
+        const tHist = json.taf_history || [];
+        if (badge) badge.textContent = mHist.length + ' METARs · ' + tHist.length + ' TAFs';
+        if (!mHist.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:14px; color:var(--text-dim);">No persisted records yet for ' + S.escapeHtml(json.icao) + '.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        mHist.slice().reverse().forEach(function (obs) {
+          const visM = (obs.visibility_m !== undefined && obs.visibility_m !== null) ? obs.visibility_m : 9999;
+          const wDirStr = (obs.wind_dir_str === 'VRB' || obs.wind_dir === 'VRB') ? 'VRB' : (obs.wind_dir === 'CALM' ? 'CALM' : (obs.wind_dir !== undefined ? obs.wind_dir + '°' : '--'));
+          const wx = (obs.weather_phenomena && obs.weather_phenomena.length) ? obs.weather_phenomena.join(', ') : 'NSW';
+          const matchedTaf = tHist.length ? tHist[tHist.length - 1].raw_text : '--';
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong style="color:var(--cyan);">' + S.escapeHtml(json.icao) + '</strong> · ' + S.escapeHtml(obs.timestamp_zulu || '--') +
+              '<div style="font-size:0.65rem;color:var(--text-dim);">' + S.escapeHtml((obs.fetched_at_utc || '').split('T')[0]) + '</div></td>' +
+            '<td><span style="color:var(--green);font-weight:700;">RWY ' + S.escapeHtml(obs.active_runway || '--') + '</span>' +
+              '<div style="font-size:0.68rem;">' + S.escapeHtml(wDirStr) + '/' + S.escapeHtml(obs.wind_speed_kt !== undefined ? obs.wind_speed_kt : 0) + 'KT (HW ' + S.escapeHtml(obs.headwind_kt) + ' · XW ' + S.escapeHtml(obs.crosswind_kt) + ')</div></td>' +
+            '<td><strong style="color:' + (visM < 5000 ? 'var(--red)' : 'var(--text)') + ';">' + S.escapeHtml(visM) + 'm</strong>' +
+              '<div style="font-size:0.68rem;color:var(--amber);">' + S.escapeHtml(wx) + '</div></td>' +
+            '<td style="font-size:0.7rem;">' +
+              '<div style="color:var(--sky);margin-bottom:3px;"><strong>METAR:</strong> ' + S.escapeHtml(obs.raw_text || '--') + '</div>' +
+              '<div style="color:var(--text-dim);"><strong>TAF:</strong> ' + S.escapeHtml(matchedTaf) + '</div></td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function loadDatabaseVerificationHistory() {
+        const tbody = document.getElementById('dbHistoryTableBody');
+        const dbBadge = document.getElementById('dbStatusBadge');
+        try {
+          const resp = await fetch(S.apiUrl('/api/verification_history?t=' + Date.now()), { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const json = await resp.json();
+          const history = (json.history || []).slice();
+          if (!history.length && json.current && Object.keys(json.current).length) history.push(json.current);
+
+          const cur = json.current || (history.length ? history[history.length - 1] : null);
+          if (cur) {
+            document.getElementById('fleetPodCsiVal').textContent = fmtPct(cur.pod_percent) + ' / ' + fmtPct(cur.csi_percent);
+            document.getElementById('fleetSkillSub').textContent = (cur.methodology || 'OFFICIAL_TAF_VS_METAR') + ' · FAR ' + fmtPct(cur.far_percent);
+            document.getElementById('fleetDeficitVal').textContent = (cur.taf_deficits !== undefined ? cur.taf_deficits : (cur.misses || 0)) + ' / ' + (cur.false_alarms || 0);
+            document.getElementById('fleetCountsSub').textContent = (cur.hits || 0) + 'H / ' + (cur.misses || 0) + 'M / ' + (cur.false_alarms || 0) + 'FA / ' + (cur.correct_negatives || 0) + 'CN';
+          }
+
+          if (!history.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--text-dim);">No official TAF verification cycles logged yet.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = '';
+          history.slice().reverse().forEach(function (c) {
+            const tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td data-col="Cycle"><strong style="color:var(--cyan);">' + S.escapeHtml(c.cycle_zulu || '--') + '</strong></td>' +
+              '<td data-col="Sample">' + S.escapeHtml(c.sample_size || 0) + '</td>' +
+              '<td data-col="Contingency">' + S.escapeHtml((c.hits || 0) + 'H / ' + (c.misses || 0) + 'M / ' + (c.false_alarms || 0) + 'FA / ' + (c.correct_negatives || 0) + 'CN') + '</td>' +
+              '<td data-col="POD"><strong style="color:var(--green);">' + S.escapeHtml(fmtPct(c.pod_percent)) + '</strong></td>' +
+              '<td data-col="FAR">' + S.escapeHtml(fmtPct(c.far_percent)) + '</td>' +
+              '<td data-col="CSI"><strong style="color:var(--cyan);">' + S.escapeHtml(fmtPct(c.csi_percent)) + '</strong></td>' +
+              '<td data-col="Deficits"><span class="badge ' + ((c.taf_deficits || 0) > 0 ? 'deficit' : 'vmc') + '">' + S.escapeHtml(c.taf_deficits !== undefined ? c.taf_deficits : (c.misses || 0)) + ' DEFICITS</span></td>';
+            tbody.appendChild(tr);
+          });
+        } catch (e) {
+          if (dbBadge) {
+            dbBadge.className = 'badge warn';
+            dbBadge.textContent = 'DATABASE OFFLINE';
+          }
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--amber);">Verification history unavailable.</td></tr>';
+        }
+      }
+
+      window.onAirportChange = async function (icao, forceRefresh) {
+        currentAirport = icao;
+        showAllObs = false;
+        renderQuickBases();
+        const btn = document.getElementById('btnRefreshVerif');
+        if (btn) {
+          btn.disabled = true;
+          btn.querySelector('span').textContent = 'Syncing...';
+        }
+        const startedMs = Date.now();
+        document.getElementById('metarLogTitle').textContent = 'Station 24-Hour Observation Audit: ' + icao;
+        document.getElementById('metarTableBody').innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--cyan);">Fetching live TAF &amp; METAR observations for ' + S.escapeHtml(icao) + '...</td></tr>';
+
+        try {
+          const [tafInfo, metarJson, archJson] = await Promise.all([
+            fetchAirportTaf(icao, Boolean(forceRefresh)),
+            fetchMetarHistory(icao, Boolean(forceRefresh)),
+            fetchArchive(icao)
+          ]);
+
+          const stationName = (airportsMap[icao] && airportsMap[icao].name) || icao;
+          document.getElementById('activeTafStationTitle').textContent = 'ACTIVE STATION TAF: ' + icao + ' (' + stationName + ')';
+          const hasValidTaf = Boolean(tafInfo.raw_taf && !/\b(NIL|CNL)\b/i.test(tafInfo.raw_taf));
+          currentActiveTaf = tafInfo.raw_taf || '';
+          document.getElementById('activeTafRawText').textContent = currentActiveTaf || ('TAF ' + icao + ' — Unavailable');
+
+          const tm = currentActiveTaf.match(/\b\d{2}(\d{4})Z\b/);
+          const vm = currentActiveTaf.match(/\b(\d{4})\/(\d{4})\b/);
+          document.getElementById('activeTafCycleBadge').textContent = hasValidTaf
+            ? (tm ? tm[1] + 'Z' : '--') + ' (' + (vm ? 'VALID ' + vm[1] + '/' + vm[2] + 'Z' : 'VALID 24H') + ')'
+            : (tafInfo.unavailable ? 'OFFLINE / NO TAF' : 'NIL BULLETIN');
+          document.getElementById('tafSourceTag').textContent = 'Feed: ' + (tafInfo.source || 'ICAO GTS Network');
+
+          const dec = hasValidTaf ? S.decodeAviationTaf(currentActiveTaf, new Date()) : null;
+          S.renderDecodedTafPanel(dec, {
+            activeTag: document.getElementById('decodedActiveTag'),
+            activeRow: document.getElementById('decodedTafActiveRow'),
+            groupsList: document.getElementById('decodedTafGroupsList'),
+            offline: Boolean(tafInfo.unavailable),
+            cached: tafInfo.is_live === false
+          }, 'No valid ICAO TAF available to decode for ' + icao + '.');
+
+          let observations = [];
+          let isLive = false;
+          let sourceLabel = '';
+          let verifSummary = null;
+
+          if (metarJson) {
+            isLive = Boolean(metarJson.is_live);
+            sourceLabel = metarJson.source || '';
+            verifSummary = metarJson.verification_summary || null;
+            if (Array.isArray(metarJson.observations) && metarJson.observations.length) {
+              observations = metarJson.observations.map(function (o) {
+                if (o.matched_taf === undefined && currentActiveTaf) {
+                  const fb = classifyFallbackObs(o.raw_text || '', currentActiveTaf);
+                  return Object.assign({}, o, { matched_taf: fb.matched_taf });
+                }
+                return o;
+              });
+            } else if (metarJson.metars && metarJson.metars[icao] && !/\bNIL\b/i.test(metarJson.metars[icao])) {
+              const r = metarJson.metars[icao];
+              observations = [Object.assign({ raw_text: r }, classifyFallbackObs(r, currentActiveTaf))];
+            }
+          }
+
+          if (!observations.length || !isLive) {
+            try {
+              const vResp = await fetch('https://metar.vatsim.net/metar.php?id=' + encodeURIComponent(icao), { cache: 'no-store' });
+              if (vResp.ok) {
+                const vText = (await vResp.text()).trim();
+                if (vText && vText.includes(icao) && !/\bNIL\b/i.test(vText)) {
+                  const vObj = Object.assign({ raw_text: vText }, classifyFallbackObs(vText, currentActiveTaf));
+                  if (!observations.length) observations = [vObj];
+                  else if (!(observations[0].raw_text || '').includes(vText.substring(0, 15))) observations.unshift(vObj);
+                  isLive = true;
+                  sourceLabel = 'VATSIM Live ICAO Stream';
+                }
               }
-              isLive = true;
+            } catch (ve) {}
+          }
+
+          currentObsRecords = observations;
+
+          const srcTag = document.getElementById('streamSourceTag');
+          if (!observations.length) {
+            srcTag.textContent = 'OFFLINE / NO METAR OBSERVATIONS FOR ' + icao;
+            srcTag.style.color = 'var(--red)';
+          } else if (isLive) {
+            srcTag.textContent = 'LIVE ' + icao + ' · ' + (sourceLabel || 'ICAO GTS');
+            srcTag.style.color = 'var(--green)';
+          } else {
+            srcTag.textContent = 'CACHED ARCHIVE ' + icao + ' (' + (sourceLabel || 'Local Log') + ')';
+            srcTag.style.color = 'var(--amber)';
+          }
+          document.getElementById('observationCountTag').textContent = observations.length + ' Observations';
+
+          const rainCount = observations.filter(function (o) { return Boolean(o.has_rain || o.has_ts); }).length;
+          const mistCount = observations.filter(function (o) { return Boolean(o.has_mist || Number(o.visibility_m) < 5000); }).length;
+          document.getElementById('totalObsVal').textContent = String(observations.length);
+          document.getElementById('obsBreakdownSub').textContent = 'Rain ' + rainCount + ' · Low Vis ' + mistCount;
+
+          let agrText = 'N/A';
+          let agrSub = 'No matched TAFs';
+          if (verifSummary && verifSummary.verified_count > 0) {
+            agrText = fmtPct(verifSummary.consistency_percent);
+            agrSub = verifSummary.verified_count + ' matched (' + verifSummary.hits + 'H · ' + verifSummary.misses + 'M · ' + verifSummary.false_alarms + 'FA)';
+          } else if (observations.length && hasValidTaf) {
+            const scored = observations.filter(function (o) { return Boolean(o.matched_taf); });
+            if (scored.length) {
+              const matched = scored.filter(function (o) { return o.matched_taf.verdict === 'MATCHED' || o.matched_taf.verdict === 'FORECAST_HIT'; }).length;
+              agrText = Math.round((matched / scored.length) * 100) + '%';
+              agrSub = scored.length + ' matched';
             }
           }
-        } catch (ve) {}
-      }
+          document.getElementById('consistencyVal').textContent = agrText;
+          document.getElementById('consistencySub').textContent = agrSub;
 
-      // Try 3: Edge CORS proxy to NOAA AWC
-      if (records.length === 0) {
-        try {
-          const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://aviationweather.gov/api/data/metar?ids=' + icao + '&hours=24&format=raw')}`;
-          const pResp = await fetch(proxyUrl);
-          if (pResp.ok) {
-            const pText = await pResp.text();
-            const lines = pText.split('\n').map(l => l.trim()).filter(l => l && (l.startsWith(icao) || l.startsWith("METAR " + icao) || l.startsWith("SPECI " + icao)));
-            if (lines.length > 0) {
-              records = lines;
-              isLive = true;
+          renderObservationsTable();
+          renderArchive(archJson);
+        } finally {
+          if (forceRefresh) {
+            const elapsed = Date.now() - startedMs;
+            if (elapsed < 280) {
+              await new Promise(function (resolve) { setTimeout(resolve, 280 - elapsed); });
             }
           }
-        } catch (pe) {}
-      }
-
-      // Try 4: Airport-specific verified local cache
-      if (records.length === 0) {
-        records = getFallbackMetars(icao);
-        isLive = false;
-      }
-
-      // Update stream badge
-      const srcTag = document.getElementById('streamSourceTag');
-      if (isLive) {
-        srcTag.innerText = `● LIVE ${icao} ICAO GTS STREAM (AWC / VATSIM)`;
-        srcTag.style.color = 'var(--accent-green)';
-      } else {
-        srcTag.innerText = `● VERIFIED ${icao} STATION OBSERVATION CACHE`;
-        srcTag.style.color = 'var(--accent-amber)';
-      }
-      document.getElementById('observationCountTag').innerText = `${records.length} Observations Recorded`;
-
-      // Metrics counters
-      let rainCount = 0;
-      let mistCount = 0;
-      let vmcCount = 0;
-      let matchedCount = 0;
-
-      tbody.innerHTML = '';
-
-      records.forEach(raw => {
-        const timeMatch = raw.match(/\b\d{2}(\d{4})Z\b/);
-        const zulu = timeMatch ? timeMatch[0] : '--';
-        const hh = timeMatch ? parseInt(timeMatch[1].substring(0, 2), 10) : 0;
-        const mm = timeMatch ? timeMatch[1].substring(2, 4) : '00';
-        const bkkTime = `${(hh + 7) % 24}:${mm} BKK`;
-
-        const check = verifyMetarAgainstTaf(raw, tafInfo.raw_taf);
-
-        if (check.hasRain) rainCount++;
-        else if (check.hasMist) mistCount++;
-        else vmcCount++;
-
-        // Count TAF-consistent observations
-        if (check.verdictHtml.includes('MATCHED') || check.verdictHtml.includes('FORECAST HIT') || check.verdictHtml.includes('CORRECT NEG')) {
-          matchedCount++;
+          if (btn) {
+            btn.disabled = false;
+            btn.querySelector('span').textContent = 'Refresh Station';
+          }
         }
+      };
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>
-            <strong style="color:#fff; font-size:0.85rem;">${zulu}</strong>
-            <div style="font-size:0.65rem; color:var(--text-dim);">${bkkTime}</div>
-          </td>
-          <td>
-            ${check.wxBadge}
-          </td>
-          <td>
-            <div class="raw-metar-quote">${raw}</div>
-          </td>
-          <td>
-            ${check.verdictHtml}
-          </td>
-        `;
-        tbody.appendChild(tr);
+      document.querySelectorAll('#obsFilterBar .filter-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          document.querySelectorAll('#obsFilterBar .filter-pill').forEach(function (p) { p.classList.remove('active'); });
+          pill.classList.add('active');
+          activeFilter = pill.getAttribute('data-filter') || 'all';
+          showAllObs = false;
+          renderObservationsTable();
+        });
       });
 
-      // Update KPIs
-      document.getElementById('totalObsVal').innerText = records.length;
-      document.getElementById('rainObsVal').innerText = rainCount;
-      document.getElementById('mistObsVal').innerText = mistCount;
-      document.getElementById('vmcObsVal').innerText = vmcCount;
-      document.getElementById('consistencyVal').innerText = records.length > 0 ? Math.round((matchedCount / records.length) * 100) + '%' : '--';
+      async function boot() {
+        const expArch = document.getElementById('btnExportArchiveCsv');
+        if (expArch) expArch.href = S.apiUrl('/api/archive_csv');
+        updateClocks();
+        setInterval(updateClocks, 1000);
 
-      // 4. Load persisted METAR & TAF Database Archive for this station
-      loadMetarTafArchive(icao);
-    }
+        const [metaRes] = await Promise.all([
+          S.hydrateAirportsFromApi().catch(function () { return null; }),
+          loadDatabaseVerificationHistory(),
+          onAirportChange('VTBD', false)
+        ]);
 
-    async function loadMetarTafArchive(icao) {
-      try {
-        const resp = await fetch(`/api/archive?icao=${icao}&t=${Date.now()}`);
-        if (resp.ok) {
-          const json = await resp.json();
-          const tbody = document.getElementById('metarTafArchiveTableBody');
-          tbody.innerHTML = '';
-          const mHist = json.metar_history || [];
-          const tHist = json.taf_history || [];
-          const badge = document.getElementById('archiveStatusBadge');
-          if (badge) {
-            badge.innerText = `● ${mHist.length} METARs / ${tHist.length} TAFs PERSISTED`;
+        if (metaRes) {
+          airportsMap = metaRes.map;
+          S.populateAirportSelect(document.getElementById('airportSelect'), metaRes.list, currentAirport);
+          renderQuickBases();
+          const stName = (airportsMap[currentAirport] && airportsMap[currentAirport].name) || currentAirport;
+          const titleEl = document.getElementById('activeTafStationTitle');
+          if (titleEl) {
+            titleEl.textContent = 'ACTIVE STATION TAF: ' + currentAirport + ' (' + stName + ')';
           }
-
-          if (mHist.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:15px; color:var(--text-dim);">No stored observations in database for this station yet. Automatic ingestion runs on :10Z and :40Z.</td></tr>';
-            return;
-          }
-
-          mHist.slice().reverse().forEach((obs) => {
-            const tr = document.createElement('tr');
-            const hw = obs.headwind_kt !== undefined ? `HW ${obs.headwind_kt}KT` : '';
-            const xw = obs.crosswind_kt !== undefined ? `XW ${obs.crosswind_kt}KT (${obs.crosswind_dir || ''})` : '';
-            const wx = (obs.weather_phenomena && obs.weather_phenomena.length > 0) ? obs.weather_phenomena.join(', ') : 'NSW';
-            const matchedTaf = tHist.length > 0 ? tHist[tHist.length - 1].raw_text : '--';
-
-            tr.innerHTML = `
-              <td><strong style="color:var(--accent-cyan);">${json.icao}</strong><br><span style="font-size:0.7rem; color:var(--text-dim);">${json.name || ''}</span></td>
-              <td><strong style="color:#ffffff;">${obs.timestamp_zulu || '--'}</strong><br><span style="font-size:0.65rem; color:var(--text-dim);">${(obs.fetched_at_utc || '').split('T')[0]}</span></td>
-              <td><span style="color:var(--accent-green); font-weight:700;">RWY ${obs.active_runway || '--'}</span><br><span style="font-size:0.7rem;">${obs.wind_dir || 0}°/${obs.wind_speed_kt || 0}KT (${hw} ${xw})</span></td>
-              <td><span style="color:${obs.visibility_m < 5000 ? 'var(--accent-red)' : 'var(--text-main)'}; font-weight:700;">${obs.visibility_m || 9999} m</span><br><span style="font-size:0.7rem; color:var(--accent-amber);">${wx}</span></td>
-              <td style="font-family:var(--font-mono); font-size:0.72rem; word-break:break-all;">
-                <div style="color:#38bdf8; margin-bottom:3px;"><strong>METAR:</strong> ${obs.raw_text || '--'}</div>
-                <div style="color:#94a3b8; font-size:0.68rem;"><strong>TAF:</strong> ${matchedTaf}</div>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
         }
-      } catch (e) {
-        console.warn('Could not load METAR/TAF archive:', e);
       }
-    }
 
-    // Initialize with Don Mueang (VTBD)
-    async function loadDatabaseVerificationHistory() {
-      try {
-        const resp = await fetch(`/api/verification_history?t=${Date.now()}`);
-        if (resp.ok) {
-          const json = await resp.json();
-          const tbody = document.getElementById('dbHistoryTableBody');
-          tbody.innerHTML = '';
-          const history = json.history || [];
-          if (history.length === 0 && json.current) {
-            history.push(json.current);
-          }
-          if (history.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-dim);">No stored verification cycles in database yet. Ingestion runs on :10Z and :40Z.</td></tr>';
-            return;
-          }
-          history.slice().reverse().forEach(cycle => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td><strong style="color:var(--accent-cyan);">${cycle.cycle_zulu || '--'}</strong></td>
-              <td>${cycle.sample_size || 26} Stations</td>
-              <td style="font-family:var(--font-mono); font-size:0.78rem;">${cycle.hits || 0}H / ${cycle.misses || 0}M / ${cycle.false_alarms || 0}FA / ${cycle.correct_negatives || 0}CN</td>
-              <td><strong style="color:var(--accent-green);">${cycle.pod_hit_rate_percent || 100}%</strong></td>
-              <td><strong style="color:var(--accent-cyan);">${cycle.csi_threat_score_percent || 100}%</strong></td>
-              <td><span class="badge-rescued" style="background:rgba(0, 230, 118, 0.15); border:1px solid var(--accent-green); color:var(--accent-green); padding:2px 6px; border-radius:4px; font-weight:700;">${cycle.taf_deficit_rescues || 0} RESCUED</span></td>
-            `;
-            tbody.appendChild(tr);
-          });
-        }
-      } catch (e) {
-        console.warn('Could not load database verification history:', e);
-      }
-    }
-
-    loadDatabaseVerificationHistory();
-    onAirportChange('VTBD');
+      boot();
+    })();
   </script>
 </body>
 </html>

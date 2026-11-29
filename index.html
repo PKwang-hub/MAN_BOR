@@ -2,2798 +2,1185 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AeroCast-TH | Thai Airport Tactical Nowcast</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <style>
-    :root {
-      --bg: #090d16;
-      --card-bg: #131a29;
-      --card-border: #1f2a40;
-      --text: #e1e7f5;
-      --text-dim: #8b9bb4;
-      --accent-cyan: #00e5ff;
-      --accent-green: #00e676;
-      --accent-amber: #ffab00;
-      --accent-red: #ff1744;
-      --accent-magenta: #d500f9;
-      --font-mono: "SF Mono", "Consolas", "Courier New", monospace;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 30px;
-    }
-    header {
-      background: #0d1424;
-      border-bottom: 1px solid var(--card-border);
-      padding: 10px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.5px;
-      color: #fff;
-    }
-    .brand-logo {
-      height: 38px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.45));
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .brand-logo:hover {
-      transform: scale(1.08);
-    }
-    .brand-sub {
-      font-size: 0.68rem;
-      background: #dc2626;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: #fff;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .clock-group {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 1px;
-    }
-    .time-badge-utc {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent-cyan);
-    }
-    .time-badge-lt {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-dim);
-    }
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    /* Top Global Fleet Weather Alert Bar */
-    .global-alert-ticker {
-      background: #200b12;
-      border: 1px solid var(--accent-red);
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 0 12px rgba(255, 23, 68, 0.25);
-      transition: all 0.3s ease;
-    }
-    .global-alert-ticker.normal {
-      background: #061a12;
-      border-color: #059669;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
-    }
-    .global-alert-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .global-alert-title {
-      color: var(--accent-red);
-      font-weight: 800;
-      font-size: 0.72rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .global-alert-ticker.normal .global-alert-title {
-      color: #34d399;
-    }
-    .global-alert-count {
-      background: var(--accent-red);
-      color: #fff;
-      font-size: 0.65rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-    }
-    .global-alert-ticker.normal .global-alert-count {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: #10b981;
-      color: #6ee7b7;
-    }
-    .global-alert-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
-    }
-    .discrepancy-chip {
-      background: rgba(255, 23, 68, 0.2);
-      border: 1px solid var(--accent-red);
-      color: #ffcdd2;
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.15s;
-    }
-    .discrepancy-chip:active {
-      background: rgba(255, 23, 68, 0.45);
-    }
-    /* Dropdown Section */
-    .selector-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .selector-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-dim);
-    }
-    .airport-select {
-      width: 100%;
-      background: #0d1424;
-      border: 1px solid var(--accent-cyan);
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2300e5ff' d='M1.41 0L6 4.58L10.59 0L12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-      background-size: 12px;
-    }
-    /* Operational Mode Switcher */
-    .operational-mode-card {
-      background: #0d1424;
-      border: 1px solid #1e2d44;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .op-mode-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .op-mode-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-dim);
-    }
-    .op-mode-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .op-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: #152238;
-      border: 1px solid #1e2d44;
-      color: #94a3b8;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .op-btn:hover {
-      border-color: #38bdf8;
-      color: #fff;
-    }
-    .op-btn.active {
-      background: rgba(0, 230, 118, 0.15);
-      border-color: var(--accent-green);
-      color: #00e676;
-    }
-    .op-btn.sim-active {
-      background: rgba(255, 23, 68, 0.18);
-      border-color: var(--accent-red);
-      color: #ff1744;
-    }
-    .live-pulse-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #00e676;
-      box-shadow: 0 0 6px #00e676;
-      animation: pulse 1.8s infinite;
-    }
-    .sim-pulse-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ff1744;
-      box-shadow: 0 0 6px #ff1744;
-    }
-    .op-status-text {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      line-height: 1.35;
-    }
-    /* 30-Minute Cadence Card */
-    .cadence-card {
-      background: #0b1324;
-      border: 1px solid #1e2d44;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .cadence-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .cadence-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      font-family: var(--font-mono);
-    }
-    .cadence-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
-    .cadence-countdown {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--accent-green);
-    }
-    .cadence-last {
-      font-size: 0.65rem;
-      color: var(--text-dim);
-      font-family: var(--font-mono);
-    }
-    /* Local Alert Card */
-    .alert-banner {
-      background: linear-gradient(135deg, rgba(255, 23, 68, 0.2) 0%, rgba(213, 0, 249, 0.1) 100%);
-      border: 1px solid var(--accent-red);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .alert-banner.normal {
-      background: #0d1726;
-      border-color: #1e3a5f;
-    }
-    .alert-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .alert-tag {
-      background: var(--accent-red);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-    }
-    .alert-tag.normal {
-      background: var(--accent-green);
-      color: #000;
-    }
-    .alert-eta {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      color: #fff;
-      font-weight: 700;
-    }
-    .alert-msg {
-      font-size: 0.84rem;
-      line-height: 1.35;
-      color: #ffdce0;
-    }
-    /* Radar Viewport */
-    .radar-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      position: relative;
-    }
-    .radar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-    .radar-title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .radar-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #fff;
-    }
-    .radar-station-badge {
-      font-size: 0.68rem;
-      font-family: var(--font-mono);
-      color: var(--accent-cyan);
-    }
-    .legend {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-      font-size: 0.65rem;
-      font-family: var(--font-mono);
-      color: var(--text-dim);
-    }
-    .legend-box {
-      width: 10px;
-      height: 6px;
-      border-radius: 1px;
-    }
-    canvas#radarCanvas {
-      width: 100%;
-      height: 290px;
-      background: #060911;
-      border-radius: 8px;
-      display: block;
-      cursor: crosshair;
-    }
-    /* Scrub bar */
-    .scrub-box {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .scrub-labels {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-dim);
-    }
-    input[type=range] {
-      width: 100%;
-      accent-color: var(--accent-cyan);
-      cursor: pointer;
-    }
-    /* Radar Mode Switcher & Freshness Indicator */
-    .radar-mode-bar {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .mode-tab-btn {
-      background: #0d1424;
-      border: 1px solid var(--card-border);
-      color: var(--text-dim);
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .mode-tab-btn.active {
-      background: #0284c7;
-      border-color: var(--accent-cyan);
-      color: #fff;
-    }
-    .active-source-badge {
-      margin-left: auto;
-      font-size: 0.65rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      padding: 3px 6px;
-      border-radius: 4px;
-      background: rgba(0, 229, 255, 0.12);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(0, 229, 255, 0.3);
-    }
-    .stale-alert-banner {
-      background: rgba(255, 23, 68, 0.12);
-      border: 1px solid var(--accent-red);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-    }
-    .stale-alert-title {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: var(--accent-red);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stale-alert-desc {
-      font-size: 0.68rem;
-      color: #fca5a5;
-      margin-top: 2px;
-      line-height: 1.35;
-    }
-    .windy-badge-overlay {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(13, 20, 36, 0.85);
-      backdrop-filter: blur(4px);
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      font-size: 0.65rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 4px;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .windy-btn {
-      background: #0f172a;
-      border: 1px solid #0284c7;
-      color: #38bdf8 !important;
-      font-weight: 700;
-    }
-    .radar-links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--card-border);
-    }
-    .live-radar-link {
-      font-size: 0.72rem;
-      color: var(--accent-cyan);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .live-radar-link:hover {
-      text-decoration: underline;
-    }
-    /* Stats 3-column Grid */
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .stat-label {
-      font-size: 0.65rem;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    .stat-val {
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .stat-sub {
-      font-size: 0.65rem;
-      color: var(--accent-cyan);
-    }
-    /* TAF vs Nowcast Card */
-    .section-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-dim);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cycle-bar {
-      background: #0d1424;
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-    }
-    .cycle-tag {
-      color: var(--accent-cyan);
-      font-weight: 700;
-    }
-    .countdown-tag {
-      color: var(--text-dim);
-    }
-    .btn-refresh {
-      background: #1e293b;
-      border: 1px solid var(--card-border);
-      color: #fff;
-      font-size: 0.7rem;
-      font-family: var(--font-mono);
-      padding: 3px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-refresh:active {
-      background: #334155;
-    }
-    .compare-table {
-      width: 100%;
-      font-size: 0.72rem;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      min-width: 520px;
-    }
-    .compare-table th {
-      text-align: left;
-      padding: 6px 4px;
-      color: var(--text-dim);
-      border-bottom: 1px solid var(--card-border);
-      font-weight: 600;
-      font-size: 0.68rem;
-    }
-    .compare-table td {
-      padding: 8px 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      vertical-align: top;
-      line-height: 1.35;
-    }
-    .td-deficit {
-      color: var(--accent-red);
-      font-weight: 700;
-    }
-    .raw-wx {
-      background: #090d15;
-      padding: 8px;
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: #94a3b8;
-      line-height: 1.4;
-      margin-top: 8px;
-      word-break: break-all;
-    }
-    .raw-source-tag {
-      font-size: 0.65rem;
-      color: var(--accent-cyan);
-      margin-top: 4px;
-      font-family: var(--font-mono);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-  </style>
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-
-  <header>
-    <div class="brand">
-      <span class="brand-title">AeroCast-TH</span>
-      <img src="logo.png" class="brand-logo" alt="AeroCast Mascot Logo">
-      <span class="brand-sub">THAI AIRPORT</span>
-      <a href="verification.html" id="btnNavVerification" style="margin-left:8px; background:#1e293b; border:1px solid var(--accent-cyan); color:var(--accent-cyan); font-size:0.68rem; font-family:var(--font-mono); font-weight:700; padding:3px 8px; border-radius:4px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
-        &#128202; Verification
-      </a>
-      <a href="/api/export_csv" id="btnExportCsv" target="_blank" style="margin-left:6px; background:#1e293b; border:1px solid #10b981; color:#10b981; font-size:0.68rem; font-family:var(--font-mono); font-weight:700; padding:3px 8px; border-radius:4px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Export Current Fleet Status to CSV (Google Sheets / Excel)">
-        &#128202; Current CSV
-      </a>
-      <a href="/api/archive_csv" id="btnExportArchiveCsv" target="_blank" style="margin-left:6px; background:#1e293b; border:1px solid #06b6d4; color:#06b6d4; font-size:0.68rem; font-family:var(--font-mono); font-weight:700; padding:3px 8px; border-radius:4px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="Export Full Historical METAR/TAF Database to CSV (Google Sheets / Excel)">
-        &#128190; History DB (CSV)
-      </a>
-    </div>
-    <div class="clock-group">
-      <div class="time-badge-utc" id="clockUtc">--:--:-- UTC</div>
-      <div class="time-badge-lt" id="clockLt">--:--:-- BKK (UTC+7)</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="logo.png" class="brand-logo" width="34" height="38" alt="AeroCast-TH Logo">
+        <span class="brand-title">AeroCast-TH</span>
+        <span class="brand-pill">THAI OPS</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="verification.html" id="btnNavVerification" class="nav-pill primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+          Verification
+        </a>
+        <a href="/api/export_csv" id="btnExportCsv" target="_blank" class="nav-pill export" title="Download Current Fleet Status CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Fleet CSV
+        </a>
+        <a href="/api/archive_csv" id="btnExportArchiveCsv" target="_blank" class="nav-pill" title="Download Full Historical METAR/TAF Archive CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Archive CSV
+        </a>
+      </nav>
+      <div class="clock-group">
+        <div class="clock-utc" id="clockUtc">--:--:-- UTC</div>
+        <div class="clock-lt" id="clockLt">--:--:-- BKK (UTC+7)</div>
+      </div>
     </div>
   </header>
 
-  <div class="container">
-
-    <!-- Top Global Unforecast Rain Alert Bar -->
-    <div class="global-alert-ticker" id="globalAlertTicker" style="display: flex;">
-      <div class="global-alert-header">
-        <span class="global-alert-title" id="globalAlertTitle">
-          <span>&#9888; UNFORECAST CONVECTIVE RAIN ALERT</span>
-        </span>
-        <span class="global-alert-count" id="discrepancyCount">0 AIRPORTS</span>
+  <main class="page-shell">
+    <!-- Compact Network Alert Strip -->
+    <section class="network-alert-strip normal" id="globalAlertTicker" aria-label="Fleet Weather Alerts">
+      <div class="alert-strip-head" id="globalAlertTitle">
+        <span>MONITORING 26 THAI AERODROMES</span>
       </div>
-      <div class="global-alert-list" id="discrepancyList">
-        <!-- Rendered by JavaScript -->
-      </div>
-    </div>
+      <span class="count-pill" id="discrepancyCount">SYNCING</span>
+      <div class="alert-chips-row collapsed" id="discrepancyList"></div>
+      <button type="button" id="btnToggleAlerts" class="btn-chip-toggle" style="display:none;" onclick="toggleAlertStrip()">Expand</button>
+    </section>
 
-    <!-- Thai Airports Dropdown -->
-    <div class="selector-card">
-      <span class="selector-label">Thai Airport (26 Airports)</span>
-      <select id="airportSelect" class="airport-select" onchange="onAirportChange(this.value)">
-        <optgroup label="Bangkok">
+    <!-- Station Selector, Quick Base Chips, Cadence & Sync Controls -->
+    <section class="control-toolbar" aria-label="Station Controls">
+      <div class="station-controls">
+        <select id="airportSelect" class="station-select" aria-label="Select Thai Airport" onchange="onAirportChange(this.value)">
           <option value="VTBD" selected>VTBD | Don Mueang (DMK)</option>
-          <option value="VTBS">VTBS | Suvarnabhumi (BKK)</option>
-        </optgroup>
-        <optgroup label="Northern Region">
-          <option value="VTCC">VTCC | Chiang Mai (CNX)</option>
-          <option value="VTCT">VTCT | Chiang Rai (CEI)</option>
-          <option value="VTCN">VTCN | Nan Nakhon (NNT)</option>
-          <option value="VTCL">VTCL | Lampang (LPT)</option>
-          <option value="VTPP">VTPP | Phitsanulok (PHS)</option>
-        </optgroup>
-        <optgroup label="Northeastern Region (Isan)">
-          <option value="VTUK">VTUK | Khon Kaen (KKC)</option>
-          <option value="VTUD">VTUD | Udon Thani (UTH)</option>
-          <option value="VTUU">VTUU | Ubon Ratchathani (UBP)</option>
-          <option value="VTUV">VTUV | Roi Et (ROI)</option>
-          <option value="VTUO">VTUO | Buriram (BFV)</option>
-          <option value="VTUL">VTUL | Loei (LOE)</option>
-          <option value="VTUI">VTUI | Sakon Nakhon (SNO)</option>
-          <option value="VTUW">VTUW | Nakhon Phanom (KOP)</option>
-        </optgroup>
-        <optgroup label="Southern Region">
-          <option value="VTPH">VTPH | Hua Hin (HHQ)</option>
-          <option value="VTSP">VTSP | Phuket (HKT)</option>
-          <option value="VTSG">VTSG | Krabi (KBV)</option>
-          <option value="VTSS">VTSS | Hat Yai (HDY)</option>
-          <option value="VTSB">VTSB | Surat Thani (URT)</option>
-          <option value="VTSM">VTSM | Koh Samui (USM)</option>
-          <option value="VTST">VTST | Trang (TST)</option>
-          <option value="VTSF">VTSF | Nakhon Si Thammarat (NST)</option>
-          <option value="VTSR">VTSR | Ranong (UNN)</option>
-          <option value="VTSE">VTSE | Chumphon (CJM)</option>
-          <option value="VTSC">VTSC | Narathiwat (NAW)</option>
-        </optgroup>
-      </select>
-    </div>
-
-    <!-- 30-Minute Aviation Cadence Bar (:10Z & :40Z Schedule | 2210Z - 1210Z) -->
-    <div class="cadence-card">
-      <div class="cadence-left">
-        <span class="live-pulse-dot" id="cadencePulseDot"></span>
-        <span class="cadence-title" id="cadenceTitle">30-MIN INGESTION CADENCE (:10Z &amp; :40Z)</span>
+        </select>
+        <div class="quick-bases" id="quickBasesBar"></div>
       </div>
-      <div class="cadence-right">
-        <span class="cadence-countdown" id="cadenceStatusText">Next slot: Loading...</span>
-        <span class="cadence-last" id="cadenceLastSync">Database: Fast Cache</span>
-      </div>
-    </div>
-
-    <!-- Active Local Discrepancy Banner -->
-    <div class="alert-banner normal" id="alertBanner">
-      <div class="alert-top">
-        <span class="alert-tag normal" id="alertTag">NORMAL WX</span>
-        <span class="alert-eta" id="alertEta">NO CONVECTIVE THREAT</span>
-      </div>
-      <div class="alert-msg" id="alertMsg">
-        Evaluating real-time Doppler radar and station METAR observations...
-      </div>
-    </div>
-
-    <!-- Tactical Radar Display & Station Coverage -->
-    <div class="radar-card">
-      <div class="radar-header">
-        <div class="radar-title-group">
-          <span class="radar-title">Tactical Radar & Approach</span>
-          <span class="radar-station-badge" id="radarStationBadge">Radar: On-field (Suvarnabhumi / BMA C-Band)</span>
-        </div>
-        <div class="legend" id="radarLegend">
-          <span>dBZ:</span>
-          <span class="legend-box" style="background:#00e676"></span><span>30</span>
-          <span class="legend-box" style="background:#ffab00"></span><span>40</span>
-          <span class="legend-box" style="background:#ff1744"></span><span>50+</span>
-        </div>
-      </div>
-
-      <!-- Stale Radar Quality Notice (Auto-triggered when TMD feed is outdated/frozen) -->
-      <div id="staleRadarAlert" class="stale-alert-banner" style="display:none;">
-        <div class="stale-alert-title">
-          <span>&#9888; TMD RADAR FEED FROZEN / STALE (DATE: <span id="staleDateTag">2023-04-22</span>)</span>
-        </div>
-        <div class="stale-alert-desc" id="staleAlertDesc">
-          TMD radar image timestamp is outdated. This feed has been <strong>excluded from nowcasting</strong>.
-          Automatically fallen back to <strong>Windy.com Live Doppler Radar Composite</strong>.
-        </div>
-      </div>
-
-      <!-- Radar Mode Switcher Bar -->
-      <div class="radar-mode-bar">
-        <button id="btnModeWindy" class="mode-tab-btn" onclick="setRadarDisplayMode('windy')">
-          &#128752; Windy.com Live Radar
-        </button>
-        <button id="btnModeTactical" class="mode-tab-btn active" onclick="setRadarDisplayMode('tactical')">
-          &#127919; Tactical Runway Vector
-        </button>
-        <span id="activeRadarSourceTag" class="active-source-badge">TMD C-BAND</span>
-      </div>
-
-      <!-- Tactical Vector Canvas Display -->
-      <div id="tacticalCanvasContainer">
-        <canvas id="radarCanvas" width="400" height="290"></canvas>
-        <div class="scrub-box">
-          <input type="range" id="timeScrubber" min="-30" max="60" step="15" value="0" oninput="updateTimeScrub(this.value)">
-          <div class="scrub-labels">
-            <span id="scrubM30">-30m</span>
-            <span id="scrubM15">-15m</span>
-            <span id="scrubNow" style="color:var(--accent-cyan); font-weight:700;">NOW</span>
-            <span id="scrubP15">+15m</span>
-            <span id="scrubP30">+30m</span>
-            <span id="scrubP60">+60m</span>
+      <div class="sync-controls">
+        <div class="cadence-inline">
+          <span class="cadence-dot" id="cadencePulseDot"></span>
+          <div class="cadence-meta">
+            <span class="cadence-slot" id="cadenceStatusText">Next slot: --</span>
+            <span class="cadence-synced" id="cadenceLastSync">Syncing...</span>
           </div>
         </div>
+        <button type="button" id="btnRefreshTaf" class="btn-action" onclick="refreshCurrentTaf()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh</span>
+        </button>
       </div>
+    </section>
 
-      <!-- Live Windy.com Interactive Doppler Radar Embed -->
-      <div id="windyContainer" style="display:none; width:100%; height:320px; border-radius:8px; overflow:hidden; position:relative; background:#070b14; border:1px solid var(--card-border);">
-        <iframe id="windyFrame" style="width:100%; height:100%; border:none;" src="" loading="lazy"></iframe>
-        <div class="windy-badge-overlay">
-          <span>● WINDY.COM LIVE DOPPLER COMPOSITE</span>
+    <!-- 2-Column Cockpit Workspace -->
+    <div class="cockpit-grid">
+      <!-- Left Pane: Threat Summary + Tactical Runway / Windy Radar -->
+      <div class="cockpit-col">
+        <div class="local-banner" id="alertBanner">
+          <div class="local-banner-main">
+            <span class="status-tag" id="alertTag">NORMAL WX</span>
+            <span class="local-banner-msg" id="alertMsg">Evaluating station METAR &amp; TAF...</span>
+          </div>
+          <span class="local-banner-eta" id="alertEta">VMC</span>
         </div>
+
+        <section class="card" aria-label="Tactical Runway and Weather Radar">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tactical Runway Vector &amp; Radar</div>
+              <div class="card-sub" id="radarStationBadge">Radar: Loading station metadata...</div>
+            </div>
+            <span class="source-badge" id="activeRadarSourceTag">METAR RUNWAY VECTOR</span>
+          </div>
+
+          <div class="radar-tabs">
+            <button type="button" id="btnModeTactical" class="mode-btn active" onclick="setRadarDisplayMode('tactical')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 12l6-4"/></svg>
+              Tactical Runway Vector
+            </button>
+            <button type="button" id="btnModeWindy" class="mode-btn" onclick="setRadarDisplayMode('windy')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              Windy.com Live Radar
+            </button>
+          </div>
+
+          <div id="tacticalCanvasContainer" class="canvas-frame">
+            <canvas id="radarCanvas" width="460" height="330"></canvas>
+            <div id="canvasHudStatus" class="canvas-hud-pill">VMC CLEAR</div>
+            <div id="canvasHudRwy" class="canvas-hud-rwy">RWY --</div>
+          </div>
+
+          <div id="windyContainer" class="windy-frame-box">
+            <iframe id="windyFrame" title="Windy Live Weather Radar" src=""></iframe>
+          </div>
+
+          <div class="radar-links-row">
+            <a id="windyDirectLink" class="ext-link" href="https://www.windy.com/?radar,13.91,100.60,8" target="_blank" rel="noopener">Open Full Windy.com</a>
+            <a id="tmdDirectLink" class="ext-link" href="https://weather.tmd.go.th/svp240loop.php" target="_blank" rel="noopener">TMD Station Loop</a>
+            <a class="ext-link" href="https://weather.tmd.go.th/THA_loop.php" target="_blank" rel="noopener">TMD Composite</a>
+            <a class="ext-link" href="https://radargis.tmd.go.th/" target="_blank" rel="noopener">TMD RADARGIS</a>
+          </div>
+        </section>
       </div>
 
-      <!-- Radar Links & Verified Feeds -->
-      <div class="radar-links-row">
-        <a id="windyDirectLink" class="live-radar-link windy-btn" href="https://www.windy.com/?radar,13.91,100.60,8" target="_blank">&#8599; Open Full Windy.com Radar</a>
-        <a id="tmdDirectLink" class="live-radar-link" href="https://weather.tmd.go.th/svp240loop.php" target="_blank">&#8599; TMD Province Radar Loop (THA_loop)</a>
-        <a class="live-radar-link" href="https://weather.tmd.go.th/THA_loop.php" target="_blank">&#8599; TMD Thailand Radar Menu (THA_loop.php)</a>
-        <a class="live-radar-link" href="https://radargis.tmd.go.th/" target="_blank">&#8599; TMD RADARGIS Interactive Map</a>
+      <!-- Right Pane: 4 KPI Cards, Comparison Table, Raw & Decoded Bulletins -->
+      <div class="cockpit-col">
+        <section class="kpi-strip" aria-label="Station Operational KPIs">
+          <div class="kpi-box">
+            <span class="kpi-label">Active Runway &amp; Wind</span>
+            <span class="kpi-val" id="kpiRwyVal">RWY --</span>
+            <span class="kpi-sub" id="kpiWindSub">--</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Obs Weather &amp; PoP</span>
+            <span class="kpi-val" id="kpiWxVal">--</span>
+            <span class="kpi-sub" id="kpiPopSub">NWP PoP: --</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Visibility &amp; Cloud</span>
+            <span class="kpi-val" id="kpiVisVal">--</span>
+            <span class="kpi-sub" id="kpiCloudSub">--</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Sounding (Open-Meteo)</span>
+            <span class="kpi-val" id="capeVal">--</span>
+            <span class="kpi-sub" id="soundingMeta">CIN -- | PWAT --</span>
+          </div>
+        </section>
+
+        <section class="card" aria-label="TAF vs METAR Comparison">
+          <div class="card-header">
+            <span class="card-title">TAF vs METAR Tactical Check</span>
+            <span class="card-sub mono">
+              <span id="tafCycleTag">Cycle: --</span>
+              <span id="tafCountdownTag" style="color:var(--text-dim);"> | Next: --</span>
+            </span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Element</th>
+                <th style="width:27%;">Published TAF</th>
+                <th style="width:25%;">Station METAR</th>
+                <th style="width:30%;">Tactical Status</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card bulletin-stack" aria-label="Official Aviation Weather Bulletins">
+          <div>
+            <div class="bulletin-head">
+              <span class="bulletin-title">Active Published TAF</span>
+              <span class="bulletin-badge" id="liveStatusBadge">SYNCING...</span>
+            </div>
+            <div class="raw-wx taf" id="rawTafBox">TAF VTBD — Awaiting live backend sync...</div>
+            <div class="raw-meta">
+              <span id="rawTafSource">Source: ICAO GTS Network</span>
+              <span id="tafStatusTag">OFFICIAL FORECAST</span>
+            </div>
+          </div>
+
+          <div class="decoded-box" id="decodedTafBox">
+            <div class="bulletin-head" style="margin-bottom:4px;">
+              <span class="bulletin-title" style="color:var(--cyan);">Decoded TAF Timeline (ICAO / NOAA)</span>
+              <span class="bulletin-badge" id="decodedActiveTag">Resolving...</span>
+            </div>
+            <div id="decodedTafActiveRow"></div>
+            <div class="decoded-groups" id="decodedTafGroupsList"></div>
+          </div>
+
+          <div>
+            <div class="bulletin-head">
+              <span class="bulletin-title">Latest Official Station METAR</span>
+              <span class="bulletin-badge" id="metarObsBadge">SYNCING...</span>
+            </div>
+            <div class="raw-wx metar" id="rawMetarBox">METAR VTBD — Awaiting live observation...</div>
+            <div class="raw-meta">
+              <span id="rawMetarSource">Source: Station GTS Observation</span>
+              <span id="metarObsMeta">Temp/QNH: --</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
+  </main>
 
-    <!-- Key Metrics Grid -->
-    <div class="stat-grid">
-      <div class="stat-card">
-        <span class="stat-label">Rain Prob (PoP)</span>
-        <span class="stat-val" id="popVal" style="color:var(--accent-green)">10%</span>
-        <span class="stat-sub" id="popIntensity">NSW Fair</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Time to Impact</span>
-        <span class="stat-val" id="etaVal" style="color:var(--text-dim)">--</span>
-        <span class="stat-sub" id="rwyTarget">Approach Clear</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Max Core Refl</span>
-        <span class="stat-val" id="dbzVal" style="color:var(--accent-green)">0 dBZ</span>
-        <span class="stat-sub" id="echoTopVal">Top None</span>
-      </div>
-    </div>
-
-    <!-- TAF vs Nowcast Discrepancy Card -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>TAF vs Tactical Reality Check</span>
-        <span id="discrepancyBadge" style="display:none; color:var(--accent-red); font-size:0.7rem;">DISCREPANCY ALERT</span>
-      </div>
-
-      <!-- TAF Issuance Cycle Schedule Bar -->
-      <div class="cycle-bar">
-        <div>
-          <span class="cycle-tag" id="tafCycleTag">Cycle: 2300Z</span>
-          <span class="countdown-tag" id="tafCountdownTag"> | Next: 0500Z</span>
-        </div>
-        <button class="btn-refresh" onclick="refreshCurrentTaf()">&#8635; Refresh TAF</button>
-      </div>
-
-      <div style="overflow-x:auto; width:100%; margin-top:6px;">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th style="width:18%;">Element</th>
-              <th style="width:25%;">Active Published TAF</th>
-              <th style="width:25%;">Latest Station METAR</th>
-              <th style="width:32%;">AeroCast Nowcast</th>
-            </tr>
-          </thead>
-          <tbody id="compareTableBody">
-            <!-- Populated by JavaScript -->
-          </tbody>
-        </table>
-      </div>
-      <!-- Published TAF Block -->
-      <div class="raw-label" style="margin-top:10px; font-size:0.68rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; display:flex; justify-content:space-between; align-items:center;">
-        <span>Active Published TAF</span>
-        <span id="tafStatusTag" style="color:var(--accent-cyan); font-family:var(--font-mono); font-size:0.68rem;">OFFICIAL FORECAST</span>
-      </div>
-      <div class="raw-wx" id="rawTafBox">
-        <!-- Live TAF text -->
-      </div>
-      <div class="raw-source-tag">
-        <span id="rawTafSource">Source: Live ICAO Broadcast Feed (AWC / TMD Aeromet)</span>
-        <span id="liveStatusBadge" style="color:var(--accent-green); font-weight:700;">&#9679; LIVE</span>
-      </div>
-
-      <!-- Decoded TAF Breakdown (NOAA TAF Card & FAA METAR Standard) -->
-      <div id="decodedTafBox" style="margin-top:10px; background:rgba(15, 23, 42, 0.6); border:1px solid rgba(56, 189, 248, 0.2); border-radius:6px; padding:10px; font-size:0.75rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-weight:700; color:var(--accent-cyan); text-transform:uppercase; letter-spacing:0.5px;">Decoded TAF Analysis (FAA / NOAA Standard)</span>
-          <span id="decodedActiveTag" style="color:var(--accent-green); font-weight:700; font-size:0.7rem;">&#9679; Active Group Resolved</span>
-        </div>
-        <div id="decodedTafActiveRow" style="color:#e2e8f0; line-height:1.4; margin-bottom:6px;">
-          <!-- Active Prevailing & Active Fluctuations -->
-        </div>
-        <div id="decodedTafGroupsList" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim); border-top:1px dashed rgba(255,255,255,0.1); padding-top:6px; line-height:1.5;">
-          <!-- Decoded Groups Breakdown -->
-        </div>
-      </div>
-
-      <!-- Latest Station METAR Block -->
-      <div class="raw-label" style="margin-top:12px; font-size:0.68rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; display:flex; justify-content:space-between; align-items:center;">
-        <span>Latest Official Station METAR</span>
-        <span id="metarObsBadge" style="color:var(--accent-green); font-family:var(--font-mono); font-size:0.68rem;">&#9679; OBSERVED TRUTH</span>
-      </div>
-      <div class="raw-wx" id="rawMetarBox" style="border-left:3px solid var(--accent-green); color:#e2e8f0; background:#070d18;">
-        <!-- Live METAR text -->
-      </div>
-      <div class="raw-source-tag">
-        <span id="rawMetarSource">Source: Official Station Observation Feed (AWC / GTS)</span>
-        <span id="metarCadenceBadge" style="color:var(--accent-cyan); font-weight:700;">Cadence (:05 / :35)</span>
-      </div>
-    </div>
-
-    <!-- Atmospheric Sounding & Trigger Parameters -->
-    <div class="section-card">
-      <div class="section-title">
-        <span>Windy Macro Instability Sounding</span>
-        <span style="color:var(--accent-cyan); font-size:0.7rem;">ECMWF 9km Grid</span>
-      </div>
-      <div class="stat-grid" style="margin-bottom:0;">
-        <div class="stat-card">
-          <span class="stat-label">CAPE (Energy)</span>
-          <span class="stat-val" id="capeVal" style="color:var(--accent-red)">2,450</span>
-          <span class="stat-sub" id="capeRating">J/kg (Extreme)</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">CIN (Cap)</span>
-          <span class="stat-val" id="cinVal" style="color:var(--accent-green)">8</span>
-          <span class="stat-sub" id="cinRating">J/kg (Broken)</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Precip Water</span>
-          <span class="stat-val" id="pwatVal" style="color:var(--accent-cyan)">58</span>
-          <span class="stat-sub">mm (Deep Trop)</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
+  <script src="shared.js"></script>
   <script>
-    // Global Application State Variables
-    let currentAirport = 'VTBD';
-    let currentRadarDisplayMode = 'tactical';
-    let scrubOffsetMinutes = 0;
-    let databaseSnapshot = null;
-    let lastSyncedSlotKey = '';
-    let lastSyncTimeStr = 'Initial Load';
+    (function () {
+      const S = window.AeroCastShared;
+      let airports = {};
+      let airportList = [];
+      let currentAirport = 'VTBD';
+      let currentRadarDisplayMode = 'tactical';
+      let databaseSnapshot = null;
+      let lastSyncedSlotKey = '';
+      let isSyncInFlight = false;
+      let syncInFlightPromise = null;
+      let lastSyncAttemptMs = 0;
+      let lastCheckClock = '';
+      let consecutiveSyncFailures = 0;
+      let lastSyncError = null;
+      let alertStripExpanded = false;
+      let loadedWindyUrl = '';
+      const stationFetchCooldownMs = {};
 
-    function formatTimePad(n) { return n < 10 ? '0' + n : n; }
+      function renderQuickBases() {
+        const bar = document.getElementById('quickBasesBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        S.QUICK_BASES.forEach(function (icao) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'base-chip' + (icao === currentAirport ? ' active' : '');
+          btn.textContent = icao;
+          btn.title = airports[icao] ? airports[icao].name : icao;
+          btn.onclick = function () {
+            document.getElementById('airportSelect').value = icao;
+            onAirportChange(icao);
+          };
+          bar.appendChild(btn);
+        });
+      }
 
-    function getFormattedTimes(dateObj) {
-      const utcHours = formatTimePad(dateObj.getUTCHours());
-      const utcMinutes = formatTimePad(dateObj.getUTCMinutes());
-      const utcSeconds = formatTimePad(dateObj.getUTCSeconds());
-      const zulu = `${utcHours}${utcMinutes}Z`;
-
-      const bkkDate = new Date(dateObj.getTime() + (7 * 3600 * 1000));
-      const bkkHours = formatTimePad(bkkDate.getUTCHours());
-      const bkkMinutes = formatTimePad(bkkDate.getUTCMinutes());
-      const bkkSeconds = formatTimePad(bkkDate.getUTCSeconds());
-
-      return {
-        utcStr: `${utcHours}:${utcMinutes}:${utcSeconds} UTC`,
-        ltStr: `${bkkHours}:${bkkMinutes}:${bkkSeconds} BKK (UTC+7)`,
-        zulu: zulu,
-        bkkShort: `${bkkHours}:${bkkMinutes} LT`,
-        utcDate: dateObj
+      window.toggleAlertStrip = function () {
+        alertStripExpanded = !alertStripExpanded;
+        const row = document.getElementById('discrepancyList');
+        const btn = document.getElementById('btnToggleAlerts');
+        if (row) row.classList.toggle('collapsed', !alertStripExpanded);
+        if (btn) btn.textContent = alertStripExpanded ? 'Collapse' : 'Expand';
       };
-    }
 
-    function getActiveTafCycleInfo(now) {
-      const curH = now.getUTCHours();
-      const curM = now.getUTCMinutes();
-      let cycleH = 23;
-      let nextH = 5;
-
-      if (curH >= 5 && curH < 11) {
-        cycleH = 5;
-        nextH = 11;
-      } else if (curH >= 11 && curH < 17) {
-        cycleH = 11;
-        nextH = 17;
-      } else if (curH >= 17 && curH < 23) {
-        cycleH = 17;
-        nextH = 23;
-      } else {
-        cycleH = 23;
-        nextH = 5;
+      function getSnapshotRefIso(snap) {
+        return snap ? (snap.last_live_ingest_utc || snap.last_updated_utc || null) : null;
       }
 
-      let diffMinutes = 0;
-      if (nextH > curH) {
-        diffMinutes = (nextH - curH) * 60 - curM;
-      } else {
-        diffMinutes = (nextH + 24 - curH) * 60 - curM;
-      }
-      const remH = Math.floor(diffMinutes / 60);
-      const remM = diffMinutes % 60;
-
-      return {
-        cycleH: cycleH,
-        nextH: nextH,
-        issueCycleZulu: `${formatTimePad(cycleH)}00Z`,
-        nextCycleZulu: `${formatTimePad(nextH)}00Z`,
-        countdown: `${remH}h ${formatTimePad(remM)}m`
-      };
-    }
-
-    function getStationDynamicTaf(icao, now) {
-      return `TAF ${icao} NIL (AWAITING PUBLISHED TAF)`;
-    }
-
-    function getStationDynamicMetar(icao, now = new Date()) {
-      return `METAR ${icao} NIL (AWAITING HOURLY REPORT)`;
-    }
-
-    function updateClocks() {
-      const now = new Date();
-      const times = getFormattedTimes(now);
-      document.getElementById('clockUtc').innerText = times.utcStr;
-      document.getElementById('clockLt').innerText = times.ltStr;
-
-      const cycleInfo = getActiveTafCycleInfo(now);
-      const countdownEl = document.getElementById('tafCountdownTag');
-      if (countdownEl) {
-        countdownEl.innerText = ` | Next: ${cycleInfo.nextCycleZulu} (in ${cycleInfo.countdown})`;
+      function getSnapshotAgeSec(snap, nowMs) {
+        const refIso = getSnapshotRefIso(snap);
+        if (!refIso) return 999999;
+        const ms = new Date(refIso).getTime();
+        return isNaN(ms) ? 999999 : ((nowMs === undefined ? Date.now() : nowMs) - ms) / 1000;
       }
 
-      const m30 = new Date(now.getTime() - 30 * 60000);
-      const m15 = new Date(now.getTime() - 15 * 60000);
-      const p15 = new Date(now.getTime() + 15 * 60000);
-      const p30 = new Date(now.getTime() + 30 * 60000);
-      const p60 = new Date(now.getTime() + 60 * 60000);
+      function updateClocks(skipAutoSync) {
+        const now = new Date();
+        const times = S.getFormattedTimes(now);
+        document.getElementById('clockUtc').textContent = times.utcStr;
+        document.getElementById('clockLt').textContent = times.ltStr;
 
-      document.getElementById('scrubM30').innerText = formatTimePad(m30.getUTCHours()) + formatTimePad(m30.getUTCMinutes()) + 'Z';
-      document.getElementById('scrubM15').innerText = formatTimePad(m15.getUTCHours()) + formatTimePad(m15.getUTCMinutes()) + 'Z';
-      document.getElementById('scrubNow').innerText = `NOW (${times.zulu})`;
-      document.getElementById('scrubP15').innerText = '+' + formatTimePad(p15.getUTCHours()) + formatTimePad(p15.getUTCMinutes()) + 'Z';
-      document.getElementById('scrubP30').innerText = '+' + formatTimePad(p30.getUTCHours()) + formatTimePad(p30.getUTCMinutes()) + 'Z';
-      document.getElementById('scrubP60').innerText = '+' + formatTimePad(p60.getUTCHours()) + formatTimePad(p60.getUTCMinutes()) + 'Z';
+        const cycleInfo = S.getActiveTafCycleInfo(now);
+        const cdEl = document.getElementById('tafCountdownTag');
+        if (cdEl) cdEl.textContent = ' | Next: ' + cycleInfo.nextCycleZulu + ' (in ' + cycleInfo.countdown + ')';
 
-// Real-time Doppler & METAR observation active
-
-      // Refresh global alert bar on each minute turnover
-      if (now.getSeconds() === 0) {
-        renderGlobalAlertBar();
-      }
-
-      // 30-Minute Cadence Clock Tracker
-      checkAndRunCadenceSync(now);
-    }
-
-    // 30-Minute Aviation Cadence Engine (:10Z and :40Z Schedule | 2210Z - 1210Z)
-    // Synchronized to official METAR observation schedule within daylight flight operational window
-    function isOperationalWindow(dateObj) {
-      const h = dateObj.getUTCHours();
-      const m = dateObj.getUTCMinutes();
-      if (h >= 22) {
-        return !(h === 22 && m < 10);
-      } else if (h < 12) {
-        return true;
-      } else if (h === 12) {
-        return m <= 10;
-      } else {
-        return false;
-      }
-    }
-
-    function checkAndRunCadenceSync(now) {
-      const isOps = isOperationalWindow(now);
-      const h = now.getUTCHours();
-      const m = now.getUTCMinutes();
-
-      const cadenceStatusEl = document.getElementById('cadenceStatusText');
-      const cadenceDot = document.getElementById('cadencePulseDot');
-
-      if (!isOps) {
-        // Outside operational window: Night hold / Standby
-        let target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 22, 10, 0));
-        if (target < now) {
-          target = new Date(target.getTime() + 86400000);
+        if (now.getSeconds() === 0) {
+          renderGlobalAlertBar();
+          updateCadenceLastSyncDisplay();
         }
-        const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-        const remH = Math.floor(diffSec / 3600);
-        const remM = Math.floor((diffSec % 3600) / 60);
-
-        if (cadenceStatusEl) {
-          cadenceStatusEl.innerText = `STANDBY (Next 2210Z in ${remH}h ${remM}m)`;
-          cadenceStatusEl.style.color = '#94a3b8';
-        }
-        if (cadenceDot) {
-          cadenceDot.style.background = '#64748b';
-          cadenceDot.style.boxShadow = 'none';
-        }
-        return;
+        checkAndRunCadenceSync(now, Boolean(skipAutoSync));
       }
 
-      // Inside operational window (2210Z to 1210Z)
-      if (cadenceDot) {
-        cadenceDot.style.background = '#00e676';
-        cadenceDot.style.boxShadow = '0 0 6px #00e676';
-      }
+      function updateCadenceLastSyncDisplay() {
+        const el = document.getElementById('cadenceLastSync');
+        if (!el) return;
+        const nowMs = Date.now();
+        if (isSyncInFlight) {
+          el.textContent = 'Syncing live weather...';
+          el.style.color = 'var(--cyan)';
+          return;
+        }
+        if (lastSyncError && !databaseSnapshot) {
+          el.textContent = 'Offline (' + lastSyncError + ')' + (lastCheckClock ? ' · Checked ' + lastCheckClock : '');
+          el.style.color = 'var(--red)';
+          return;
+        }
+        if (!databaseSnapshot) {
+          el.textContent = 'Awaiting initial sync';
+          el.style.color = 'var(--text-dim)';
+          return;
+        }
+        const refIso = getSnapshotRefIso(databaseSnapshot);
+        const refDate = refIso ? new Date(refIso) : null;
+        const refMs = refDate && !isNaN(refDate.getTime()) ? refDate.getTime() : 0;
+        const zStamp = refMs ? S.pad2(refDate.getUTCHours()) + ':' + S.pad2(refDate.getUTCMinutes()) + 'Z' : '--:--Z';
+        const ageStr = S.formatRelativeAge(refMs, nowMs);
+        const ageSec = refMs ? (nowMs - refMs) / 1000 : 999999;
 
-      let targetMin = 10;
-      let targetHour = h;
-      let dayOffset = 0;
-
-      if (m < 10) {
-        targetMin = 10;
-      } else if (m < 40) {
-        targetMin = 40;
-      } else {
-        if (h === 12 && m > 10) {
-          targetHour = 22;
-          targetMin = 10;
+        if (lastSyncError) {
+          el.textContent = 'Sync err (' + lastSyncError + ') | Cached ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
+        } else if (databaseSnapshot.is_live === false) {
+          el.textContent = 'Archive ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
+        } else if (ageSec > 2400) {
+          el.textContent = 'Stale ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
         } else {
-          targetMin = 10;
-          targetHour = (h + 1) % 24;
-          if (h === 23) dayOffset = 1;
+          el.textContent = 'Live ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--green)';
         }
       }
 
-      const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + dayOffset, targetHour, targetMin, 0));
-      const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-      const remMin = Math.floor(diffSec / 60);
-      const remSec = diffSec % 60;
+      function checkAndRunCadenceSync(now, skipAutoSync) {
+        const isOps = S.isOperationalWindow(now);
+        const h = now.getUTCHours();
+        const m = now.getUTCMinutes();
+        const statusEl = document.getElementById('cadenceStatusText');
+        const dotEl = document.getElementById('cadencePulseDot');
 
-      if (cadenceStatusEl) {
-        cadenceStatusEl.innerText = `Next :${formatTimePad(targetMin)}Z in ${remMin}m ${formatTimePad(remSec)}s`;
-        cadenceStatusEl.style.color = 'var(--accent-green)';
+        if (!isOps) {
+          let target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 22, 10, 0));
+          if (target < now) target = new Date(target.getTime() + 86400000);
+          const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+          if (statusEl) {
+            statusEl.textContent = 'Standby (2210Z in ' + Math.floor(diffSec / 3600) + 'h ' + Math.floor((diffSec % 3600) / 60) + 'm)';
+            statusEl.style.color = 'var(--amber)';
+          }
+          if (dotEl && !isSyncInFlight) {
+            dotEl.style.background = lastSyncError ? 'var(--red)' : 'var(--amber)';
+            dotEl.style.boxShadow = 'none';
+          }
+        } else {
+          if (dotEl && !isSyncInFlight) {
+            dotEl.style.background = lastSyncError ? 'var(--red)' : 'var(--green)';
+            dotEl.style.boxShadow = lastSyncError ? '0 0 6px var(--red)' : '0 0 6px var(--green)';
+          }
+          let tMin = 10, tHour = h, dOff = 0;
+          if (h === 12 && m >= 10) { tHour = 22; tMin = 10; }
+          else if (m < 10) { tMin = 10; }
+          else if (m < 40) { tMin = 40; }
+          else { tMin = 10; tHour = (h + 1) % 24; if (h === 23) dOff = 1; }
+          const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + dOff, tHour, tMin, 0));
+          const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+          if (statusEl) {
+            statusEl.textContent = (h === 12 && m >= 10)
+              ? 'Next 2210Z in ' + Math.floor(diffSec / 3600) + 'h ' + Math.floor((diffSec % 3600) / 60) + 'm'
+              : 'Next :' + S.pad2(tMin) + 'Z in ' + Math.floor(diffSec / 60) + 'm ' + S.pad2(diffSec % 60) + 's';
+            statusEl.style.color = 'var(--green)';
+          }
+        }
+
+        if (skipAutoSync || isSyncInFlight) return;
+        const nowMs = now.getTime();
+        const slotMin = m >= 40 ? '40' : (m >= 10 ? '10' : '00');
+        const currentSlotKey = now.getUTCFullYear() + '-' + S.pad2(now.getUTCMonth() + 1) + '-' + S.pad2(now.getUTCDate()) + '_' + S.pad2(h) + ':' + slotMin;
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot, nowMs);
+        const errorCooldownMs = Math.min(300000, 30000 * Math.pow(2, Math.min(Math.max(0, consecutiveSyncFailures - 1), 3)));
+        const staleRetryMs = lastSyncError ? errorCooldownMs : 120000;
+        const sinceLast = nowMs - lastSyncAttemptMs;
+        const isSlotBoundary = isOps && lastSyncedSlotKey !== currentSlotKey && (m === 10 || m === 40) && sinceLast >= (lastSyncError ? errorCooldownMs : 15000);
+        const needsRecovery = (!databaseSnapshot || snapAgeSec > 1800) && sinceLast >= staleRetryMs;
+
+        if (isSlotBoundary || needsRecovery) {
+          lastSyncedSlotKey = currentSlotKey;
+          triggerCadenceSync(isSlotBoundary ? 'Slot :' + S.pad2(m) + 'Z' : 'Auto Recovery', { force: isSlotBoundary || snapAgeSec > 1800 });
+        }
       }
 
-      // Trigger automatic ingestion fetch at slot minutes 10 and 40 (or if data is stale)
-      const slotMin = m >= 40 ? '40' : (m >= 10 ? '10' : '00');
-      const currentSlotKey = `${formatTimePad(now.getUTCDate())}_${formatTimePad(h)}:${slotMin}`;
-      const snapAgeSec = (databaseSnapshot && databaseSnapshot.last_updated_utc) ? (now.getTime() - new Date(databaseSnapshot.last_updated_utc).getTime()) / 1000 : 999999;
-      
-      if ((lastSyncedSlotKey !== currentSlotKey && (m === 10 || m === 40 || snapAgeSec > 1500)) || snapAgeSec > 2400) {
-        lastSyncedSlotKey = currentSlotKey;
-        triggerCadenceSync(`:${formatTimePad(m)}Z Live Ingest`);
-      }
-    }
-
-    async function loadDatabaseSnapshot(forceRefresh = false) {
-      try {
-        const forceQ = forceRefresh ? '?force=1' : '';
-        const resp = await fetch(`/api/snapshot${forceQ}`);
-        if (resp.ok) {
-          const snap = await resp.json();
-          databaseSnapshot = snap;
-          try { localStorage.setItem('aerocast_last_snap', JSON.stringify(snap)); } catch(e) {}
-          if (snap.airports) {
-            Object.keys(snap.airports).forEach(icao => {
-              if (airports[icao]) {
-                const sData = snap.airports[icao];
-                const m = sData.latest_metar || {};
-                const v = sData.tactical_runway_vector || {};
-                const d = sData.discrepancy || {};
-
-                airports[icao].latestMetar = m.raw_text || airports[icao].latestMetar;
-                airports[icao].latestMetarData = m;
-                airports[icao].actualTaf = (sData.active_taf && sData.active_taf.raw_text) ? sData.active_taf.raw_text : airports[icao].actualTaf;
-                airports[icao].decodedTaf = (sData.active_taf && sData.active_taf.decoded) ? sData.active_taf.decoded : null;
-                airports[icao].pop = v.pop_percent !== undefined ? v.pop_percent : 10;
-                airports[icao].intensity = v.intensity || 'NSW Fair';
-                airports[icao].dbz = v.dbz !== undefined ? v.dbz : 0;
-                airports[icao].eta = v.eta_minutes !== undefined ? v.eta_minutes : null;
-                airports[icao].cellStart = (v.cell_pos && v.dbz > 0) ? v.cell_pos : null;
-                airports[icao].cellVel = v.cell_vel || null;
-                airports[icao].tactical_runway_vector = v;
-                airports[icao].discrepancy = d;
-              }
+      function applySnapshotToAirports(snap) {
+        if (!snap || !snap.airports) return;
+        const snapLive = snap.is_live !== false;
+        Object.keys(snap.airports).forEach(function (icao) {
+          if (!airports[icao]) {
+            airports[icao] = Object.assign({}, snap.airports[icao], {
+              radarName: snap.airports[icao].radar_name || snap.airports[icao].radar || 'TMD Radar',
+              radarUrl: snap.airports[icao].radar_url || 'https://weather.tmd.go.th/THA_loop.php'
             });
           }
-          const cadenceLastEl = document.getElementById('cadenceLastSync');
-          if (cadenceLastEl) {
-            cadenceLastEl.innerText = `Database: Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+          const sData = snap.airports[icao];
+          const apt = airports[icao];
+          const m = sData.latest_metar || {};
+          const t = sData.active_taf || {};
+          const v = sData.tactical_runway_vector || {};
+          const d = sData.discrepancy || {};
+
+          if (sData.runways) apt.runways = sData.runways;
+          if (sData.rwy_ident) apt.rwy_ident = sData.rwy_ident;
+          if (sData.rwy_dimensions) apt.rwy_dimensions = sData.rwy_dimensions;
+          if (sData.radar_name || sData.radar) apt.radarName = sData.radar_name || sData.radar;
+          if (sData.radar_url) apt.radarUrl = sData.radar_url;
+          if (sData.is_neighbor_radar !== undefined) apt.is_neighbor_radar = sData.is_neighbor_radar;
+
+          apt.latestMetar = m.raw_text || '';
+          apt.latestMetarData = m;
+          apt.metarIsLive = m.is_live !== undefined ? Boolean(m.is_live) : snapLive;
+          apt.metarSource = m.source || '';
+
+          apt.actualTaf = t.raw_text || '';
+          apt.decodedTaf = t.decoded || null;
+          apt.tafIsLive = t.is_live !== undefined ? Boolean(t.is_live) : snapLive;
+          apt.tafSource = t.source || '';
+
+          apt.tactical_runway_vector = v;
+          apt.discrepancy = d;
+          apt.modelSounding = sData.model_sounding || null;
+        });
+      }
+
+      async function loadDatabaseSnapshot(forceRefresh) {
+        if (isSyncInFlight && syncInFlightPromise) return syncInFlightPromise;
+        isSyncInFlight = true;
+        lastSyncAttemptMs = Date.now();
+        const t = new Date(lastSyncAttemptMs);
+        lastCheckClock = S.pad2(t.getUTCHours()) + ':' + S.pad2(t.getUTCMinutes()) + ':' + S.pad2(t.getUTCSeconds()) + 'Z';
+        updateCadenceLastSyncDisplay();
+
+        syncInFlightPromise = (async function () {
+          try {
+            const url = S.apiUrl('/api/snapshot' + (forceRefresh ? '?force=1' : ''));
+            const resp = await fetch(url, { cache: 'no-cache' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const snap = await resp.json();
+            if (!snap || typeof snap !== 'object' || !snap.airports) throw new Error('Invalid snapshot');
+            databaseSnapshot = snap;
+            lastSyncError = null;
+            consecutiveSyncFailures = 0;
+            try {
+              if (snap.is_live !== false) localStorage.setItem('aerocast_last_snap', JSON.stringify(snap));
+            } catch (e) {}
+            applySnapshotToAirports(snap);
+            if (!airportList.length && snap.airports) {
+              airportList = Object.values(snap.airports);
+              S.populateAirportSelect(document.getElementById('airportSelect'), airportList, currentAirport);
+              renderQuickBases();
+            }
+            return { ok: true, snap: snap };
+          } catch (e) {
+            consecutiveSyncFailures++;
+            lastSyncError = (e && e.message) ? e.message : 'Fetch failed';
+            return { ok: false, error: lastSyncError };
+          } finally {
+            isSyncInFlight = false;
+            syncInFlightPromise = null;
+            updateCadenceLastSyncDisplay();
           }
-          return snap;
-        }
-      } catch (e) {
-        console.warn('Snapshot fetch failed, fallback active:', e);
-      }
-      return null;
-    }
-
-    async function triggerCadenceSync(reason) {
-      const now = new Date();
-      const ltStr = `${formatTimePad(now.getHours())}:${formatTimePad(now.getMinutes())}`;
-      lastSyncTimeStr = `${ltStr} LT (${reason})`;
-
-      const pulseDot = document.getElementById('cadencePulseDot');
-      if (pulseDot) {
-        pulseDot.style.background = '#00e5ff';
-        pulseDot.style.boxShadow = '0 0 10px #00e5ff';
+        })();
+        return syncInFlightPromise;
       }
 
-      // Fast reload from database snapshot (or force server cycle)
-      await loadDatabaseSnapshot(true);
-      await onAirportChange(currentAirport, true);
-      renderGlobalAlertBar();
-      drawRadar();
+      async function triggerCadenceSync(reason, opts) {
+        const o = opts || {};
+        const force = o.force !== undefined ? Boolean(o.force) : true;
+        if (isSyncInFlight && !o.manual) return syncInFlightPromise;
 
-      setTimeout(() => {
+        const pulseDot = document.getElementById('cadencePulseDot');
+        const refreshBtn = document.getElementById('btnRefreshTaf');
         if (pulseDot) {
-          pulseDot.style.background = '#00e676';
-          pulseDot.style.boxShadow = '0 0 6px #00e676';
+          pulseDot.style.background = 'var(--cyan)';
+          pulseDot.style.boxShadow = '0 0 8px var(--cyan)';
         }
-      }, 3000);
-    }
-
-    const canvas = document.getElementById('radarCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const airports = {
-      'VTBD': {
-        name: 'Don Mueang (DMK)',
-        lat: 13.9126, lon: 100.6067,
-        rwy: 213,
-        rwy_ident: '03L/21R',
-        rwy_dimensions: '3,700m x 60m',
-        rwy_ends: [{ ident: '21R', heading: 213 }, { ident: '03L', heading: 33 }],
-        radarName: 'Nearest: Suvarnabhumi Airport Radar (28 km SE)',
-        radarUrl: 'https://weather.tmd.go.th/svp240loop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 2450, cin: 8, pwat: 58,
-        actualTaf: 'TAF VTBD 202300Z 2100/2206 06008KT 9999 FEW030',
-        latestMetar: 'METAR VTBD 210200Z 08009KT 060V120 9999 FEW030 28/20 Q1018 NOSIG',
-      },
-      'VTBS': {
-        name: 'Suvarnabhumi (BKK)',
-        lat: 13.6900, lon: 100.7501,
-        rwy: 194,
-        rwy_ident: '01R/19L',
-        rwy_dimensions: '4,000m x 60m',
-        rwy_ends: [{ ident: '19R', heading: 194 }, { ident: '01L', heading: 14 }],
-        radarName: 'On-field (Suvarnabhumi Airport Radar)',
-        radarUrl: 'https://weather.tmd.go.th/svp240loop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 2100, cin: 12, pwat: 54,
-        actualTaf: 'TAF VTBS 202300Z 2100/2206 06010KT 9999 FEW030',
-        latestMetar: 'METAR VTBS 210200Z 06012KT 030V090 CAVOK 28/20 Q1018 NOSIG',
-      },
-      'VTCC': {
-        name: 'Chiang Mai (CNX)',
-        lat: 18.7668, lon: 98.9626,
-        rwy: 180,
-        rwy_ident: '18/36',
-        rwy_dimensions: '3,400m x 45m',
-        rwy_ends: [{ ident: '18', heading: 180 }, { ident: '36', heading: 360 }],
-        radarName: 'On-field (Chiang Mai Omkoi 240km Radar)',
-        radarUrl: 'https://weather.tmd.go.th/omkLoop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 850, cin: 65, pwat: 38,
-        actualTaf: 'TAF VTCC 200500Z 2006/2112 19005KT 9999 SCT035 BECMG 2009/2011 27005KT BECMG 2013/2015 34005KT BECMG 2101/2103 18005KT BECMG 2110/2112 25005KT',
-        latestMetar: 'METAR VTCC 200600Z 20006KT 140V240 9999 FEW035 31/21 Q1017 NOSIG',
-      },
-      'VTCT': {
-        name: 'Chiang Rai (CEI)',
-        lat: 19.9522, lon: 99.8828,
-        rwy: 210,
-        rwy_ident: '03/21',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '21', heading: 210 }, { ident: '03', heading: 30 }],
-        radarName: 'On-field (Chiang Rai Radar)',
-        radarUrl: 'https://weather.tmd.go.th/criloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 720, cin: 80, pwat: 35,
-        actualTaf: 'TAF VTCT 200500Z 2006/2112 10005KT 9999 SCT035 BECMG 2009/2011 29005KT TEMPO 2012/2016-TSRA FEW025CB BKN030 BECMG 2017/2019 36005KT BECMG 2021/2023 2000 BR BECMG 2101/2103 15005KT 9999 NSW',
-        latestMetar: 'METAR VTCT 200600Z VRB02KT 9999 SCT020 BKN049 27/23 Q1018 NOSIG',
-      },
-      'VTCN': {
-        name: 'Nan Nakhon (NNT)',
-        lat: 18.8080, lon: 100.7833,
-        rwy: 200,
-        rwy_ident: '02/20',
-        rwy_dimensions: '2,075m x 45m',
-        rwy_ends: [{ ident: '20', heading: 200 }, { ident: '02', heading: 20 }],
-        radarName: 'On-field (Nan Nakhon TMD Radar 120km)',
-        radarUrl: 'https://weather.tmd.go.th/nan120Loop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 950, cin: 50, pwat: 40,
-        actualTaf: 'TAF VTCN 200500Z 2006/2106 19005KT 9999 FEW035 BECMG 2010/2012 36005KT BECMG 2101/2103 20005KT',
-        latestMetar: 'METAR VTCN 200600Z 22005KT 140V280 9999 FEW025 31/22 Q1016 NOSIG',
-      },
-      'VTCL': {
-        name: 'Lampang (LPT)',
-        lat: 18.2612, lon: 99.5050,
-        rwy: 175,
-        rwy_ident: '18/36',
-        rwy_dimensions: '1,975m x 30m',
-        rwy_ends: [{ ident: '18', heading: 175 }, { ident: '36', heading: 355 }],
-        radarName: 'On-field (Lampang TMD Radar)',
-        radarUrl: 'https://weather.tmd.go.th/lmploop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 650, cin: 90, pwat: 32,
-        actualTaf: 'TAF VTCL 200500Z 2006/2106 15005KT 9999 FEW030 BECMG 2009/2011 36005KT BECMG 2021/2023 00000KT 1000 BR BECMG 2101/2103 16005KT 9999 NSW',
-        latestMetar: 'METAR VTCL 200600Z 00000KT 9999 BKN030 31/23 Q1017 NOSIG',
-      },
-      'VTPP': {
-        name: 'Phitsanulok (PHS)',
-        lat: 16.7825, lon: 100.2783,
-        rwy: 144,
-        rwy_ident: '14/32',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '14', heading: 144 }, { ident: '32', heading: 324 }],
-        radarName: 'On-field (Phitsanulok Radar)',
-        radarUrl: 'https://weather.tmd.go.th/phsloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1750, cin: 25, pwat: 48,
-        actualTaf: 'TAF VTPP 200500Z 2006/2106 16005KT 9999 FEW030 BECMG 2023/2101 27005KT BECMG 2104/2106 21005KT',
-        latestMetar: 'METAR VTPP 200600Z VRB04KT 9999 BKN035 33/21 Q1015 NOSIG',
-      },
-      'VTPH': {
-        name: 'Hua Hin (HHQ)',
-        lat: 12.6360, lon: 99.9519,
-        rwy: 160,
-        rwy_ident: '16/34',
-        rwy_dimensions: '2,100m x 35m',
-        rwy_ends: [{ ident: '16', heading: 160 }, { ident: '34', heading: 340 }],
-        radarName: 'On-field (Hua Hin TMD Radar 240km)',
-        radarUrl: 'https://weather.tmd.go.th/hhnLoop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1400, cin: 30, pwat: 46,
-        actualTaf: 'TAF VTPH 200500Z 2006/2106 04008KT 9999 FEW030 BECMG 2013/2015 33003KT BECMG 2103/2105 03008KT',
-        latestMetar: 'METAR VTPH 200600Z 03007KT 350V060 9999 FEW030 32/24 Q1014 NOSIG',
-      },
-      'VTUK': {
-        name: 'Khon Kaen (KKC)',
-        lat: 16.4660, lon: 102.7836,
-        rwy: 213,
-        rwy_ident: '03/21',
-        rwy_dimensions: '3,050m x 45m',
-        rwy_ends: [{ ident: '21', heading: 213 }, { ident: '03', heading: 33 }],
-        radarName: 'On-field (Khon Kaen Doppler Radar)',
-        radarUrl: 'https://weather.tmd.go.th/kkn240loop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 800, cin: 85, pwat: 34,
-        actualTaf: 'TAF VTUK 200500Z 2006/2106 08005KT 9000 FEW030',
-        latestMetar: 'METAR VTUK 200600Z VRB05KT 9999 SCT030 31/20 Q1017 NOSIG',
-      },
-      'VTUD': {
-        name: 'Udon Thani (UTH)',
-        lat: 17.3865, lon: 102.7885,
-        rwy: 118,
-        rwy_ident: '12/30',
-        rwy_dimensions: '3,048m x 45m',
-        rwy_ends: [{ ident: '12', heading: 118 }, { ident: '30', heading: 298 }],
-        radarName: 'Nearest: Sakon Nakhon Doppler (85 km E)',
-        radarUrl: 'https://weather.tmd.go.th/sknloop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 2550, cin: 5, pwat: 60,
-        actualTaf: 'TAF VTUD 200500Z 2006/2106 09005KT 9000 FEW030',
-        latestMetar: 'METAR VTUD 200600Z 07005KT 310V120 9999 SCT040 32/20 Q1017 NOSIG',
-      },
-      'VTUU': {
-        name: 'Ubon Ratchathani (UBP)',
-        lat: 15.2514, lon: 104.8703,
-        rwy: 52,
-        rwy_ident: '05/23',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '05', heading: 52 }, { ident: '23', heading: 232 }],
-        radarName: 'On-field (Ubon Ratchathani Radar)',
-        radarUrl: 'https://weather.tmd.go.th/ubn240loop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1600, cin: 30, pwat: 50,
-        actualTaf: 'TAF VTUU 200500Z 2006/2106 04011KT 9999 FEW035',
-        latestMetar: 'METAR VTUU 200600Z 04015KT 360V070 9999 SCT040 31/22 Q1015 NOSIG',
-      },
-      'VTUV': {
-        name: 'Roi Et (ROI)',
-        lat: 16.1168, lon: 103.7744,
-        rwy: 183,
-        rwy_ident: '18/36',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '18', heading: 183 }, { ident: '36', heading: 3 }],
-        radarName: 'Nearest: Khon Kaen Radar (80 km NW)',
-        radarUrl: 'https://weather.tmd.go.th/kkn240loop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1100, cin: 55, pwat: 42,
-        actualTaf: 'TAF VTUV 200500Z 2006/2106 08012KT 9999 FEW035',
-        latestMetar: 'METAR VTUV 200600Z 06011KT 9999 SCT035 31/20 Q1016 NOSIG',
-      },
-      'VTUO': {
-        name: 'Buriram (BFV)',
-        lat: 15.2289, lon: 103.2533,
-        rwy: 35,
-        rwy_ident: '04/22',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '04', heading: 35 }, { ident: '22', heading: 215 }],
-        radarName: 'Nearest: Khon Kaen Doppler Radar (100 km N)',
-        radarUrl: 'https://weather.tmd.go.th/kkn240loop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 900, cin: 70, pwat: 36,
-        actualTaf: 'TAF VTUO 200500Z 2006/2106 06010KT 9000 FEW035',
-        latestMetar: 'METAR VTUO 200600Z 07008KT 9999 FEW030 32/18 Q1016 NOSIG',
-      },
-      'VTUL': {
-        name: 'Loei (LOE)',
-        lat: 17.4397, lon: 101.7222,
-        rwy: 16,
-        rwy_ident: '01/19',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '01', heading: 16 }, { ident: '19', heading: 196 }],
-        radarName: 'Nearest: Phitsanulok Doppler (120 km W)',
-        radarUrl: 'https://weather.tmd.go.th/phsloop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1250, cin: 45, pwat: 44,
-        actualTaf: 'TAF VTUL 200500Z 2006/2106 07005KT 9000 FEW030',
-        latestMetar: 'METAR VTUL 200600Z VRB03KT 9999 SCT030 31/21 Q1017 NOSIG',
-      },
-      'VTUI': {
-        name: 'Sakon Nakhon (SNO)',
-        lat: 17.1950, lon: 104.1194,
-        rwy: 46,
-        rwy_ident: '05/23',
-        rwy_dimensions: '2,600m x 45m',
-        rwy_ends: [{ ident: '05', heading: 46 }, { ident: '23', heading: 226 }],
-        radarName: 'On-field (Sakon Nakhon Radar)',
-        radarUrl: 'https://weather.tmd.go.th/sknloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1650, cin: 30, pwat: 49,
-        actualTaf: 'TAF VTUI 200500Z 2006/2106 10007KT 9000 FEW030',
-        latestMetar: 'METAR VTUI 200600Z 11005KT 080V150 9999 SCT030 32/20 Q1017 NOSIG',
-      },
-      'VTUW': {
-        name: 'Nakhon Phanom (KOP)',
-        lat: 17.3839, lon: 104.6433,
-        rwy: 145,
-        rwy_ident: '15/33',
-        rwy_dimensions: '2,000m x 45m',
-        rwy_ends: [{ ident: '15', heading: 145 }, { ident: '33', heading: 325 }],
-        radarName: 'Nearest: Sakon Nakhon Doppler (75 km W)',
-        radarUrl: 'https://weather.tmd.go.th/sknloop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1050, cin: 60, pwat: 40,
-        actualTaf: 'TAF VTUW 200500Z 2006/2106 09007KT 9000 FEW030',
-        latestMetar: 'METAR VTUW 200600Z 07010KT 020V090 9999 FEW030 31/16 Q1017 NOSIG',
-      },
-      'VTSP': {
-        name: 'Phuket (HKT)',
-        lat: 8.1132, lon: 98.3169,
-        rwy: 265,
-        rwy_ident: '09/27',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '27', heading: 265 }, { ident: '09', heading: 85 }],
-        radarName: 'On-field (Phuket Airport Radar)',
-        radarUrl: 'https://weather.tmd.go.th/pktloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1950, cin: 10, pwat: 56,
-        actualTaf: 'TAF VTSP 200500Z 2006/2112 09009KT 9999 SCT020 TEMPO 2008/2014 -TSRA FEW018CB SCT020 BKN100',
-        latestMetar: 'METAR VTSP 200600Z 08010KT 040V110 9999 FEW020 31/26 Q1012 NOSIG',
-      },
-      'VTSG': {
-        name: 'Krabi (KBV)',
-        lat: 8.0991, lon: 98.9862,
-        rwy: 321,
-        rwy_ident: '14/32',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '32', heading: 321 }, { ident: '14', heading: 141 }],
-        radarName: 'Krabi / Phuket Radar (Active)',
-        radarUrl: 'https://weather.tmd.go.th/krbLoop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1550, cin: 25, pwat: 51,
-        actualTaf: 'TAF VTSG 200500Z 2006/2106 06006KT 9999 SCT020 TEMPO 2006/2012 -TSRA FEW018CB SCT020 BKN100',
-        latestMetar: 'METAR VTSG 200600Z 08005KT 020V110 9999 FEW015 BKN070 29/26 Q1013 NOSIG',
-      },
-      'VTSS': {
-        name: 'Hat Yai (HDY)',
-        lat: 6.9333, lon: 100.3931,
-        rwy: 262,
-        rwy_ident: '08/26',
-        rwy_dimensions: '3,050m x 45m',
-        rwy_ends: [{ ident: '26', heading: 262 }, { ident: '08', heading: 82 }],
-        radarName: 'On-field (Hat Yai TMD Radar)',
-        radarUrl: 'https://weather.tmd.go.th/hyiloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1300, cin: 40, pwat: 47,
-        actualTaf: 'TAF VTSS 200500Z 2006/2106 07010KT 9999 SCT020 BKN100 TEMPO 2006/2013 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 2013/2015 25003KT TEMPO 2020/2103 VRB15G25KT -TSRA FEW016CB SCT018 BKN100 BECMG 2103/2105 07010KT',
-        latestMetar: 'METAR VTSS 200600Z 08014KT 9999 SCT020 BKN100 30/24 Q1012 NOSIG',
-      },
-      'VTSB': {
-        name: 'Surat Thani (URT)',
-        lat: 9.1326, lon: 99.1356,
-        rwy: 224,
-        rwy_ident: '04/22',
-        rwy_dimensions: '3,000m x 45m',
-        rwy_ends: [{ ident: '22', heading: 224 }, { ident: '04', heading: 44 }],
-        radarName: 'On-field (Surat Thani TMD Radar)',
-        radarUrl: 'https://weather.tmd.go.th/srtloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1450, cin: 35, pwat: 48,
-        actualTaf: 'TAF VTSB 200500Z 2006/2106 05006KT 9999 SCT020 PROB40 TEMPO 2006/2012 VRB15G25KT -TSRA FEW016CB SCT018 BKN100',
-        latestMetar: 'METAR VTSB 200600Z 05007KT 9999 VCSH FEW018TCU 31/24 Q1012 NOSIG',
-      },
-      'VTSM': {
-        name: 'Koh Samui (USM)',
-        lat: 9.5478, lon: 100.0628,
-        rwy: 174,
-        rwy_ident: '17/35',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '17', heading: 174 }, { ident: '35', heading: 354 }],
-        radarName: 'Nearest: Surat Thani TMD Radar (110 km SW)',
-        radarUrl: 'https://weather.tmd.go.th/srtloop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1200, cin: 50, pwat: 45,
-        actualTaf: 'TAF VTSM 2100/2124 11008KT 9999 FEW020',
-        latestMetar: 'METAR VTSM 210200Z 12005KT 050V200 9999 FEW020 32/26 Q1016 NOSIG',
-      },
-      'VTST': {
-        name: 'Trang (TST)',
-        lat: 7.5098, lon: 99.6158,
-        rwy: 261,
-        rwy_ident: '08/26',
-        rwy_dimensions: '2,320m x 45m',
-        rwy_ends: [{ ident: '26', heading: 261 }, { ident: '08', heading: 81 }],
-        radarName: 'On-field (Trang TMD Radar)',
-        radarUrl: 'https://weather.tmd.go.th/trgloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1150, cin: 60, pwat: 43,
-        actualTaf: 'TAF VTST 200500Z 2006/2106 06008KT 9999 SCT020 TEMPO 2006/2012 -TSRA FEW018CB SCT020 BKN100',
-        latestMetar: 'METAR VTST 200600Z 05009G21KT 020V080 9999 FEW030 31/25 Q1011 NOSIG',
-      },
-      'VTSF': {
-        name: 'Nakhon Si Thammarat (NST)',
-        lat: 8.5404, lon: 99.9447,
-        rwy: 6,
-        rwy_ident: '01/19',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '01', heading: 6 }, { ident: '19', heading: 186 }],
-        radarName: 'Nearest: Songkhla Satingpra Radar (75 km S)',
-        radarUrl: 'https://weather.tmd.go.th/stploop.php',
-        isNeighborRadar: true,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1250, cin: 55, pwat: 44,
-        actualTaf: 'TAF VTSF 2100/2124 10006KT 9999 SCT020 BKN100',
-        latestMetar: 'METAR VTSF 210200Z VRB02KT 9999 FEW018 27/26 Q1015 NOSIG',
-      },
-      'VTSR': {
-        name: 'Ranong (UNN)',
-        lat: 9.7777, lon: 98.5855,
-        rwy: 204,
-        rwy_ident: '02/20',
-        rwy_dimensions: '2,000m x 45m',
-        rwy_ends: [{ ident: '20', heading: 204 }, { ident: '02', heading: 24 }],
-        radarName: 'On-field (Ranong TMD Radar)',
-        radarUrl: 'https://weather.tmd.go.th/rng240Loop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1500, cin: 30, pwat: 52,
-        actualTaf: 'TAF VTSR 200500Z 2006/2106 10007KT 9999 SCT020 TEMPO 2008/2012 -TSRA FEW018CB SCT020 BKN100 TEMPO 2102/2106 -TSRA FEW018CB SCT020 BKN100',
-        latestMetar: 'METAR VTSR 200600Z 22005KT 160V270 9999 FEW020 30/24 Q1012 NOSIG',
-      },
-      'VTSE': {
-        name: 'Chumphon (CJM)',
-        lat: 10.7121, lon: 99.3615,
-        rwy: 240,
-        rwy_ident: '06/24',
-        rwy_dimensions: '2,100m x 45m',
-        rwy_ends: [{ ident: '24', heading: 240 }, { ident: '06', heading: 60 }],
-        radarName: 'On-field (Chumphon Radar)',
-        radarUrl: 'https://weather.tmd.go.th/cmploop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1350, cin: 40, pwat: 46,
-        actualTaf: 'TAF VTSE 200500Z 2006/2106 05008KT 9999 SCT020',
-        latestMetar: 'METAR VTSE 200600Z 04006KT 010V100 9999 SCT020 31/26 Q1012 NOSIG',
-      },
-      'VTSC': {
-        name: 'Narathiwat (NAW)',
-        lat: 6.5199, lon: 101.7431,
-        rwy: 202,
-        rwy_ident: '02/20',
-        rwy_dimensions: '2,500m x 45m',
-        rwy_ends: [{ ident: '20', heading: 202 }, { ident: '02', heading: 22 }],
-        radarName: 'On-field (Narathiwat Radar)',
-        radarUrl: 'https://weather.tmd.go.th/nrtloop.php',
-        isNeighborRadar: false,
-        tmdFreshness: { isFresh: true, source: 'TMD C-Band Active' },
-        cellStart: null,
-        cellVel: null,
-        dbz: 0, top: 'None', eta: null, pop: 10,
-        intensity: 'NSW Fair',
-        cape: 1100, cin: 60, pwat: 42,
-        actualTaf: 'TAF VTSC 200500Z 2006/2106 12008KT 9999 SCT020 BKN100 TEMPO 2018/2106 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100',
-        latestMetar: 'METAR VTSC 200600Z 11005KT 070V150 9999 FEW010 SCT018 BKN030 27/26 Q1013 NOSIG',
-      }
-    };
-    airports['VTSK'] = airports['VTSF'];
-    airports['VTSN'] = airports['VTSC'];
-
-// State variables declared at script top
-
-
-
-    function setRadarDisplayMode(mode) {
-      currentRadarDisplayMode = mode;
-      const btnWindy = document.getElementById('btnModeWindy');
-      const btnTactical = document.getElementById('btnModeTactical');
-      const tacticalBox = document.getElementById('tacticalCanvasContainer');
-      const windyBox = document.getElementById('windyContainer');
-      const legend = document.getElementById('radarLegend');
-
-      if (mode === 'windy') {
-        btnWindy.classList.add('active');
-        btnTactical.classList.remove('active');
-        tacticalBox.style.display = 'none';
-        windyBox.style.display = 'block';
-        legend.innerHTML = '<span style="color:var(--accent-cyan); font-weight:700;">● Windy Doppler Active</span>';
-      } else {
-        btnTactical.classList.add('active');
-        btnWindy.classList.remove('active');
-        tacticalBox.style.display = 'block';
-        windyBox.style.display = 'none';
-        legend.innerHTML = `
-          <span>dBZ:</span>
-          <span class="legend-box" style="background:#00e676"></span><span>30</span>
-          <span class="legend-box" style="background:#ffab00"></span><span>40</span>
-          <span class="legend-box" style="background:#ff1744"></span><span>50+</span>
-        `;
-        drawRadar();
-      }
-    }
-
-    // Strict ICAO & FAA TAF Decoder conforming to NOAA TAF Card & FAA METAR Key
-    function decodeAviationTaf(rawTaf, targetDate = new Date()) {
-      if (!rawTaf) return null;
-      const clean = rawTaf.trim().replace(/\s+/g, ' ');
-      const tokens = clean.split(' ');
-      let idx = 0;
-      if (tokens[idx] === 'TAF') idx++;
-      if (tokens[idx] === 'AMD' || tokens[idx] === 'COR') idx++;
-      const icao = tokens[idx++];
-      
-      let issueZulu = '0000Z';
-      let issueDay = targetDate.getUTCDate();
-      if (idx < tokens.length && /^\d{6}Z$/.test(tokens[idx])) {
-        issueDay = parseInt(tokens[idx].substring(0, 2), 10);
-        issueZulu = tokens[idx].substring(2, 6) + 'Z';
-        idx++;
-      }
-
-      let validStr = '';
-      let valStartDay = issueDay, valStartH = 0, valEndDay = issueDay, valEndH = 24;
-      if (idx < tokens.length && /^(\d{2})(\d{2})\/(\d{2})(\d{2})$/.test(tokens[idx])) {
-        const vm = tokens[idx].match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/);
-        valStartDay = parseInt(vm[1], 10);
-        valStartH = parseInt(vm[2], 10);
-        valEndDay = parseInt(vm[3], 10);
-        valEndH = parseInt(vm[4], 10);
-        validStr = tokens[idx++];
-      }
-
-      const groups = [];
-      let curType = 'BASE';
-      let curHeader = validStr;
-      let curTokens = [];
-
-      while (idx < tokens.length) {
-        const t = tokens[idx];
-        if (/^FM\d{6}$/.test(t)) {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'FM';
-          curHeader = t;
-          curTokens = [];
-          idx++;
-          continue;
+        if (refreshBtn) {
+          refreshBtn.disabled = true;
+          refreshBtn.querySelector('span').textContent = 'Syncing...';
         }
-        if (t === 'BECMG') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'BECMG';
-          const nextT = tokens[idx + 1] || '';
-          curHeader = (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(nextT) || /^\d{4}\/\d{4}$/.test(nextT)) ? 'BECMG ' + nextT : 'BECMG';
-          idx += curHeader.includes(' ') ? 2 : 1;
-          curTokens = [];
-          continue;
-        }
-        if (t === 'TEMPO') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          curType = 'TEMPO';
-          const nextT = tokens[idx + 1] || '';
-          curHeader = (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(nextT) || /^\d{4}\/\d{4}$/.test(nextT)) ? 'TEMPO ' + nextT : 'TEMPO';
-          idx += curHeader.includes(' ') ? 2 : 1;
-          curTokens = [];
-          continue;
-        }
-        if (t === 'PROB30' || t === 'PROB40') {
-          if (curTokens.length || curType !== 'BASE') groups.push({ type: curType, header: curHeader, tokens: curTokens });
-          let pKind = t;
-          idx++;
-          let hasTempo = false;
-          if (idx < tokens.length && tokens[idx] === 'TEMPO') {
-            hasTempo = true;
-            idx++;
-          }
-          let win = '';
-          if (idx < tokens.length && (/^\d{2}\d{2}\/\d{2}\d{2}$/.test(tokens[idx]) || /^\d{4}\/\d{4}$/.test(tokens[idx]))) {
-            win = tokens[idx++];
-          }
-          curType = hasTempo ? pKind + '_TEMPO' : pKind;
-          curHeader = (pKind + ' ' + (hasTempo ? 'TEMPO ' : '') + win).trim();
-          curTokens = [];
-          continue;
-        }
-        curTokens.push(t);
-        idx++;
-      }
-      if (curTokens.length || curType !== 'BASE') {
-        groups.push({ type: curType, header: curHeader, tokens: curTokens });
-      }
-
-      function parseTokens(toks) {
-        let windStr = 'VRB05KT', windDir = 'VRB', windSpd = 5, windGust = null;
-        let visM = 9999, visSm = null, cavok = false;
-        let rainPhenom = [], allWx = [], clouds = [];
-
-        toks.forEach(tk => {
-          const u = tk.toUpperCase();
-          if (u === 'CAVOK') {
-            cavok = true;
-            visM = 9999;
-            visSm = 6.0;
-            return;
-          }
-          const wMatch = u.match(/^(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT$/);
-          if (wMatch) {
-            windDir = wMatch[1];
-            windSpd = parseInt(wMatch[2], 10);
-            windGust = wMatch[3] ? parseInt(wMatch[3], 10) : null;
-            windStr = u;
-            return;
-          }
-          if (/^\d{4}$/.test(u)) {
-            visM = parseInt(u, 10);
-            visSm = Math.round(visM / 1609.34 * 10) / 10;
-            return;
-          }
-          const smMatch = u.match(/^(P)?(\d+)?(?:(\d+)\/(\d+))?SM$/);
-          if (smMatch) {
-            const whole = smMatch[2] ? parseInt(smMatch[2], 10) : 0;
-            const num = smMatch[3] ? parseInt(smMatch[3], 10) : 0;
-            const den = smMatch[4] ? parseInt(smMatch[4], 10) : 1;
-            visSm = whole + (smMatch[3] ? (num / den) : 0);
-            visM = Math.round(visSm * 1609.34);
-            return;
-          }
-          if (/^(SKC|CLR|NSC|FEW|SCT|BKN|OVC|VV)\d{0,3}(CB|TCU)?$/.test(u)) {
-            clouds.push(u);
-            return;
-          }
-          if (/^(-|\+|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|SQ|PO|FC|SS|DS)+$/i.test(u)) {
-            allWx.push(u);
-            if (/(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)|TS|VCTS/i.test(u)) {
-              rainPhenom.push(u);
-            }
-            return;
-          }
-          if (u === 'NSW') {
-            allWx = [];
-            rainPhenom = [];
-            return;
-          }
-        });
-
-        return { windStr, windDir, windSpd, windGust, visM, visSm, cavok, rainPhenom, allWx, clouds };
-      }
-
-      function parseWindow(hdr, defaultStartDay, defaultStartH, defaultEndDay, defaultEndH) {
-        if (hdr.startsWith('FM')) {
-          const fmM = hdr.match(/^FM(\d{2})(\d{2})(\d{2})$/);
-          if (fmM) {
-            return { sDay: parseInt(fmM[1], 10), sH: parseInt(fmM[2], 10), sM: parseInt(fmM[3], 10), eDay: 99, eH: 24 };
-          }
-        }
-        const wM = hdr.match(/(\d{2})(\d{2})\/(\d{2})(\d{2})/);
-        if (wM) {
-          return { sDay: parseInt(wM[1], 10), sH: parseInt(wM[2], 10), sM: 0, eDay: parseInt(wM[3], 10), eH: parseInt(wM[4], 10) };
-        }
-        return { sDay: defaultStartDay, sH: defaultStartH, sM: 0, eDay: defaultEndDay, eH: defaultEndH };
-      }
-
-      const tDay = targetDate.getUTCDate();
-      const tHour = targetDate.getUTCHours();
-      const tMin = targetDate.getUTCMinutes();
-      const targetRel = (tDay * 24) + tHour + (tMin / 60.0);
-
-      let parsedGroups = groups.map(g => {
-        const win = parseWindow(g.header, valStartDay, valStartH, valEndDay, valEndH);
-        const cond = parseTokens(g.tokens);
-        return Object.assign({}, g, win, { cond: cond, rawText: (g.header + ' ' + g.tokens.join(' ')).trim() });
-      });
-
-      const baseGroup = parsedGroups.find(g => g.type === 'BASE') || { cond: parseTokens([]) };
-      let prevailing = Object.assign({}, baseGroup.cond);
-
-      parsedGroups.forEach(g => {
-        if (g.type === 'FM') {
-          const fmRel = (g.sDay * 24) + g.sH + ((g.sM || 0) / 60.0);
-          if (fmRel <= targetRel) {
-            prevailing = Object.assign({}, g.cond);
-          }
-        } else if (g.type === 'BECMG') {
-          const becmgEndRel = (g.eDay * 24) + g.eH;
-          if (becmgEndRel <= targetRel) {
-            if (g.cond.windSpd > 0 || g.cond.windDir !== 'VRB') {
-              prevailing.windStr = g.cond.windStr;
-              prevailing.windDir = g.cond.windDir;
-              prevailing.windSpd = g.cond.windSpd;
-              prevailing.windGust = g.cond.windGust;
-            }
-            if (g.cond.visM !== 9999 || g.tokens.includes('9999') || g.cond.cavok) {
-              prevailing.visM = g.cond.visM;
-              prevailing.visSm = g.cond.visSm;
-              prevailing.cavok = g.cond.cavok;
-            }
-            if (g.cond.allWx.length > 0 || g.tokens.includes('NSW')) {
-              prevailing.allWx = g.cond.allWx.slice();
-              prevailing.rainPhenom = g.cond.rainPhenom.slice();
-            }
-            if (g.cond.clouds.length > 0) {
-              prevailing.clouds = g.cond.clouds.slice();
+        const startedMs = Date.now();
+        try {
+          const res = await loadDatabaseSnapshot(force);
+          if (o.manual) {
+            const elapsed = Date.now() - startedMs;
+            if (elapsed < 280) {
+              await new Promise(function (resolve) { setTimeout(resolve, 280 - elapsed); });
             }
           }
-        }
-      });
-
-      const activeFluctuations = [];
-      let hasRain = prevailing.rainPhenom.length > 0;
-      let activeRainPhenomena = prevailing.rainPhenom.slice();
-      let minVisM = prevailing.visM;
-
-      parsedGroups.forEach(g => {
-        if (['TEMPO', 'PROB30', 'PROB40', 'PROB30_TEMPO', 'PROB40_TEMPO'].includes(g.type)) {
-          const sRel = (g.sDay * 24) + g.sH;
-          let eRel = (g.eDay * 24) + g.eH;
-          if (eRel < sRel) eRel += (30 * 24);
-          let adjTarget = targetRel;
-          if (adjTarget < sRel && eRel > (30 * 24)) adjTarget += (30 * 24);
-
-          if (sRel <= adjTarget && adjTarget < eRel) {
-            activeFluctuations.push(g);
-            if (g.cond.rainPhenom.length > 0) {
-              hasRain = true;
-              activeRainPhenomena.push.apply(activeRainPhenomena, g.cond.rainPhenom);
-            }
-            if (g.cond.visM < minVisM) {
-              minVisM = g.cond.visM;
+          renderAirportView(currentAirport);
+          renderGlobalAlertBar();
+          if (pulseDot) {
+            if (res && res.ok && (!res.snap || res.snap.is_live !== false)) {
+              pulseDot.style.background = 'var(--green)';
+              pulseDot.style.boxShadow = '0 0 6px var(--green)';
+            } else if (res && res.ok) {
+              pulseDot.style.background = 'var(--amber)';
+              pulseDot.style.boxShadow = '0 0 6px var(--amber)';
+            } else {
+              pulseDot.style.background = 'var(--red)';
+              pulseDot.style.boxShadow = '0 0 6px var(--red)';
             }
           }
+          return res;
+        } finally {
+          if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.querySelector('span').textContent = o.manual && lastSyncError ? 'Retry' : 'Refresh';
+          }
+          updateCadenceLastSyncDisplay();
         }
-      });
-
-      return {
-        icao,
-        issueZulu,
-        validStr,
-        prevailing,
-        activeFluctuations,
-        hasRain,
-        activeRainPhenomena: Array.from(new Set(activeRainPhenomena)),
-        hasReducedVis: minVisM < 5000,
-        minVisM,
-        parsedGroups
-      };
-    }
-
-    function evaluateTafDiscrepancy(apt, tafText) {
-      tafText = tafText || apt.actualTaf || '';
-      const now = new Date();
-      const decodedNow = decodeAviationTaf(tafText, now);
-
-      // Quality Gate: Stale TMD radar is excluded from nowcasting!
-      if (apt.tmdFreshness && !apt.tmdFreshness.isFresh) {
-        return {
-          isDiscrepancy: false,
-          tag: 'STALE RADAR EXCLUDED',
-          activeTafCondition: 'VMC / Published',
-          nowCondition: apt.intensity,
-          decoded: decodedNow,
-          msg: `TMD radar image timestamp is frozen (${apt.tmdFreshness.staleDate}) and excluded from nowcast. Windy.com Live Doppler composite confirms approach clear of unforecast storm cores.`
-        };
       }
 
-      const cellEtaMinutes = apt.eta;
-      const rainIntensity = apt.intensity || 'NSW Fair';
-      const hasRadarImpact = (apt.cellStart && apt.dbz && apt.dbz >= 35 && cellEtaMinutes !== null && cellEtaMinutes <= 60);
+      function renderGlobalAlertBar() {
+        const tickerEl = document.getElementById('globalAlertTicker');
+        const titleEl = document.getElementById('globalAlertTitle');
+        const countEl = document.getElementById('discrepancyCount');
+        const listEl = document.getElementById('discrepancyList');
+        const toggleBtn = document.getElementById('btnToggleAlerts');
+        if (!tickerEl || !listEl) return;
+        listEl.innerHTML = '';
 
-      // Evaluate condition at cell arrival time (or now)
-      const arrivalDate = new Date(now.getTime() + (cellEtaMinutes || 0) * 60000);
-      const decodedArrival = decodeAviationTaf(tafText, arrivalDate) || decodedNow;
-
-      const tafForecastsRain = (decodedArrival && decodedArrival.hasRain) ? true : false;
-      let tafActiveGroupDesc = 'NSW Prevailing';
-      if (decodedArrival && decodedArrival.activeFluctuations && decodedArrival.activeFluctuations.length > 0) {
-        tafActiveGroupDesc = decodedArrival.activeFluctuations.map(g => g.rawText).join('; ');
-      } else if (decodedArrival && decodedArrival.prevailing && decodedArrival.prevailing.allWx && decodedArrival.prevailing.allWx.length > 0) {
-        tafActiveGroupDesc = decodedArrival.prevailing.allWx.join(' ');
-      }
-
-      if (hasRadarImpact) {
-        if (tafForecastsRain) {
-          return {
-            isDiscrepancy: false,
-            tag: 'FORECAST MATCH',
-            activeTafCondition: tafActiveGroupDesc,
-            nowCondition: rainIntensity,
-            decoded: decodedArrival,
-            msg: `Convective activity matches published TAF forecast (${tafActiveGroupDesc}). Tactical reality aligns with official forecast envelope.`
-          };
-        } else {
-          const arrH = formatTimePad(arrivalDate.getUTCHours());
-          const arrM = formatTimePad(arrivalDate.getUTCMinutes());
-          const arrLtH = formatTimePad((arrivalDate.getUTCHours() + 7) % 24);
-          let timingDesc = '';
-          if (cellEtaMinutes === 0) {
-            timingDesc = `Active ${rainIntensity} observed over runway threshold. Active TAF currently states ${tafActiveGroupDesc}.`;
+        if (!databaseSnapshot) {
+          tickerEl.className = lastSyncError ? 'network-alert-strip' : 'network-alert-strip normal';
+          countEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING';
+          if (lastSyncError) {
+            const targetOrigin = S.API_BASE || window.location.origin;
+            titleEl.textContent = 'BACKEND OFFLINE (' + lastSyncError + ') — Start server (python aerocast_web/server.py) and open ' + targetOrigin;
           } else {
-            timingDesc = `Unforecast ${rainIntensity} arriving in ${cellEtaMinutes}m at ${arrH}${arrM}Z (${arrLtH}:${arrM} LT). Active TAF currently states ${tafActiveGroupDesc}.`;
+            titleEl.textContent = 'SYNCING 26 THAI AERODROMES';
           }
-          return {
-            isDiscrepancy: true,
-            tag: cellEtaMinutes === 0 ? 'IMPACT NOW' : 'CRITICAL TAF DEFICIT',
-            activeTafCondition: tafActiveGroupDesc,
-            nowCondition: rainIntensity,
-            decoded: decodedArrival,
-            msg: timingDesc
-          };
-        }
-      }
-
-      return {
-        isDiscrepancy: false,
-        tag: 'NORMAL WX',
-        activeTafCondition: tafActiveGroupDesc,
-        nowCondition: rainIntensity,
-        decoded: decodedNow,
-        msg: 'Conditions consistent with published aerodrome forecast. No unforecast convective cells detected on radar approach.'
-      };
-    }
-
-    function renderGlobalAlertBar() {
-      const tickerList = document.getElementById('discrepancyList');
-      tickerList.innerHTML = '';
-      const titleEl = document.getElementById('globalAlertTitle');
-      const tickerEl = document.getElementById('globalAlertTicker');
-      const countEl = document.getElementById('discrepancyCount');
-
-      let rainAlerts = [];
-      let visAlerts = [];
-      let forecastRainStations = [];
-
-      Object.keys(airports).forEach(icao => {
-        const apt = airports[icao];
-        if (!apt) return;
-        const d = apt.discrepancy || {};
-        const m = apt.latestMetarData || {};
-        const rawM = apt.latestMetar || '';
-
-        // 1. Rain deficit check (Unforecast rain / TAF deficit)
-        if (d.rain_discrepancy || (apt.eta === 0 && apt.dbz >= 40)) {
-          rainAlerts.push({
-            icao: icao,
-            name: (apt.name || icao).split(' ')[0],
-            intensity: apt.intensity || 'Convective Rain',
-            eta: apt.eta
-          });
+          toggleBtn.style.display = 'none';
+          return;
         }
 
-        // Track observed rain that was already forecasted in TAF (compliant)
-        const hasRain = m.has_rain || Boolean(rawM.match(/\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b/));
-        if (hasRain && !d.rain_discrepancy) {
-          forecastRainStations.push({
-            icao: icao,
-            name: (apt.name || icao).split(' ')[0],
-            intensity: apt.intensity || 'Forecast Rain'
-          });
-        }
+        const rainAlerts = [];
+        const visAlerts = [];
+        const forecastRain = [];
+        const seen = new Set();
 
-        // 2. Reduced visibility (<5000m) check caused by rain, fog, mist, haze
-        const visMatch = rawM.match(/\b(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\s+(\d{4})\b/);
-        const visM = visMatch ? parseInt(visMatch[1], 10) : (m.visibility_m || 9999);
-        const hasReducedVis = (visM < 5000) || m.has_reduced_vis;
+        Object.keys(airports).forEach(function (icao) {
+          if (S.ALIASES[icao]) return;
+          const apt = airports[icao];
+          if (!apt || seen.has(apt)) return;
+          seen.add(apt);
+          const d = apt.discrepancy || {};
+          const m = apt.latestMetarData || {};
+          const rawM = apt.latestMetar || '';
+          const v = apt.tactical_runway_vector || {};
+          const shortMatch = (apt.name || '').match(/\(([A-Z0-9]+)\)/);
+          const shortCode = shortMatch ? shortMatch[1] : icao;
 
-        if (hasReducedVis) {
-          let cause = m.reduced_vis_cause || 'Mist (BR)';
-          if (rawM.includes(' FG ')) cause = 'Fog (FG)';
-          else if (rawM.includes(' BR ')) cause = 'Mist (BR)';
-          else if (rawM.includes(' HZ ')) cause = 'Haze (HZ)';
-          else if (apt.intensity && apt.intensity.includes('Rain')) cause = 'Precipitation (Rain)';
-
-          visAlerts.push({
-            icao: icao,
-            name: (apt.name || icao).split(' ')[0],
-            visM: visM,
-            cause: cause
-          });
-        }
-      });
-
-      const totalAlerts = rainAlerts.length + visAlerts.length;
-
-      if (totalAlerts > 0) {
-        countEl.innerText = `${totalAlerts} ALERTS`;
-        countEl.style.background = rainAlerts.length > 0 ? 'var(--accent-red)' : 'var(--accent-amber)';
-        countEl.style.color = '#fff';
-        countEl.style.borderColor = 'transparent';
-
-        if (titleEl) {
-          if (rainAlerts.length > 0 && visAlerts.length > 0) {
-            titleEl.innerHTML = '<span>&#9888; CONVECTIVE RAIN &amp; LOW VISIBILITY (&lt;5000M) ALERT</span>';
-          } else if (rainAlerts.length > 0) {
-            titleEl.innerHTML = '<span>&#9888; UNFORECAST CONVECTIVE RAIN ALERT</span>';
-          } else {
-            titleEl.innerHTML = '<span style="color:var(--accent-amber);">&#9888; LOW VISIBILITY ALERT (&lt;5000M)</span>';
+          if (d.rain_discrepancy || d.ts_discrepancy) {
+            const tokens = (m.rain_phenomena && m.rain_phenomena.length)
+              ? m.rain_phenomena.join(' ')
+              : (m.vicinity_phenomena && m.vicinity_phenomena.length ? m.vicinity_phenomena.join(' ') : (v.condition_label || 'Rain/TS'));
+            rainAlerts.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode, label: tokens });
+          } else if (m.has_rain) {
+            forecastRain.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode });
           }
-        }
 
-        // Render rain alert chips
-        rainAlerts.forEach(item => {
-          const chip = document.createElement('div');
-          chip.className = 'discrepancy-chip';
-          chip.style.borderColor = 'var(--accent-red)';
-          chip.innerHTML = `<strong>${item.icao}</strong> (${item.name}): ${item.intensity} ACTIVE IMPACT [TAF DEFICIT]`;
-          chip.onclick = () => {
-            document.getElementById('airportSelect').value = item.icao;
-            onAirportChange(item.icao);
-          };
-          tickerList.appendChild(chip);
+          const visM = S.parseMetarVisibility(rawM, m);
+          if (visM < 5000 || m.has_reduced_vis) {
+            visAlerts.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode, visM: visM, cause: m.reduced_vis_cause || 'Low Vis' });
+          }
         });
 
-        // Render low visibility alert chips
-        visAlerts.forEach(item => {
-          const chip = document.createElement('div');
-          chip.className = 'discrepancy-chip';
-          chip.style.borderColor = 'var(--accent-amber)';
-          chip.style.background = 'rgba(255, 171, 0, 0.15)';
-          chip.style.color = '#fef08a';
-          chip.innerHTML = `<strong>${item.icao}</strong> (${item.name}): VIS ${item.visM}m (${item.cause}) [LOW VIS &lt;5000M]`;
-          chip.onclick = () => {
-            document.getElementById('airportSelect').value = item.icao;
-            onAirportChange(item.icao);
-          };
-          tickerList.appendChild(chip);
-        });
+        const total = rainAlerts.length + visAlerts.length;
+        toggleBtn.style.display = total > 4 ? 'inline-block' : 'none';
 
-        tickerEl.className = 'global-alert-ticker';
-        tickerEl.style.display = 'flex';
-      } else {
-        countEl.innerText = '0 ALERTS';
-        countEl.style.background = 'rgba(0, 230, 118, 0.2)';
-        countEl.style.color = 'var(--accent-green)';
-        countEl.style.borderColor = 'var(--accent-green)';
+        if (total > 0) {
+          tickerEl.className = rainAlerts.length > 0 ? 'network-alert-strip' : 'network-alert-strip amber';
+          countEl.textContent = total + (total === 1 ? ' ALERT' : ' ALERTS');
+          titleEl.textContent = rainAlerts.length > 0 && visAlerts.length > 0
+            ? 'TAF DEFICIT & LOW VISIBILITY'
+            : (rainAlerts.length > 0 ? 'UNFORECAST PRECIP / TS' : 'LOW VISIBILITY (<5000M)');
 
-        if (forecastRainStations.length > 0) {
-          if (titleEl) {
-            titleEl.innerHTML = `<span style="color:var(--accent-green); font-weight:700;">&#10003; 0 UNFORECAST DEFICITS | ${forecastRainStations.length} STATIONS WITH FORECAST RAIN (TAF COMPLIANT)</span>`;
-          }
-          const chip = document.createElement('div');
-          chip.className = 'discrepancy-chip';
-          chip.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-          chip.style.background = 'rgba(56, 189, 248, 0.12)';
-          chip.style.color = '#bae6fd';
-          chip.style.cursor = 'default';
-          const names = forecastRainStations.map(s => `<strong>${s.icao}</strong> (${s.name})`).join(', ');
-          chip.innerHTML = `Active rain observed at ${names} matches published TAFs. Zero unforecast convective threats across network.`;
-          tickerList.appendChild(chip);
+          rainAlerts.forEach(function (item) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'alert-chip';
+            chip.title = item.icao + ' — ' + item.fullName + ': ' + item.label + ' (Unforecast in active TAF)';
+            chip.innerHTML = '<strong>' + S.escapeHtml(item.icao) + '</strong> (' + S.escapeHtml(item.shortCode) + ') · ' + S.escapeHtml(item.label);
+            chip.onclick = function () {
+              document.getElementById('airportSelect').value = item.icao;
+              onAirportChange(item.icao);
+            };
+            listEl.appendChild(chip);
+          });
+
+          visAlerts.forEach(function (item) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'alert-chip vis';
+            chip.title = item.icao + ' — ' + item.fullName + ': Visibility ' + item.visM + 'm (' + item.cause + ')';
+            chip.innerHTML = '<strong>' + S.escapeHtml(item.icao) + '</strong> (' + S.escapeHtml(item.shortCode) + ') · VIS ' + S.escapeHtml(item.visM) + 'm';
+            chip.onclick = function () {
+              document.getElementById('airportSelect').value = item.icao;
+              onAirportChange(item.icao);
+            };
+            listEl.appendChild(chip);
+          });
         } else {
-          if (titleEl) {
-            titleEl.innerHTML = '<span style="color:var(--accent-green); font-weight:700;">&#10003; ALL 26 AIRPORTS MONITORED | VMC &amp; CLEAR OF CONVECTIVE RAIN</span>';
+          tickerEl.className = 'network-alert-strip normal';
+          countEl.textContent = '0 ALERTS';
+          titleEl.textContent = forecastRain.length > 0
+            ? '0 TAF DEFICITS · ' + forecastRain.length + ' FORECAST RAIN'
+            : 'ALL 26 AERODROMES VMC / TAF COMPLIANT';
+          const chip = document.createElement('span');
+          chip.className = forecastRain.length > 0 ? 'alert-chip info' : 'alert-chip ok';
+          chip.textContent = forecastRain.length > 0
+            ? 'TAF-covered rain at: ' + forecastRain.map(function (s) { return s.icao + ' (' + s.shortCode + ')'; }).join(', ')
+            : 'No unforecast rain/TS or visibility <5000m reported across fleet.';
+          listEl.appendChild(chip);
+        }
+      }
+
+      window.setRadarDisplayMode = function (mode) {
+        currentRadarDisplayMode = mode;
+        const btnWindy = document.getElementById('btnModeWindy');
+        const btnTactical = document.getElementById('btnModeTactical');
+        const tacticalBox = document.getElementById('tacticalCanvasContainer');
+        const windyBox = document.getElementById('windyContainer');
+        const srcTag = document.getElementById('activeRadarSourceTag');
+        const apt = airports[currentAirport];
+
+        if (mode === 'windy') {
+          btnWindy.classList.add('active');
+          btnTactical.classList.remove('active');
+          tacticalBox.style.display = 'none';
+          windyBox.style.display = 'block';
+          if (srcTag) {
+            srcTag.textContent = 'WINDY LIVE COMPOSITE';
+            srcTag.style.borderColor = '#0284c7';
+            srcTag.style.color = 'var(--sky)';
           }
-          const chip = document.createElement('div');
-          chip.className = 'discrepancy-chip';
-          chip.style.borderColor = 'rgba(0, 230, 118, 0.3)';
-          chip.style.background = 'rgba(0, 230, 118, 0.08)';
-          chip.style.color = '#a7f3d0';
-          chip.style.cursor = 'default';
-          chip.innerHTML = 'All 26 aerodromes clear of convective rain. No unforecast rain or reduced visibility (&lt;5000m) detected across network.';
-          tickerList.appendChild(chip);
-        }
-        tickerEl.className = 'global-alert-ticker normal';
-        tickerEl.style.display = 'flex';
-      }
-    }
-
-    async function onAirportChange(icao, forceRefresh = false) {
-      currentAirport = icao;
-      const data = airports[icao];
-      const now = new Date();
-      const times = getFormattedTimes(now);
-      const dynamicCycle = getActiveTafCycleInfo(now);
-
-      // Fast retrieval from database snapshot (no network waiting!)
-      let tafText = data.actualTaf;
-      if (!tafText || tafText.includes('NIL')) {
-        if (databaseSnapshot && databaseSnapshot.airports && databaseSnapshot.airports[icao] && databaseSnapshot.airports[icao].active_taf && databaseSnapshot.airports[icao].active_taf.raw_text && !databaseSnapshot.airports[icao].active_taf.raw_text.includes('NIL')) {
-          tafText = databaseSnapshot.airports[icao].active_taf.raw_text;
-        } else if (airports[icao] && airports[icao].actualTaf && !airports[icao].actualTaf.includes('NIL')) {
-          tafText = airports[icao].actualTaf;
-        }
-      }
-      if (!tafText) tafText = `TAF ${icao} NIL (AWAITING PUBLISHED TAF)`;
-      let cycleTagText = `Cycle: ${dynamicCycle.issueCycleZulu || dynamicCycle.issue_cycle_zulu}`;
-      let countdownTagText = ` | Next: ${dynamicCycle.nextCycleZulu || dynamicCycle.next_cycle_zulu} (in ${dynamicCycle.countdown})`;
-      let isLiveSource = true;
-
-      // Update TAF tags
-      document.getElementById('tafCycleTag').innerText = cycleTagText;
-      document.getElementById('tafCountdownTag').innerText = countdownTagText;
-      const liveBadge = document.getElementById('liveStatusBadge');
-      if (liveBadge) {
-        liveBadge.innerText = '● LIVE OBSERVED TRUTH';
-        liveBadge.style.color = 'var(--accent-green)';
-      }
-
-      // Check TMD Freshness & Quality Gate
-      const isTmdStale = data.tmdFreshness && !data.tmdFreshness.isFresh;
-      const staleAlert = document.getElementById('staleRadarAlert');
-      const activeSourceBadge = document.getElementById('activeRadarSourceTag');
-
-      // Update Windy Frame & Direct Link
-      const windyEmbedUrl = `https://embed.windy.com/embed2.html?lat=${data.lat}&lon=${data.lon}&detailLat=${data.lat}&detailLon=${data.lon}&width=400&height=320&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1`;
-      document.getElementById('windyFrame').src = windyEmbedUrl;
-      document.getElementById('windyDirectLink').href = `https://www.windy.com/?radar,${data.lat},${data.lon},8`;
-      document.getElementById('windyDirectLink').innerText = `\u2197 Open Full Windy.com Radar (${data.name.split(' ')[0]})`;
-
-      if (isTmdStale) {
-        staleAlert.style.display = 'block';
-        document.getElementById('staleDateTag').innerText = data.tmdFreshness.staleDate;
-        document.getElementById('staleAlertDesc').innerHTML = `
-          TMD radar image timestamp is frozen (<strong>${data.tmdFreshness.staleDate}</strong>).
-          <br>This feed has been <strong>excluded from nowcasting</strong>. Automatically fallen back to <strong>Windy.com Live Doppler Radar Composite</strong>.
-        `;
-        activeSourceBadge.innerText = 'WINDY.COM LIVE RADAR';
-        activeSourceBadge.style.background = 'rgba(2, 132, 199, 0.25)';
-        activeSourceBadge.style.color = '#38bdf8';
-        activeSourceBadge.style.borderColor = '#0284c7';
-        setRadarDisplayMode('windy');
-      } else {
-        staleAlert.style.display = 'none';
-        activeSourceBadge.innerText = 'TMD C-BAND ACTIVE';
-        activeSourceBadge.style.background = 'rgba(0, 229, 255, 0.12)';
-        activeSourceBadge.style.color = 'var(--accent-cyan)';
-        activeSourceBadge.style.borderColor = 'rgba(0, 229, 255, 0.3)';
-        setRadarDisplayMode('tactical');
-      }
-
-      // Station METAR: prioritize live data, then snapshot, then cached real actual observation
-      let stationMetar = data.latestMetar;
-      if (!stationMetar || stationMetar.includes('NIL')) {
-        if (databaseSnapshot && databaseSnapshot.airports && databaseSnapshot.airports[icao] && databaseSnapshot.airports[icao].latest_metar && databaseSnapshot.airports[icao].latest_metar.raw_text && !databaseSnapshot.airports[icao].latest_metar.raw_text.includes('NIL')) {
-          stationMetar = databaseSnapshot.airports[icao].latest_metar.raw_text;
-        } else if (airports[icao] && airports[icao].latestMetar && !airports[icao].latestMetar.includes('NIL')) {
-          stationMetar = airports[icao].latestMetar;
-        }
-      }
-      if (!stationMetar) stationMetar = `METAR ${icao} NIL (AWAITING HOURLY REPORT)`;
-      const mData = data.latestMetarData || {};
-      const vec = data.tactical_runway_vector || {};
-
-      // Surface wind from METAR or vector
-      let wDir = vec.wind_dir;
-      let wSpd = vec.wind_spd_kt;
-      if ((wDir === undefined || wSpd === undefined) && stationMetar) {
-        const wMatch = stationMetar.match(/\b(VRB|\d{3})(\d{2,3})(?:G\d{2,3})?KT\b/);
-        if (wMatch) {
-          wDir = wMatch[1];
-          wSpd = parseInt(wMatch[2], 10);
-        }
-      }
-
-      // Dynamic Active Runway Selection: maximize headwind from Thailand AIP runway ends
-      let activeIdent = vec.active_runway_ident || vec.active_rwy;
-      let rwyHdg = vec.active_runway_heading || vec.rwy_heading;
-
-      if (!activeIdent && data.rwy_ends && data.rwy_ends.length > 0) {
-        if (wDir !== undefined && wDir !== 'VRB' && wSpd > 0) {
-          const numDir = parseInt(wDir, 10);
-          let bestEnd = data.rwy_ends[0];
-          let bestHw = -999;
-          data.rwy_ends.forEach(rEnd => {
-            const diffRad = (numDir - rEnd.heading) * (Math.PI / 180);
-            const candHw = Math.round(wSpd * Math.cos(diffRad) * 10) / 10;
-            if (candHw > bestHw) {
-              bestHw = candHw;
-              bestEnd = rEnd;
+          if (apt && apt.lat !== undefined && apt.lon !== undefined) {
+            const targetUrl = 'https://embed.windy.com/embed2.html?lat=' + apt.lat + '&lon=' + apt.lon +
+              '&detailLat=' + apt.lat + '&detailLon=' + apt.lon +
+              '&width=460&height=330&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1';
+            if (loadedWindyUrl !== targetUrl) {
+              document.getElementById('windyFrame').src = targetUrl;
+              loadedWindyUrl = targetUrl;
             }
-          });
-          activeIdent = bestEnd.ident;
-          rwyHdg = bestEnd.heading;
+          }
         } else {
-          activeIdent = data.rwy_ends[0].ident;
-          rwyHdg = data.rwy_ends[0].heading;
+          btnTactical.classList.add('active');
+          btnWindy.classList.remove('active');
+          tacticalBox.style.display = 'block';
+          windyBox.style.display = 'none';
+          if (srcTag) {
+            srcTag.textContent = 'METAR RUNWAY VECTOR';
+            srcTag.style.borderColor = 'rgba(0, 229, 255, 0.3)';
+            srcTag.style.color = 'var(--cyan)';
+          }
+          drawRadar();
         }
-      }
-      if (!activeIdent) activeIdent = String(Math.round(data.rwy / 10));
-      if (!rwyHdg) rwyHdg = data.rwy;
-      const rwyLabel = `RWY ${activeIdent}`;
+      };
 
-      // Calculate headwind and crosswind on the active runway
-      let hw = vec.headwind_kt;
-      let xw = vec.crosswind_kt;
-      let xwDir = vec.crosswind_dir;
+      function drawRadar() {
+        const canvas = document.getElementById('radarCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = 5.4;
 
-      if ((hw === undefined || xw === undefined) && wDir !== undefined && wSpd !== undefined) {
-        if (wDir !== 'VRB') {
-          const numDir = parseInt(wDir, 10);
-          const diffRad = (numDir - rwyHdg) * (Math.PI / 180);
-          hw = Math.round(wSpd * Math.cos(diffRad) * 10) / 10;
-          const rawXw = Math.round(wSpd * Math.sin(diffRad) * 10) / 10;
-          xw = Math.abs(rawXw);
-          xwDir = rawXw > 0 ? 'RIGHT' : (rawXw < 0 ? 'LEFT' : 'HEAD');
-        } else {
-          hw = 0;
-          xw = 0;
-          xwDir = 'VRB';
-        }
-      }
+        ctx.clearRect(0, 0, w, h);
 
-      // Persist resolved vector values back into data.tactical_runway_vector for radar canvas sync
-      data.tactical_runway_vector = Object.assign({}, vec, {
-        active_runway_ident: activeIdent,
-        active_runway_heading: rwyHdg,
-        wind_dir: wDir,
-        wind_spd_kt: wSpd,
-        headwind_kt: hw,
-        crosswind_kt: xw,
-        crosswind_dir: xwDir
-      });
-
-      const evalResult = evaluateTafDiscrepancy(data, tafText);
-
-      const alertBanner = document.getElementById('alertBanner');
-      const alertTag = document.getElementById('alertTag');
-
-      if (evalResult.isDiscrepancy) {
-        alertBanner.className = 'alert-banner';
-        alertTag.className = 'alert-tag';
-        alertTag.innerText = evalResult.tag;
-        document.getElementById('alertEta').innerText = `IMPACT ACTIVE NOW (${times.ltStr.split(' ')[0]} LT)`;
-        document.getElementById('alertMsg').innerHTML = `
-          <strong>${data.intensity}</strong> tracking toward ${rwyLabel} (${rwyHdg}°) approach.<br>
-          ${evalResult.msg}
-        `;
-        document.getElementById('discrepancyBadge').style.display = 'inline';
-      } else {
-        alertBanner.className = 'alert-banner normal';
-        alertTag.className = 'alert-tag normal';
-        alertTag.innerText = evalResult.tag;
-        document.getElementById('alertEta').innerText = data.eta !== null ? `RAIN ETA ${data.eta} MIN` : (isTmdStale ? 'WINDY LIVE: NO THREAT' : 'NO CONVECTIVE THREAT');
-        document.getElementById('alertMsg').innerHTML = evalResult.msg;
-        document.getElementById('discrepancyBadge').style.display = 'none';
-      }
-
-      const badge = document.getElementById('radarStationBadge');
-      badge.innerText = `Radar: ${data.radarName}`;
-      badge.style.color = isTmdStale ? 'var(--accent-red)' : (data.isNeighborRadar ? 'var(--accent-amber)' : 'var(--accent-cyan)');
-      document.getElementById('tmdDirectLink').href = data.radarUrl;
-      document.getElementById('tmdDirectLink').innerText = `\u2197 TMD ${data.name.split(' ')[0]} Radar Loop (THA_loop)`;
-
-      document.getElementById('popVal').innerText = (vec.pop_percent !== undefined ? vec.pop_percent : data.pop) + '%';
-      document.getElementById('popVal').style.color = data.pop >= 70 ? 'var(--accent-red)' : (data.pop >= 40 ? 'var(--accent-amber)' : 'var(--accent-green)');
-      document.getElementById('popIntensity').innerText = vec.intensity || data.intensity;
-      document.getElementById('etaVal').innerText = data.eta ? `${data.eta}m` : (data.pop >= 70 ? '0m' : '--');
-      document.getElementById('dbzVal').innerText = (vec.dbz !== undefined ? vec.dbz : data.dbz) + ' dBZ';
-      document.getElementById('echoTopVal').innerText = data.top ? `Top ${data.top}` : '--';
-      
-      const hwText = vec.headwind_kt !== undefined ? `${rwyLabel} | HW ${vec.headwind_kt}KT | XW ${vec.crosswind_kt}KT (${vec.crosswind_dir})` : `${rwyLabel} (${rwyHdg}°) Approach`;
-      document.getElementById('rwyTarget').innerText = hwText;
-
-      // Extract Visibility from METAR
-      const visMatch = stationMetar.match(/\b(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\s+(\d{4})\b/);
-      const visValue = visMatch ? parseInt(visMatch[1], 10) : (mData.visibility_m || 9999);
-      const isLowVis = visValue < 5000;
-
-
-      const windStrDisplay = wDir !== undefined ? (wDir === 'VRB' ? 'VRB' : String(wDir).padStart(3, '0') + '°') : '--';
-      const windSpdDisplay = wSpd !== undefined ? `${wSpd} KT` : '--';
-      const vectorDetail = hw !== undefined ? ` (HW ${hw}KT, XW ${xw}KT ${xwDir})` : '';
-
-      // Resolve Raw METAR surface wind representation
-      const metarWindMatch = stationMetar.match(/\b(VRB|\d{3})\d{2,3}(?:G\d{2,3})?KT(?:\s+\d{3}V\d{3})?\b/);
-      const metarWindStr = metarWindMatch ? metarWindMatch[0] : (wDir !== undefined ? `${wDir === 'VRB' ? 'VRB' : String(wDir).padStart(3, '0') + '°'} / ${wSpd}KT` : 'VRB 05KT');
-
-      // Resolve METAR rain condition
-      let metarRainStr = 'NSW (No Rain)';
-      if (mData.has_rain || stationMetar.match(/\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b/)) {
-        if (mData.rain_phenomena && mData.rain_phenomena.length > 0) {
-          metarRainStr = `Rain (${mData.rain_phenomena.join(' ')})`;
-        } else {
-          const rTokens = stationMetar.split(/\s+/).filter(tk => tk.match(/\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b/));
-          metarRainStr = rTokens.length > 0 ? `Rain (${rTokens.join(' ')})` : 'Rain Active';
-        }
-      } else if (mData.has_cb || stationMetar.includes('CB') || stationMetar.includes('TCU')) {
-        metarRainStr = 'VMC (CB/TCU in Area)';
-      }
-
-      // Resolve METAR visibility
-      const metarVisStr = isLowVis ? `${visValue} m [${mData.reduced_vis_cause || 'Low Vis'}]` : `${visValue} m VMC`;
-
-      const tbody = document.getElementById('compareTableBody');
-      tbody.innerHTML = '';
-      const dec = evalResult.decoded || decodeAviationTaf(tafText, now);
-
-      const tableRows = [
-        {
-          item: 'Rain Condition',
-          taf: evalResult.activeTafCondition,
-          metar: metarRainStr,
-          now: evalResult.nowCondition,
-          bad: evalResult.isDiscrepancy
-        },
-        {
-          item: 'Radar / Sensor Source',
-          taf: 'NOAA / TMD Aeromet',
-          metar: 'Station GTS Observation',
-          now: isTmdStale ? 'Windy.com Live Composite' : 'TMD C-Band Tactical Vector',
-          bad: false
-        },
-        {
-          item: 'Surface Wind / Runway Vector',
-          taf: dec && dec.prevailing ? `${dec.prevailing.windStr}` : 'VRB 05KT',
-          metar: metarWindStr,
-          now: `${rwyLabel} (${rwyHdg}°) | ${windStrDisplay} / ${windSpdDisplay}${vectorDetail}`,
-          bad: false
-        },
-        {
-          item: 'Visibility (<5000m Alert)',
-          taf: dec ? `${dec.minVisM} m` : '9999 m',
-          metar: metarVisStr,
-          now: isLowVis ? `${visValue} m [LOW VIS ALERT: ${mData.reduced_vis_cause || 'Caution'}]` : `${visValue} m VMC`,
-          bad: isLowVis
-        }
-      ];
-
-      tableRows.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${row.item}</td>
-          <td style="color:${row.bad ? '#94a3b8' : '#e1e7f5'}">${row.taf}</td>
-          <td style="color:#38bdf8;">${row.metar}</td>
-          <td class="${row.bad ? 'td-deficit' : ''}">${row.now}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById('rawTafBox').innerText = tafText;
-
-      // Populate Decoded TAF Breakdown
-      const decActiveRow = document.getElementById('decodedTafActiveRow');
-      const decGroupsList = document.getElementById('decodedTafGroupsList');
-      if (dec && decActiveRow && decGroupsList) {
-        let activeFlucHtml = '';
-        if (dec.activeFluctuations && dec.activeFluctuations.length > 0) {
-          activeFlucHtml = dec.activeFluctuations.map(g => `<span style="color:var(--accent-amber); font-weight:700;">[ACTIVE ${g.type}: ${g.rawText}]</span>`).join(' ');
-        }
-        const prevWx = (dec.prevailing.allWx && dec.prevailing.allWx.length > 0) ? dec.prevailing.allWx.join(' ') : 'NSW (No Significant Weather)';
-        const prevCld = (dec.prevailing.clouds && dec.prevailing.clouds.length > 0) ? dec.prevailing.clouds.join(' ') : 'SKC';
-        decActiveRow.innerHTML = `
-          <div><strong>Active Prevailing:</strong> ${dec.prevailing.windStr} | Vis ${dec.prevailing.visM}m | ${prevWx} | ${prevCld}</div>
-          ${activeFlucHtml ? `<div style="margin-top:3px;">${activeFlucHtml}</div>` : ''}
-        `;
-
-        if (dec.parsedGroups && dec.parsedGroups.length > 0) {
-          decGroupsList.innerHTML = dec.parsedGroups.map(g => {
-            const isAct = dec.activeFluctuations && dec.activeFluctuations.some(af => af.rawText === g.rawText);
-            return `<div style="${isAct ? 'color:var(--accent-green); font-weight:700;' : ''}">&#8227; ${g.rawText}</div>`;
-          }).join('');
-        }
-      }
-      const rawMetarBox = document.getElementById('rawMetarBox');
-      if (rawMetarBox) {
-        rawMetarBox.innerText = stationMetar;
-      }
-      const rawMetarSource = document.getElementById('rawMetarSource');
-      if (rawMetarSource) {
-        rawMetarSource.innerText = 'Source: Official Station Observation Feed (NOAA AWC / GTS)';
-      }
-      const metarBadge = document.getElementById('metarObsBadge');
-      if (metarBadge) {
-        metarBadge.innerText = '● LIVE OBSERVED TRUTH';
-        metarBadge.style.color = 'var(--accent-green)';
-      }
-
-      document.getElementById('capeVal').innerText = data.cape.toLocaleString();
-      document.getElementById('capeVal').style.color = data.cape >= 2000 ? 'var(--accent-red)' : (data.cape >= 1200 ? 'var(--accent-amber)' : 'var(--accent-green)');
-      document.getElementById('cinVal').innerText = data.cin;
-      document.getElementById('pwatVal').innerText = data.pwat;
-
-      drawRadar();
-      renderGlobalAlertBar();
-    }
-
-    function refreshCurrentTaf() {
-      triggerCadenceSync('Manual Refresh');
-    }
-
-    function updateTimeScrub(val) {
-      scrubOffsetMinutes = parseInt(val);
-      drawRadar();
-    }
-
-    function drawRadar() {
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const scale = 4.8;
-
-      ctx.clearRect(0, 0, w, h);
-
-      const rings = [
-        { nm: 5, label: '5 NM (ARP)' },
-        { nm: 10, label: '10 NM (FAF)' },
-        { nm: 25, label: '25 NM (TMA)' }
-      ];
-
-      ctx.lineWidth = 1;
-      rings.forEach(r => {
-        const radius = r.nm * scale;
-        ctx.strokeStyle = '#1e2d44';
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#4a5d78';
-        ctx.font = '9px monospace';
-        ctx.fillText(r.label, cx + 4, cy - radius + 11);
-      });
-
-      ctx.strokeStyle = '#152238';
-      ctx.beginPath();
-      ctx.moveTo(cx, 10); ctx.lineTo(cx, h - 10);
-      ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy);
-      ctx.stroke();
-
-      const apt = airports[currentAirport] || {};
-      const vec = apt.tactical_runway_vector || {};
-      const activeIdent = vec.active_runway_ident || vec.active_rwy || (apt.rwy_ends && apt.rwy_ends[0] && apt.rwy_ends[0].ident) || String(Math.round((apt.rwy || 210) / 10));
-      const heading = (vec.active_runway_heading || vec.rwy_heading || apt.rwy || 210);
-
-      // In aviation radar screen: 0 deg = North (up, -y), 90 deg = East (right, +x), 180 deg = South (down, +y), 270 deg = West (left, -x)
-      const hdgRad = heading * (Math.PI / 180);
-      const rwyLen = 22;
-      // rx1, ry1 is the landing threshold (approach end)
-      const rx1 = cx - Math.sin(hdgRad) * rwyLen;
-      const ry1 = cy + Math.cos(hdgRad) * rwyLen;
-      // rx2, ry2 is the departure rollout end
-      const rx2 = cx + Math.sin(hdgRad) * rwyLen;
-      const ry2 = cy - Math.cos(hdgRad) * rwyLen;
-
-      // Draw solid runway strip
-      ctx.strokeStyle = '#00e5ff';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(rx1, ry1);
-      ctx.lineTo(rx2, ry2);
-      ctx.stroke();
-
-      // Extended Final Approach Corridor (dashed line extending from landing threshold rx1, ry1 back out along approach path)
-      const approachLen = 14 * scale;
-      const appX = rx1 - Math.sin(hdgRad) * approachLen;
-      const appY = ry1 + Math.cos(hdgRad) * approachLen;
-      ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(rx1, ry1);
-      ctx.lineTo(appX, appY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Draw active runway designator near the landing threshold
-      ctx.fillStyle = '#00e5ff';
-      ctx.font = 'bold 9px monospace';
-      ctx.fillText(`RWY ${activeIdent}`, rx1 + 6, ry1 + 4);
-
-      // Quality Gate: If TMD radar is stale, do not draw fake storm cells!
-      if (apt.tmdFreshness && !apt.tmdFreshness.isFresh) {
-        ctx.fillStyle = 'rgba(255, 23, 68, 0.9)';
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`TMD RADAR FROZEN (${apt.tmdFreshness.staleDate})`, cx, cy - 35);
-        ctx.fillStyle = '#00e5ff';
-        ctx.font = '10px monospace';
-        ctx.fillText('STALE DATA EXCLUDED FROM NOWCAST', cx, cy - 18);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '9px monospace';
-        ctx.fillText('Click "Windy.com Live Radar" tab above for live Doppler', cx, cy + 30);
+        // Subtle range rings (5 / 10 / 25 NM) with unobstructed upper-left labels
+        const rings = [
+          { nm: 5, label: '5 NM' },
+          { nm: 10, label: '10 NM' },
+          { nm: 25, label: '25 NM' }
+        ];
+        ctx.lineWidth = 1;
+        ctx.textAlign = 'right';
+        rings.forEach(function (r) {
+          const rad = r.nm * scale;
+          ctx.strokeStyle = '#1b2942';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#5c7294';
+          ctx.font = '10px monospace';
+          ctx.fillText(r.label, cx - rad * 0.707 - 4, cy - rad * 0.707 - 3);
+        });
         ctx.textAlign = 'left';
 
-        ctx.fillStyle = '#00e5ff';
+        ctx.strokeStyle = '#121d30';
         ctx.beginPath();
-        ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 10px monospace';
-        ctx.fillText(currentAirport, cx + 8, cy + 4);
-        return;
-      }
-
-      if (apt.cellStart && apt.cellVel && apt.dbz) {
-        const start = apt.cellStart;
-        const vel = apt.cellVel;
-        const curX = cx + (start.x + vel.dx * (scrubOffsetMinutes / 10)) * (scale / 4.8);
-        const curY = cy + (start.y + vel.dy * (scrubOffsetMinutes / 10)) * (scale / 4.8);
-
-        ctx.strokeStyle = 'rgba(255, 23, 68, 0.3)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx + start.x * (scale / 4.8), cy + start.y * (scale / 4.8));
-        ctx.lineTo(curX, curY);
+        ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12);
+        ctx.moveTo(12, cy); ctx.lineTo(w - 12, cy);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(255, 171, 0, 0.7)';
-        ctx.setLineDash([3, 3]);
+        const apt = airports[currentAirport] || {};
+        const vec = apt.resolved_vector || S.computeRunwayVectorFromMetar(apt, apt.latestMetar || '', apt.tactical_runway_vector, apt.latestMetarData);
+        const activeIdent = vec.active_runway_ident || '--';
+        const heading = vec.active_runway_heading || apt.rwy || 210;
+        const hdgRad = heading * (Math.PI / 180);
+
+        // Draw AIP parallel runways if configured
+        const runways = (apt.runways && apt.runways.length) ? apt.runways : [{ ident: activeIdent, ends: [{ ident: activeIdent, heading: heading }] }];
+        const perpX = Math.cos(hdgRad);
+        const perpY = Math.sin(hdgRad);
+        const rwyLen = 24;
+
+        runways.forEach(function (rw, idx) {
+          const offset = (idx - (runways.length - 1) / 2) * 11;
+          const ox = cx + perpX * offset;
+          const oy = cy + perpY * offset;
+          const end0 = (rw.ends && rw.ends[0]) ? rw.ends[0] : { heading: heading };
+          const rRad = end0.heading * (Math.PI / 180);
+          const x1 = ox - Math.sin(rRad) * rwyLen;
+          const y1 = oy + Math.cos(rRad) * rwyLen;
+          const x2 = ox + Math.sin(rRad) * rwyLen;
+          const y2 = oy - Math.cos(rRad) * rwyLen;
+
+          ctx.strokeStyle = idx === 0 ? '#00e5ff' : '#38bdf8';
+          ctx.lineWidth = idx === 0 ? 4 : 3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        });
+
+        // Extended final approach centerline for active landing direction
+        const rx1 = cx - Math.sin(hdgRad) * rwyLen;
+        const ry1 = cy + Math.cos(hdgRad) * rwyLen;
+        const approachLen = 18 * scale;
+        const appX = rx1 - Math.sin(hdgRad) * approachLen;
+        const appY = ry1 + Math.cos(hdgRad) * approachLen;
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.48)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(curX, curY);
-        ctx.lineTo(curX + vel.dx * 3 * scale, curY + vel.dy * 3 * scale);
+        ctx.moveTo(rx1, ry1);
+        ctx.lineTo(appX, appY);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        const gradient = ctx.createRadialGradient(curX, curY, 4, curX, curY, 24);
-        if (apt.dbz >= 50) {
-          gradient.addColorStop(0, 'rgba(213, 0, 249, 0.9)');
-          gradient.addColorStop(0.35, 'rgba(255, 23, 68, 0.85)');
-          gradient.addColorStop(0.7, 'rgba(255, 171, 0, 0.6)');
-          gradient.addColorStop(1, 'rgba(0, 230, 118, 0)');
-        } else if (apt.dbz >= 40) {
-          gradient.addColorStop(0, 'rgba(255, 23, 68, 0.85)');
-          gradient.addColorStop(0.5, 'rgba(255, 171, 0, 0.6)');
-          gradient.addColorStop(1, 'rgba(0, 230, 118, 0)');
-        } else {
-          gradient.addColorStop(0, 'rgba(0, 230, 118, 0.7)');
-          gradient.addColorStop(1, 'rgba(0, 230, 118, 0)');
+        // Wind variability sector arc & wind vector barb if wind > 0
+        if (!vec.is_calm && vec.wind_spd_kt > 0 && !vec.is_vrb && vec.wind_dir !== undefined) {
+          const wRad = Number(vec.wind_dir) * (Math.PI / 180);
+          if (vec.wind_var_from !== undefined && vec.wind_var_from !== null && vec.wind_var_to !== undefined && vec.wind_var_to !== null) {
+            ctx.strokeStyle = 'rgba(255, 171, 0, 0.35)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 42, (vec.wind_var_from - 90) * Math.PI / 180, (vec.wind_var_to - 90) * Math.PI / 180);
+            ctx.stroke();
+          }
+          const outerR = 48;
+          const innerR = 26;
+          const wx1 = cx + Math.sin(wRad) * outerR;
+          const wy1 = cy - Math.cos(wRad) * outerR;
+          const wx2 = cx + Math.sin(wRad) * innerR;
+          const wy2 = cy - Math.cos(wRad) * innerR;
+          ctx.strokeStyle = vec.wind_gust_kt ? '#ffab00' : '#00e676';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(wx1, wy1);
+          ctx.lineTo(wx2, wy2);
+          ctx.stroke();
+          const aLen = 7;
+          const ang = Math.atan2(wy2 - wy1, wx2 - wx1);
+          ctx.beginPath();
+          ctx.moveTo(wx2, wy2);
+          ctx.lineTo(wx2 - aLen * Math.cos(ang - 0.5), wy2 - aLen * Math.sin(ang - 0.5));
+          ctx.moveTo(wx2, wy2);
+          ctx.lineTo(wx2 - aLen * Math.cos(ang + 0.5), wy2 - aLen * Math.sin(ang + 0.5));
+          ctx.stroke();
         }
 
-        ctx.fillStyle = gradient;
+        // Airport ARP dot & clean label offset away from rings
+        ctx.fillStyle = '#00e5ff';
         ctx.beginPath();
-        ctx.arc(curX, curY, 26, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9px monospace';
-        ctx.fillText(`CELL (${apt.dbz} dBZ)`, curX + 16, curY - 8);
-        ctx.fillStyle = '#ffab00';
-        ctx.font = '8px monospace';
-        ctx.fillText(`${apt.eta !== null ? (apt.eta === 0 ? 'ACTIVE IMPACT' : 'ETA ' + apt.eta + 'm') : (apt.pop >= 40 ? 'NEARBY' : 'WEAK')}`, curX + 16, curY + 4);
-      } else if (apt.latestMetarData && apt.latestMetarData.has_reduced_vis) {
-        ctx.fillStyle = 'rgba(255, 171, 0, 0.95)';
         ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`LOW VISIBILITY ALERT (${apt.latestMetarData.visibility_m}m)`, cx, cy - 35);
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '9px monospace';
-        ctx.fillText(`Cause: ${apt.latestMetarData.reduced_vis_cause || 'Mist/Fog'} - Proceed with Caution`, cx, cy - 20);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '8px monospace';
-        ctx.fillText('No convective storm cores on radar approach', cx, cy - 6);
-        ctx.textAlign = 'left';
-      } else if (apt.eta === 0 || (apt.latestMetarData && apt.latestMetarData.has_rain)) {
-        ctx.fillStyle = 'rgba(255, 23, 68, 0.9)';
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('ACTIVE ONSITE PRECIPITATION', cx, cy - 35);
-        ctx.fillStyle = '#ffab00';
-        ctx.font = '9px monospace';
-        ctx.fillText('Surface Rain / TS observed at station (METAR)', cx, cy - 20);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '8px monospace';
-        ctx.fillText('View Windy / TMD loops for regional radar composite', cx, cy - 6);
-        ctx.textAlign = 'left';
-      } else {
-        ctx.fillStyle = 'rgba(0, 230, 118, 0.9)';
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('APPROACH CLEAR - 0 dBZ', cx, cy - 35);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '9px monospace';
-        ctx.fillText('No convective storm cells within 25 NM', cx, cy - 20);
-        ctx.textAlign = 'left';
+        ctx.fillText(currentAirport, cx + 12, cy - 10);
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('RWY ' + activeIdent, rx1 + 7, ry1 + 4);
       }
 
-      ctx.fillStyle = '#00e5ff';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px monospace';
-      ctx.fillText(currentAirport, cx + 8, cy + 4);
-    }
+      async function refreshStationLive(icao, force) {
+        const nowMs = Date.now();
+        if (!force && (nowMs - (stationFetchCooldownMs[icao] || 0)) < 30000) return;
+        stationFetchCooldownMs[icao] = nowMs;
+        const fq = force ? '&force=1' : '';
+        const apt = airports[icao];
+        if (!apt) return;
 
-    // Restore previous database snapshot from localStorage if fresh (<25 mins)
-    try {
-      const cached = localStorage.getItem('aerocast_last_snap');
-      if (cached) {
-        const snap = JSON.parse(cached);
-        const snapTime = snap && snap.last_updated_utc ? new Date(snap.last_updated_utc).getTime() : 0;
-        const isFresh = (Date.now() - snapTime) < (25 * 60 * 1000);
-        if (snap && snap.airports && isFresh) {
-          databaseSnapshot = snap;
-          Object.keys(snap.airports).forEach(k => {
-            if (airports[k]) {
-              const sData = snap.airports[k];
-              const m = sData.latest_metar || {};
-              const v = sData.tactical_runway_vector || {};
-              if (m.raw_text && !m.raw_text.includes('NIL')) {
-                airports[k].latestMetar = m.raw_text;
-                airports[k].latestMetarData = m;
-              }
-              if (sData.active_taf && sData.active_taf.raw_text && !sData.active_taf.raw_text.includes('NIL')) {
-                airports[k].actualTaf = sData.active_taf.raw_text;
-                airports[k].decodedTaf = sData.active_taf.decoded;
-              }
-              if (v && v.pop_percent !== undefined) {
-                airports[k].pop = v.pop_percent;
-                airports[k].intensity = v.intensity || 'NSW Fair';
-                airports[k].dbz = v.dbz !== undefined ? v.dbz : 0;
-                airports[k].eta = v.eta_minutes !== undefined ? v.eta_minutes : null;
-                airports[k].tactical_runway_vector = v;
-              }
+        try {
+          const [tafResp, metarResp] = await Promise.all([
+            fetch(S.apiUrl('/api/taf?icao=' + encodeURIComponent(icao) + fq + '&t=' + nowMs), { cache: 'no-store' }).catch(function () { return null; }),
+            fetch(S.apiUrl('/api/metar_history?icao=' + encodeURIComponent(icao) + '&hours=1' + fq + '&t=' + nowMs), { cache: 'no-store' }).catch(function () { return null; })
+          ]);
+          let updated = false;
+          if (tafResp && tafResp.ok) {
+            const tJson = await tafResp.json();
+            if (tJson && tJson.raw_taf && (!tJson.icao || tJson.icao.toUpperCase() === icao)) {
+              apt.actualTaf = tJson.raw_taf;
+              apt.tafIsLive = Boolean(tJson.is_live);
+              apt.tafSource = tJson.source || '';
+              apt.decodedTaf = tJson.decoded || null;
+              updated = true;
             }
-          });
+          }
+          if (metarResp && metarResp.ok) {
+            const mJson = await metarResp.json();
+            let latestObs = null;
+            if (mJson && Array.isArray(mJson.observations) && mJson.observations.length > 0) {
+              latestObs = mJson.observations[0];
+            } else if (mJson && mJson.metars && mJson.metars[icao]) {
+              latestObs = { raw_text: mJson.metars[icao] };
+            }
+            if (latestObs && latestObs.raw_text) {
+              apt.latestMetar = latestObs.raw_text;
+              apt.latestMetarData = Object.assign({}, apt.latestMetarData || {}, latestObs);
+              apt.metarIsLive = Boolean(mJson.is_live);
+              apt.metarSource = mJson.source || '';
+              apt.resolved_vector = S.computeRunwayVectorFromMetar(apt, apt.latestMetar, null, apt.latestMetarData);
+              updated = true;
+            }
+          }
+          if (updated && currentAirport === icao) {
+            renderAirportView(icao);
+            renderGlobalAlertBar();
+          }
+        } catch (e) {
+          console.warn('Station refresh failed for ' + icao + ':', e);
+        }
+      }
+
+      window.onAirportChange = async function (icao, forceRefresh) {
+        currentAirport = icao;
+        renderQuickBases();
+        renderAirportView(icao);
+        const data = airports[icao];
+        if (!data) return;
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot);
+        const needsFetch = Boolean(forceRefresh) ||
+          !data.actualTaf || data.actualTaf.includes('NIL') ||
+          !data.latestMetar || data.latestMetar.includes('NIL') ||
+          !databaseSnapshot || snapAgeSec > 1500;
+        if (needsFetch && !isSyncInFlight) {
+          await refreshStationLive(icao, Boolean(forceRefresh));
+        }
+      };
+
+      function renderAirportView(icao) {
+        currentAirport = icao;
+        const data = airports[icao];
+        if (!data) {
+          const banner = document.getElementById('alertBanner');
+          const tagEl = document.getElementById('alertTag');
+          const msgEl = document.getElementById('alertMsg');
+          const etaEl = document.getElementById('alertEta');
+          const targetOrigin = S.API_BASE || window.location.origin;
+          if (banner && tagEl && msgEl && etaEl) {
+            banner.className = lastSyncError ? 'local-banner alert' : 'local-banner';
+            tagEl.className = lastSyncError ? 'status-tag alert' : 'status-tag';
+            tagEl.textContent = lastSyncError ? 'BACKEND OFFLINE' : 'SYNCING';
+            msgEl.textContent = lastSyncError
+              ? ('Backend API unreachable at ' + targetOrigin + ' (' + lastSyncError + '). Run python aerocast_web/server.py.')
+              : 'Connecting to AeroCast backend...';
+            etaEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNC';
+          }
+          const rawTafBox = document.getElementById('rawTafBox');
+          const rawMetarBox = document.getElementById('rawMetarBox');
+          const liveBadge = document.getElementById('liveStatusBadge');
+          const metarBadge = document.getElementById('metarObsBadge');
+          if (rawTafBox) rawTafBox.textContent = lastSyncError ? ('TAF ' + icao + ' — OFFLINE (' + lastSyncError + ')') : ('TAF ' + icao + ' — Awaiting backend...');
+          if (rawMetarBox) rawMetarBox.textContent = lastSyncError ? ('METAR ' + icao + ' — OFFLINE (' + lastSyncError + ')') : ('METAR ' + icao + ' — Awaiting backend...');
+          if (liveBadge) { liveBadge.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING...'; liveBadge.style.color = lastSyncError ? 'var(--red)' : 'var(--cyan)'; }
+          if (metarBadge) { metarBadge.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING...'; metarBadge.style.color = lastSyncError ? 'var(--red)' : 'var(--cyan)'; }
+          return;
+        }
+        const now = new Date();
+        const dynamicCycle = S.getActiveTafCycleInfo(now);
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot, now.getTime());
+        const isSnapStale = !databaseSnapshot || snapAgeSec > 2400;
+
+        const tafText = data.actualTaf || '';
+        const hasValidTaf = Boolean(tafText && !/\b(NIL|CNL)\b/i.test(tafText));
+        const displayTafText = tafText || (lastSyncError ? 'TAF ' + icao + ' — OFFLINE (' + lastSyncError + ')' : 'TAF ' + icao + ' — Awaiting live backend sync...');
+
+        const stationMetar = data.latestMetar || '';
+        const hasValidMetar = Boolean(stationMetar && !/\bNIL\b/i.test(stationMetar));
+        const displayMetarText = stationMetar || (lastSyncError ? 'METAR ' + icao + ' — OFFLINE (' + lastSyncError + ')' : 'METAR ' + icao + ' — Awaiting live observation...');
+
+        const mData = data.latestMetarData || {};
+        const backendVec = data.tactical_runway_vector || {};
+        const vec = S.computeRunwayVectorFromMetar(data, hasValidMetar ? stationMetar : '', backendVec, mData);
+        data.resolved_vector = vec;
+
+        const d = data.discrepancy || {};
+        const dec = hasValidTaf ? S.decodeAviationTaf(tafText, now) : null;
+
+        // 1. Local Banner + Canvas HUD Pill (clean single threat summary)
+        const banner = document.getElementById('alertBanner');
+        const tagEl = document.getElementById('alertTag');
+        const msgEl = document.getElementById('alertMsg');
+        const etaEl = document.getElementById('alertEta');
+        const hudStatus = document.getElementById('canvasHudStatus');
+        const hudRwy = document.getElementById('canvasHudRwy');
+
+        const activeGroupText = dec && dec.activeFluctuations && dec.activeFluctuations.length
+          ? dec.activeFluctuations.map(function (g) { return g.rawText; }).join('; ')
+          : (dec && dec.prevailing && dec.prevailing.allWx && dec.prevailing.allWx.length ? dec.prevailing.allWx.join(' ') : 'NSW Prevailing');
+
+        const parallelSuffix = (backendVec.parallel_active_idents && backendVec.parallel_active_idents.length > 1)
+          ? ' (' + backendVec.parallel_active_idents.join('/') + ')'
+          : '';
+        if (hudRwy) hudRwy.textContent = 'RWY ' + vec.active_runway_ident + parallelSuffix + ' · ' + vec.active_runway_heading + '°';
+
+        const visValue = hasValidMetar ? S.parseMetarVisibility(stationMetar, mData) : 9999;
+        const isLowVis = hasValidMetar && visValue < 5000;
+        const condLabel = backendVec.condition_label || (mData.has_rain ? 'Rain Active' : (isLowVis ? 'Low Vis' : 'NSW Clear'));
+
+        if (d.rain_discrepancy || d.ts_discrepancy) {
+          banner.className = 'local-banner alert';
+          tagEl.textContent = d.ts_discrepancy && !d.rain_discrepancy ? 'UNFORECAST TS' : 'TAF DEFICIT';
+          msgEl.textContent = (backendVec.intensity || condLabel) + ' observed in METAR; active TAF states ' + activeGroupText + '.';
+          etaEl.textContent = 'ACTIVE NOW';
+          hudStatus.className = 'canvas-hud-pill alert';
+          hudStatus.textContent = condLabel.toUpperCase();
+        } else if (isLowVis) {
+          banner.className = 'local-banner caution';
+          tagEl.textContent = d.vis_discrepancy ? 'UNFORECAST LOW VIS' : 'LOW VIS <5000M';
+          msgEl.textContent = 'Reported visibility ' + visValue + 'm (' + (mData.reduced_vis_cause || 'Reduced Vis') + ').';
+          etaEl.textContent = visValue + 'm';
+          hudStatus.className = 'canvas-hud-pill caution';
+          hudStatus.textContent = 'VIS ' + visValue + 'M';
+        } else if (mData.has_rain) {
+          banner.className = 'local-banner caution';
+          tagEl.textContent = 'TAF COMPLIANT WX';
+          msgEl.textContent = (backendVec.intensity || condLabel) + ' covered by published TAF (' + activeGroupText + ').';
+          etaEl.textContent = 'FORECAST MATCH';
+          hudStatus.className = 'canvas-hud-pill caution';
+          hudStatus.textContent = condLabel.toUpperCase();
         } else {
-          localStorage.removeItem('aerocast_last_snap');
+          banner.className = 'local-banner';
+          tagEl.textContent = 'NORMAL WX';
+          msgEl.textContent = 'Observed conditions align with published TAF (' + activeGroupText + ').';
+          etaEl.textContent = visValue + 'm VMC';
+          hudStatus.className = 'canvas-hud-pill';
+          hudStatus.textContent = 'VMC · ' + condLabel.toUpperCase();
         }
-      }
-    } catch(e) {}
 
-    // Immediate Synchronous First Frame Render (Instant display, never blank)
-    onAirportChange('VTBD');
-    renderGlobalAlertBar();
-    updateClocks();
-    setInterval(updateClocks, 1000);
+        // 2. Radar Header & External Links
+        const rBadge = document.getElementById('radarStationBadge');
+        rBadge.textContent = 'Coverage: ' + (data.radarName || 'TMD Radar Network');
+        rBadge.style.color = data.is_neighbor_radar ? 'var(--amber)' : 'var(--cyan)';
+        document.getElementById('windyDirectLink').href = 'https://www.windy.com/?radar,' + data.lat + ',' + data.lon + ',8';
+        document.getElementById('tmdDirectLink').href = data.radarUrl || 'https://weather.tmd.go.th/THA_loop.php';
+        document.getElementById('tmdDirectLink').textContent = 'TMD Loop (' + icao + ')';
 
-    // Fast Database Cache Ingestion Load (<15ms)
-    loadDatabaseSnapshot(true).then(() => {
-      onAirportChange(currentAirport);
-      renderGlobalAlertBar();
-    });
-
-    // Auto-sync when pilot returns to the tab
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        const snapAge = (databaseSnapshot && databaseSnapshot.last_updated_utc) ? (Date.now() - new Date(databaseSnapshot.last_updated_utc).getTime()) : 9999999;
-        if (snapAge > 15 * 60 * 1000) {
-          triggerCadenceSync('Tab Focus Sync');
+        if (currentRadarDisplayMode === 'windy') {
+          setRadarDisplayMode('windy');
+        } else {
+          drawRadar();
         }
+
+        // 3. 4-Card KPI Strip
+        document.getElementById('kpiRwyVal').textContent = 'RWY ' + vec.active_runway_ident + parallelSuffix;
+        document.getElementById('kpiWindSub').textContent = S.formatWindVectorSummary(vec).replace(/^RWY [^|]+\|\s*/, '');
+
+        const wxValEl = document.getElementById('kpiWxVal');
+        wxValEl.textContent = condLabel;
+        wxValEl.style.color = (d.rain_discrepancy || d.ts_discrepancy) ? 'var(--red)' : (mData.has_rain ? 'var(--amber)' : 'var(--green)');
+
+        const snd = data.modelSounding || {};
+        const popPct = (backendVec.pop_percent !== undefined && backendVec.pop_percent !== null) ? backendVec.pop_percent : snd.model_pop;
+        const precipMm = snd.model_precip_mm !== undefined && snd.model_precip_mm !== null ? ' · ' + snd.model_precip_mm + 'mm' : '';
+        document.getElementById('kpiPopSub').textContent = 'Open-Meteo PoP: ' + (popPct !== null && popPct !== undefined ? popPct + '%' + precipMm : '--');
+
+        const visEl = document.getElementById('kpiVisVal');
+        visEl.textContent = hasValidMetar ? visValue + ' m' : '--';
+        visEl.style.color = isLowVis ? 'var(--amber)' : 'var(--green)';
+        const cloudsStr = (mData.clouds && mData.clouds.length) ? mData.clouds.slice(0, 3).join(' ') : 'No Sig Cloud';
+        document.getElementById('kpiCloudSub').textContent = cloudsStr;
+
+        const capeEl = document.getElementById('capeVal');
+        const sndMeta = document.getElementById('soundingMeta');
+        const ratings = S.getDynamicSoundingRating(snd.cape, snd.cin);
+        if (snd.cape !== null && snd.cape !== undefined) {
+          capeEl.textContent = Math.round(Number(snd.cape)).toLocaleString() + ' J/kg';
+          capeEl.style.color = ratings.capeColor;
+          const validHr = snd.valid_time_utc ? snd.valid_time_utc.substring(11, 16) + 'Z' : '';
+          sndMeta.textContent = 'CIN ' + (snd.cin !== null && snd.cin !== undefined ? Math.round(Number(snd.cin)) : '--') +
+            ' | PWAT ' + (snd.pwat !== null && snd.pwat !== undefined ? Number(snd.pwat).toFixed(0) + 'mm' : '--') +
+            (validHr ? ' (' + validHr + ')' : '');
+        } else {
+          capeEl.textContent = 'Unavailable';
+          capeEl.style.color = 'var(--text-dim)';
+          sndMeta.textContent = 'Open-Meteo NWP offline';
+        }
+
+        // 4. 4-Column Comparison Table
+        document.getElementById('tafCycleTag').textContent = 'Cycle: ' + dynamicCycle.issueCycleZulu;
+        document.getElementById('tafCountdownTag').textContent = ' | Next: ' + dynamicCycle.nextCycleZulu + ' (in ' + dynamicCycle.countdown + ')';
+
+        const metarWindMatch = hasValidMetar ? stationMetar.match(/\b(VRB|\d{3})\d{2,3}(?:G\d{2,3})?KT(?:\s+\d{3}V\d{3})?\b/) : null;
+        const metarWindStr = metarWindMatch ? metarWindMatch[0] : '--';
+        const metarRainStr = !hasValidMetar ? 'Awaiting METAR' : (mData.has_rain ? 'Rain (' + (mData.rain_phenomena || []).join(' ') + ')' : (mData.has_ts ? 'Vicinity TS' : (mData.has_cb ? 'CB/TCU Nearby' : 'NSW (No Rain)')));
+        const metarVisStr = !hasValidMetar ? '--' : (isLowVis ? visValue + 'm (' + (mData.reduced_vis_cause || 'Low Vis') + ')' : visValue + 'm VMC');
+
+        const rows = [
+          {
+            item: 'Weather',
+            taf: hasValidTaf ? activeGroupText : 'No Active TAF',
+            metar: metarRainStr,
+            now: condLabel,
+            cls: (d.rain_discrepancy || d.ts_discrepancy) ? 'td-deficit' : (mData.has_rain ? 'td-caution' : '')
+          },
+          {
+            item: 'Wind / RWY',
+            taf: dec && dec.prevailing ? dec.prevailing.windStr : '--',
+            metar: metarWindStr,
+            now: S.formatWindVectorSummary(vec),
+            cls: ''
+          },
+          {
+            item: 'Visibility',
+            taf: dec ? dec.minVisM + 'm' : '--',
+            metar: metarVisStr,
+            now: !hasValidMetar ? '--' : (isLowVis ? 'ALERT <5000m (' + visValue + 'm)' : visValue + 'm VMC'),
+            cls: isLowVis ? 'td-caution' : ''
+          },
+          {
+            item: 'Sources',
+            taf: 'ICAO GTS / AWC',
+            metar: 'Station METAR',
+            now: snd.source && snd.source !== 'Unavailable' ? 'METAR + Open-Meteo NWP' : 'METAR Vector Only',
+            cls: ''
+          }
+        ];
+
+        const tbody = document.getElementById('compareTableBody');
+        tbody.innerHTML = '';
+        rows.forEach(function (r) {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="td-label">' + S.escapeHtml(r.item) + '</td>' +
+            '<td data-col="TAF">' + S.escapeHtml(r.taf) + '</td>' +
+            '<td data-col="METAR" style="color:var(--sky);">' + S.escapeHtml(r.metar) + '</td>' +
+            '<td data-col="Status" class="' + S.escapeHtml(r.cls) + '">' + S.escapeHtml(r.now) + '</td>';
+          tbody.appendChild(tr);
+        });
+
+        // 5. Raw & Decoded Bulletins
+        document.getElementById('rawTafBox').textContent = displayTafText;
+        const liveBadge = document.getElementById('liveStatusBadge');
+        const tafStatusTag = document.getElementById('tafStatusTag');
+        const rawTafSource = document.getElementById('rawTafSource');
+
+        if (isSyncInFlight && !tafText) {
+          liveBadge.textContent = 'SYNCING...';
+          liveBadge.style.color = 'var(--cyan)';
+        } else if (lastSyncError && !databaseSnapshot) {
+          liveBadge.textContent = 'OFFLINE';
+          liveBadge.style.color = 'var(--red)';
+        } else if (!hasValidTaf) {
+          liveBadge.textContent = 'NO LIVE TAF (NIL)';
+          liveBadge.style.color = 'var(--amber)';
+        } else if (data.tafIsLive === false || (databaseSnapshot && databaseSnapshot.is_live === false)) {
+          liveBadge.textContent = 'CACHED ARCHIVE TAF';
+          liveBadge.style.color = 'var(--amber)';
+        } else if (isSnapStale) {
+          liveBadge.textContent = 'STALE SNAPSHOT';
+          liveBadge.style.color = 'var(--amber)';
+        } else {
+          liveBadge.textContent = 'LIVE ICAO TAF';
+          liveBadge.style.color = 'var(--green)';
+        }
+        tafStatusTag.textContent = hasValidTaf ? (data.tafIsLive === false ? 'ARCHIVED FORECAST' : 'OFFICIAL FORECAST') : 'UNAVAILABLE';
+        rawTafSource.textContent = 'Source: ' + (data.tafSource || 'ICAO GTS Network');
+
+        S.renderDecodedTafPanel(dec, {
+          activeTag: document.getElementById('decodedActiveTag'),
+          activeRow: document.getElementById('decodedTafActiveRow'),
+          groupsList: document.getElementById('decodedTafGroupsList'),
+          offline: Boolean(lastSyncError && !databaseSnapshot),
+          cached: data.tafIsLive === false
+        }, lastSyncError ? 'Backend unreachable — unable to decode live TAF.' : 'No valid ICAO TAF bulletin available.');
+
+        document.getElementById('rawMetarBox').textContent = displayMetarText;
+        document.getElementById('rawMetarSource').textContent = 'Source: ' + (data.metarSource || 'NOAA AWC / GTS');
+        const metarBadge = document.getElementById('metarObsBadge');
+        const obsZuluMatch = hasValidMetar ? stationMetar.match(/\b(\d{6}Z)\b/) : null;
+        const obsZulu = obsZuluMatch ? obsZuluMatch[1] : '';
+        const obsAgeHrs = hasValidMetar ? S.parseObsAgeHours(stationMetar, now) : null;
+        if (isSyncInFlight && !hasValidMetar) {
+          metarBadge.textContent = 'SYNCING...';
+          metarBadge.style.color = 'var(--cyan)';
+        } else if (lastSyncError && !databaseSnapshot) {
+          metarBadge.textContent = 'OFFLINE';
+          metarBadge.style.color = 'var(--red)';
+        } else if (!hasValidMetar) {
+          metarBadge.textContent = 'NO LIVE METAR (NIL)';
+          metarBadge.style.color = 'var(--amber)';
+        } else if (data.metarIsLive === false || (databaseSnapshot && databaseSnapshot.is_live === false)) {
+          metarBadge.textContent = 'CACHED (' + (obsZulu || 'ARCHIVE') + ')';
+          metarBadge.style.color = 'var(--amber)';
+        } else if ((obsAgeHrs !== null && obsAgeHrs > 3.5) || isSnapStale) {
+          metarBadge.textContent = 'STALE (' + obsZulu + ')';
+          metarBadge.style.color = 'var(--amber)';
+        } else {
+          metarBadge.textContent = obsZulu ? 'LIVE (' + obsZulu + ')' : 'LIVE OBSERVED';
+          metarBadge.style.color = 'var(--green)';
+        }
+
+        const tempStr = (mData.temp_c !== null && mData.temp_c !== undefined) ? mData.temp_c + '/' + (mData.dewpoint_c !== null && mData.dewpoint_c !== undefined ? mData.dewpoint_c : '--') + '°C' : '--';
+        const qnhStr = mData.qnh_hpa ? 'Q' + mData.qnh_hpa + ' hPa' : '--';
+        document.getElementById('metarObsMeta').textContent = 'T/Td: ' + tempStr + ' · QNH: ' + qnhStr;
       }
-    });
+
+      window.refreshCurrentTaf = function () {
+        triggerCadenceSync('Manual Refresh', { force: true, manual: true });
+      };
+
+      async function boot() {
+        const expCsv = document.getElementById('btnExportCsv');
+        const expArch = document.getElementById('btnExportArchiveCsv');
+        if (expCsv) expCsv.href = S.apiUrl('/api/export_csv');
+        if (expArch) expArch.href = S.apiUrl('/api/archive_csv');
+        try {
+          const cached = localStorage.getItem('aerocast_last_snap');
+          if (cached) {
+            const snap = JSON.parse(cached);
+            const isFresh = snap && snap.airports && snap.version === '2.1-unified' && snap.is_live !== false && getSnapshotAgeSec(snap) < (25 * 60);
+            if (isFresh) {
+              databaseSnapshot = snap;
+              applySnapshotToAirports(snap);
+            } else {
+              localStorage.removeItem('aerocast_last_snap');
+            }
+          }
+        } catch (e) {}
+
+        updateClocks(true);
+        updateCadenceLastSyncDisplay();
+        setInterval(function () { updateClocks(false); }, 1000);
+
+        // Fetch static station metadata and live snapshot concurrently
+        const [metaRes, snapRes] = await Promise.all([
+          S.hydrateAirportsFromApi().catch(function () { return null; }),
+          loadDatabaseSnapshot(false)
+        ]);
+
+        if (metaRes) {
+          airportList = metaRes.list;
+          Object.keys(metaRes.map).forEach(function (k) {
+            airports[k] = Object.assign(metaRes.map[k], airports[k] || {});
+          });
+          S.populateAirportSelect(document.getElementById('airportSelect'), airportList, currentAirport);
+        } else if (databaseSnapshot && databaseSnapshot.airports) {
+          airportList = Object.values(databaseSnapshot.airports);
+          S.populateAirportSelect(document.getElementById('airportSelect'), airportList, currentAirport);
+        }
+
+        if (snapRes && snapRes.ok && snapRes.snap) {
+          applySnapshotToAirports(snapRes.snap);
+        }
+
+        renderQuickBases();
+        renderAirportView(currentAirport);
+        renderGlobalAlertBar();
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !isSyncInFlight) {
+            const snapAgeSec = getSnapshotAgeSec(databaseSnapshot);
+            const sinceLast = Date.now() - lastSyncAttemptMs;
+            if (snapAgeSec > (15 * 60) && sinceLast >= 30000) {
+              triggerCadenceSync('Tab Focus Sync', { force: true });
+            }
+          }
+        });
+      }
+
+      boot();
+    })();
   </script>
 </body>
 </html>

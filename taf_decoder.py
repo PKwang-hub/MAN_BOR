@@ -17,6 +17,7 @@ Handles full TAF structure:
 - Exact point-in-time forecast resolution for any observation timestamp T_obs.
 """
 
+import calendar
 import re
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone, timedelta
@@ -85,7 +86,7 @@ CLOUD_COVER_MAP = {
 }
 
 WEATHER_TOKEN_REGEX = re.compile(
-    r'^(-|\+|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|SQ|PO|FC|SS|DS)+$|^NSW$'
+    r'^(?:(-|\+|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|SQ|PO|FC|SS|DS)+)|(-|\+|VC)?(TS)|VC(SH))$|^NSW$'
 )
 
 WIND_REGEX = re.compile(r'^(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT$')
@@ -174,6 +175,7 @@ class DecodedTaf:
     valid_str: str
     is_amended: bool = False
     is_corrected: bool = False
+    is_nil: bool = False
     base_group: Optional[TafGroup] = None
     change_groups: List[TafGroup] = field(default_factory=list)
     groups: List[TafGroup] = field(default_factory=list)
@@ -192,12 +194,26 @@ def parse_weather_token(token: str) -> Optional[WeatherPhenomenon]:
     if not match:
         return None
 
-    intensity_code = match.group(1) or ""
-    descriptor_code = match.group(2) or ""
-    remaining = token[len(intensity_code) + len(descriptor_code):]
+    if match.group(5):
+        intensity_code = match.group(4) or ""
+        descriptor_code = "TS"
+        remaining = ""
+    elif match.group(6):
+        intensity_code = "VC"
+        descriptor_code = "SH"
+        remaining = ""
+    else:
+        intensity_code = match.group(1) or ""
+        descriptor_code = match.group(2) or ""
+        remaining = token[len(intensity_code) + len(descriptor_code):]
 
     intensity_text = INTENSITY_MAP.get(intensity_code, "")
-    descriptor_text = DESCRIPTOR_MAP.get(descriptor_code, "")
+    if descriptor_code == "TS" and not remaining:
+        descriptor_text = "Thunderstorm"
+    elif descriptor_code == "SH" and not remaining:
+        descriptor_text = "Showers"
+    else:
+        descriptor_text = DESCRIPTOR_MAP.get(descriptor_code, "")
 
     precip_parts = []
     obscuration_parts = []
@@ -215,7 +231,7 @@ def parse_weather_token(token: str) -> Optional[WeatherPhenomenon]:
             other_parts.append(OTHER_WX_MAP[chunk])
         i += 2
 
-    is_rain = any(p in remaining for p in ["RA", "DZ", "GR", "GS"])
+    is_rain = (intensity_code != "VC") and any(p in remaining for p in ["RA", "DZ", "GR", "GS", "SG", "PL", "UP", "SN"])
     is_ts = ("TS" in descriptor_code) or ("TS" in remaining)
     is_reduced = any(p in remaining for p in ["FG", "BR", "HZ", "FU", "SA", "DU"]) or is_rain
 
@@ -327,30 +343,58 @@ def parse_condition_tokens(tokens: List[str]) -> ConditionSet:
 def decode_taf(raw_taf: str) -> DecodedTaf:
     """
     Parses a raw TAF string into full DecodedTaf structure per NOAA / FAA specification.
+    Handles empty/NIL TAFs gracefully without raising ValueError.
     """
-    clean_text = " ".join(raw_taf.strip().split())
-    tokens = clean_text.split()
+    raw_clean = " ".join((raw_taf or "").replace("=", " ").strip().split()).upper()
+    if not raw_clean:
+        nil_base = TafGroup(group_type="BASE", raw_header="NIL", raw_text="NIL")
+        return DecodedTaf(
+            raw_text="",
+            icao="NIL",
+            issue_day=1,
+            issue_hour=0,
+            issue_minute=0,
+            issue_zulu="0000Z",
+            valid_start_day=1,
+            valid_start_hour=0,
+            valid_end_day=1,
+            valid_end_hour=0,
+            valid_str="NIL",
+            is_nil=True,
+            base_group=nil_base,
+            change_groups=[],
+            groups=[nil_base]
+        )
 
-    if not tokens:
-        raise ValueError("Empty TAF string")
+    # Normalize missing spaces around change-group indicators and DDHH/DDHH windows (e.g. TEMPO 2012/2016-TSRA)
+    norm_text = re.sub(r'\b(TEMPO|BECMG|PROB30|PROB40)(\d{4}/\d{4})\b', r'\1 \2', raw_clean)
+    norm_text = re.sub(r'(?<!\d)(\d{4}/\d{4})([^\s])', r'\1 \2', norm_text)
+    tokens = norm_text.split()
 
     idx = 0
     is_amended = False
     is_corrected = False
 
-    # Check leading report type
-    if tokens[idx] == "TAF":
-        idx += 1
-    if idx < len(tokens) and tokens[idx] == "AMD":
-        is_amended = True
-        idx += 1
-    elif idx < len(tokens) and tokens[idx] == "COR":
-        is_corrected = True
+    # Consume any combination of leading report modifiers (TAF, AMD, COR)
+    while idx < len(tokens) and tokens[idx] in ("TAF", "AMD", "COR"):
+        if tokens[idx] == "AMD":
+            is_amended = True
+        elif tokens[idx] == "COR":
+            is_corrected = True
         idx += 1
 
     # Station ICAO
-    icao = tokens[idx].upper() if idx < len(tokens) else "VTBD"
-    idx += 1
+    icao = "NIL"
+    if idx < len(tokens):
+        cand = tokens[idx].upper()
+        if cand in ("NIL", "CNL"):
+            icao = "NIL"
+        elif re.match(r'^[A-Z0-9]{4}$', cand):
+            icao = cand
+            idx += 1
+        else:
+            icao = cand
+            idx += 1
 
     # Issue Time: DDHHMMZ
     issue_day = 1
@@ -370,7 +414,7 @@ def decode_taf(raw_taf: str) -> DecodedTaf:
     val_s_hour = issue_hour
     val_e_day = issue_day
     val_e_hour = (issue_hour + 24) % 24
-    valid_str = f"{issue_day:02d}00/{(issue_day+1):02d}06"
+    valid_str = "NIL" if any(t in ("NIL", "CNL") for t in tokens[idx:]) else f"{issue_day:02d}00/{(issue_day+1):02d}06"
 
     if idx < len(tokens):
         v_match = re.match(r'^(\d{2})(\d{2})/(\d{2})(\d{2})$', tokens[idx])
@@ -390,6 +434,30 @@ def decode_taf(raw_taf: str) -> DecodedTaf:
                 val_e_day = val_s_day if val_e_hour >= val_s_hour else val_s_day + 1
                 valid_str = tokens[idx]
                 idx += 1
+
+    remaining_tokens = tokens[idx:]
+    is_nil = (icao == "NIL") or any(t in ("NIL", "CNL") for t in remaining_tokens)
+    if is_nil and not [t for t in remaining_tokens if t not in ("NIL", "CNL")]:
+        nil_base = TafGroup(group_type="BASE", raw_header=valid_str, raw_text=f"{valid_str} NIL".strip())
+        return DecodedTaf(
+            raw_text=raw_clean,
+            icao=icao,
+            issue_day=issue_day,
+            issue_hour=issue_hour,
+            issue_minute=issue_min,
+            issue_zulu=issue_zulu,
+            valid_start_day=val_s_day,
+            valid_start_hour=val_s_hour,
+            valid_end_day=val_e_day,
+            valid_end_hour=val_e_hour,
+            valid_str=valid_str,
+            is_amended=is_amended,
+            is_corrected=is_corrected,
+            is_nil=True,
+            base_group=nil_base,
+            change_groups=[],
+            groups=[nil_base]
+        )
 
     # Group splitting by change group indicators:
     # FMddhhmm, BECMG, TEMPO, PROB30 [TEMPO], PROB40 [TEMPO]
@@ -507,7 +575,7 @@ def decode_taf(raw_taf: str) -> DecodedTaf:
     change_groups = [g for g in parsed_groups if g.group_type != "BASE"]
 
     return DecodedTaf(
-        raw_text=clean_text,
+        raw_text=raw_clean,
         icao=icao,
         issue_day=issue_day,
         issue_hour=issue_hour,
@@ -520,32 +588,71 @@ def decode_taf(raw_taf: str) -> DecodedTaf:
         valid_str=valid_str,
         is_amended=is_amended,
         is_corrected=is_corrected,
+        is_nil=is_nil,
         base_group=base_group,
         change_groups=change_groups,
         groups=parsed_groups
     )
 
-def _is_time_in_window(target: datetime, s_day: Optional[int], s_hour: Optional[int], e_day: Optional[int], e_hour: Optional[int]) -> bool:
-    """Evaluates whether target UTC falls in [start, end) window, taking month roll into account."""
+def _shift_month(year: int, month: int, delta: int) -> Tuple[int, int]:
+    total = (year * 12) + (month - 1) + delta
+    return total // 12, (total % 12) + 1
+
+def _resolve_taf_datetime(day: Optional[int], hour: Optional[int], minute: int, anchor_utc: datetime) -> Optional[datetime]:
+    """Resolves a TAF day/hour/minute across real calendar month/year boundaries relative to anchor_utc."""
+    if day is None or hour is None:
+        return None
+    if not (1 <= day <= 31 and 0 <= hour <= 24 and 0 <= minute <= 59):
+        return None
+
+    extra_days = hour // 24
+    norm_hour = hour % 24
+    best_dt = None
+    best_diff = None
+
+    for delta in (-1, 0, 1):
+        y, m = _shift_month(anchor_utc.year, anchor_utc.month, delta)
+        days_in_m = calendar.monthrange(y, m)[1]
+        if day > days_in_m:
+            continue
+        cand = datetime(y, m, day, norm_hour, minute, tzinfo=timezone.utc) + timedelta(days=extra_days)
+        diff = abs((cand - anchor_utc).total_seconds())
+        if best_diff is None or diff < best_diff:
+            best_diff = diff
+            best_dt = cand
+
+    return best_dt
+
+def _resolve_group_anchor(decoded_taf: DecodedTaf, target_utc: datetime) -> datetime:
+    """Computes the forecast midpoint datetime so all TAF change groups map unambiguously across month rollovers."""
+    issue_dt = _resolve_taf_datetime(decoded_taf.issue_day, decoded_taf.issue_hour, decoded_taf.issue_minute, target_utc)
+    taf_anchor = issue_dt or target_utc
+    valid_start_dt = _resolve_taf_datetime(decoded_taf.valid_start_day, decoded_taf.valid_start_hour, 0, taf_anchor)
+    if valid_start_dt is not None:
+        return valid_start_dt + timedelta(hours=15)
+    return taf_anchor
+
+def _is_time_in_window(
+    target: datetime,
+    s_day: Optional[int],
+    s_hour: Optional[int],
+    e_day: Optional[int],
+    e_hour: Optional[int],
+    anchor_utc: Optional[datetime] = None
+) -> bool:
+    """Evaluates whether target UTC falls in [start, end) window across real calendar month boundaries."""
     if s_day is None or s_hour is None or e_day is None or e_hour is None:
         return False
 
-    t_day = target.day
-    t_hour = target.hour
-    t_min = target.minute
+    ref = anchor_utc or target
+    start_dt = _resolve_taf_datetime(s_day, s_hour, 0, ref)
+    if start_dt is None:
+        return False
+    end_dt = _resolve_taf_datetime(e_day, e_hour, 0, start_dt + timedelta(hours=12))
+    if end_dt is None:
+        return False
 
-    # Convert to relative hour offset from start of observation month
-    target_rel = (t_day * 24) + t_hour + (t_min / 60.0)
-    start_rel = (s_day * 24) + s_hour
-    end_rel = (e_day * 24) + e_hour
-
-    # Handle end of month rollover (e.g., day 31 to day 01)
-    if end_rel < start_rel:
-        end_rel += (30 * 24)
-        if target_rel < start_rel:
-            target_rel += (30 * 24)
-
-    return start_rel <= target_rel < end_rel
+    return start_dt <= target < end_dt
 
 @dataclass
 class ResolvedForecast:
@@ -554,6 +661,7 @@ class ResolvedForecast:
     prevailing: ConditionSet
     active_fluctuations: List[TafGroup] = field(default_factory=list)
     has_forecast_rain: bool = False
+    has_forecast_ts: bool = False
     forecast_rain_intensity: Optional[str] = None
     has_forecast_reduced_vis: bool = False
     forecast_min_vis_m: int = 9999
@@ -574,6 +682,16 @@ def get_forecast_for_time(decoded_taf: DecodedTaf, target_utc: Optional[datetime
     if target_utc is None:
         target_utc = datetime.now(timezone.utc)
 
+    if decoded_taf.is_nil:
+        return ResolvedForecast(
+            target_utc=target_utc,
+            icao=decoded_taf.icao,
+            prevailing=ConditionSet(),
+            forecast_wind_str="NIL",
+            forecast_clouds_str="NIL",
+            human_summary="No active TAF / NIL"
+        )
+
     # 1. Base Prevailing
     base = decoded_taf.base_group.conditions if decoded_taf.base_group else ConditionSet()
     cur_wind_dir = base.wind_dir
@@ -586,48 +704,43 @@ def get_forecast_for_time(decoded_taf: DecodedTaf, target_utc: Optional[datetime
     cur_weather = list(base.weather)
     cur_clouds = list(base.clouds)
 
-    t_day = target_utc.day
-    t_hour = target_utc.hour
-    t_min = target_utc.minute
-    t_rel = (t_day * 24) + t_hour + (t_min / 60.0)
+    group_anchor = _resolve_group_anchor(decoded_taf, target_utc)
 
     # 2 & 3. Process chronological FM and BECMG groups
     for g in decoded_taf.change_groups:
         if g.group_type == "FM":
-            if g.start_day is not None and g.start_hour is not None:
-                fm_rel = (g.start_day * 24) + g.start_hour + ((g.start_minute or 0) / 60.0)
-                if fm_rel <= t_rel:
-                    # FM is a complete reset of all elements
-                    c = g.conditions
+            fm_dt = _resolve_taf_datetime(g.start_day, g.start_hour, g.start_minute or 0, group_anchor)
+            if fm_dt is not None and fm_dt <= target_utc:
+                # FM is a complete reset of all elements
+                c = g.conditions
+                cur_wind_dir = c.wind_dir
+                cur_wind_dir_str = c.wind_dir_str
+                cur_wind_spd = c.wind_speed_kt
+                cur_wind_gust = c.wind_gust_kt
+                cur_vis_m = c.visibility_m
+                cur_vis_sm = c.visibility_sm
+                cur_cavok = c.cavok
+                cur_weather = list(c.weather)
+                cur_clouds = list(c.clouds)
+
+        elif g.group_type == "BECMG":
+            becmg_end_dt = _resolve_taf_datetime(g.end_day, g.end_hour, 0, group_anchor)
+            if becmg_end_dt is not None and becmg_end_dt <= target_utc:
+                # BECMG has completed: replace only specified elements
+                c = g.conditions
+                if c.wind_speed_kt > 0 or c.wind_dir is not None:
                     cur_wind_dir = c.wind_dir
                     cur_wind_dir_str = c.wind_dir_str
                     cur_wind_spd = c.wind_speed_kt
                     cur_wind_gust = c.wind_gust_kt
+                if c.visibility_m != 9999 or "9999" in c.raw_tokens or c.cavok:
                     cur_vis_m = c.visibility_m
                     cur_vis_sm = c.visibility_sm
                     cur_cavok = c.cavok
+                if c.weather or "NSW" in c.raw_tokens:
                     cur_weather = list(c.weather)
+                if c.clouds:
                     cur_clouds = list(c.clouds)
-
-        elif g.group_type == "BECMG":
-            if g.start_day is not None and g.end_day is not None:
-                becmg_end_rel = (g.end_day * 24) + g.end_hour
-                if becmg_end_rel <= t_rel:
-                    # BECMG has completed: replace only specified elements
-                    c = g.conditions
-                    if c.wind_speed_kt > 0 or c.wind_dir is not None:
-                        cur_wind_dir = c.wind_dir
-                        cur_wind_dir_str = c.wind_dir_str
-                        cur_wind_spd = c.wind_speed_kt
-                        cur_wind_gust = c.wind_gust_kt
-                    if c.visibility_m != 9999 or "9999" in c.raw_tokens or c.cavok:
-                        cur_vis_m = c.visibility_m
-                        cur_vis_sm = c.visibility_sm
-                        cur_cavok = c.cavok
-                    if c.weather or "NSW" in c.raw_tokens:
-                        cur_weather = list(c.weather)
-                    if c.clouds:
-                        cur_clouds = list(c.clouds)
 
     prevailing = ConditionSet(
         wind_dir=cur_wind_dir,
@@ -647,16 +760,19 @@ def get_forecast_for_time(decoded_taf: DecodedTaf, target_utc: Optional[datetime
     active_descs: List[str] = []
 
     has_rain = prevailing.has_rain
+    has_ts = prevailing.has_ts
     rain_phenom = ", ".join([w.raw for w in prevailing.weather if w.is_rain]) if has_rain else None
     min_vis_m = prevailing.visibility_m
 
     for g in decoded_taf.change_groups:
         if g.group_type in ["TEMPO", "PROB30", "PROB40", "PROB30_TEMPO", "PROB40_TEMPO"]:
-            if _is_time_in_window(target_utc, g.start_day, g.start_hour, g.end_day, g.end_hour):
+            if _is_time_in_window(target_utc, g.start_day, g.start_hour, g.end_day, g.end_hour, anchor_utc=group_anchor):
                 active_fluctuations.append(g)
                 active_tempo_headers.append(g.raw_header)
                 active_descs.append(g.raw_text)
 
+                if g.conditions.has_ts:
+                    has_ts = True
                 if g.conditions.has_rain:
                     has_rain = True
                     fl_rain = [w.raw for w in g.conditions.weather if w.is_rain]
@@ -687,6 +803,7 @@ def get_forecast_for_time(decoded_taf: DecodedTaf, target_utc: Optional[datetime
         prevailing=prevailing,
         active_fluctuations=active_fluctuations,
         has_forecast_rain=has_rain,
+        has_forecast_ts=has_ts,
         forecast_rain_intensity=rain_phenom,
         has_forecast_reduced_vis=has_reduced_vis,
         forecast_min_vis_m=min_vis_m,
@@ -700,53 +817,66 @@ def get_forecast_for_time(decoded_taf: DecodedTaf, target_utc: Optional[datetime
 def verify_metar_against_taf(raw_metar: str, raw_taf: str, metar_time: Optional[datetime] = None) -> Dict[str, Any]:
     """
     Evaluates ground-truth METAR against decoded TAF forecast active at the observation time.
-    Detects unforecast convective rain and unforecast reduced visibility (<5000m).
+    Strips RMK and TREND (NOSIG/BECMG/TEMPO) before extracting observed weather and visibility.
     """
-    # Parse observation time from METAR (DDHHMMZ)
     if metar_time is None:
-        t_match = re.search(r'\b\d{2}(\d{2})(\d{2})Z\b', raw_metar)
+        t_match = re.search(r'\b(\d{2})(\d{2})(\d{2})Z\b', raw_metar)
         now = datetime.now(timezone.utc)
         if t_match:
-            obs_h = int(t_match.group(1))
-            obs_m = int(t_match.group(2))
-            metar_time = now.replace(hour=obs_h, minute=obs_m, second=0, microsecond=0)
+            obs_d = int(t_match.group(1))
+            obs_h = int(t_match.group(2))
+            obs_m = int(t_match.group(3))
+            metar_time = _resolve_taf_datetime(obs_d, obs_h, obs_m, now) or now
         else:
             metar_time = now
 
     decoded_t = decode_taf(raw_taf)
     resolved = get_forecast_for_time(decoded_t, metar_time)
 
-    # Parse METAR phenomena
-    m_tokens = raw_metar.strip().split()
+    # Strip RMK and TREND sections so forecast trends (e.g. BECMG TL0840 4000 TSRA) are not scored as observed
+    no_rmk = re.split(r'\bRMK\b', (raw_metar or "").strip(), maxsplit=1, flags=re.IGNORECASE)[0]
+    obs_body = re.split(r'\b(?:NOSIG|BECMG|TEMPO)\b', no_rmk, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+    m_tokens = obs_body.split()
     m_rain = False
+    m_ts = False
     m_rain_tokens = []
     m_vis_m = 9999
+    found_vis = False
 
     for tok in m_tokens:
         tok_u = tok.upper()
-        if tok_u == "CAVOK":
-            m_vis_m = 9999
-        elif VIS_METERS_REGEX.match(tok_u):
-            m_vis_m = int(tok_u)
+        if not found_vis:
+            if tok_u == "CAVOK":
+                m_vis_m = 9999
+                found_vis = True
+            elif VIS_METERS_REGEX.match(tok_u):
+                m_vis_m = int(tok_u)
+                found_vis = True
 
         if not CLOUD_REGEX.match(tok_u):
             w = parse_weather_token(tok_u)
-            if w and w.is_rain:
-                m_rain = True
-                m_rain_tokens.append(tok_u)
+            if w:
+                if w.is_ts:
+                    m_ts = True
+                if w.is_rain:
+                    m_rain = True
+                    m_rain_tokens.append(tok_u)
 
     m_reduced_vis = (m_vis_m < 5000)
 
     # Discrepancy Evaluation
     rain_discrepancy = m_rain and not resolved.has_forecast_rain
+    ts_discrepancy = m_ts and not resolved.has_forecast_ts
     vis_discrepancy = m_reduced_vis and not resolved.has_forecast_reduced_vis
 
-    is_alert = rain_discrepancy or vis_discrepancy
+    is_alert = rain_discrepancy or ts_discrepancy or vis_discrepancy
     alert_type = "NORMAL"
-    if rain_discrepancy and vis_discrepancy:
+    if (rain_discrepancy or ts_discrepancy) and vis_discrepancy:
         alert_type = "UNFORECAST_RAIN_AND_LOW_VIS"
     elif rain_discrepancy:
         alert_type = "UNFORECAST_CONVECTIVE_RAIN"
+    elif ts_discrepancy:
+        alert_type = "UNFORECAST_THUNDERSTORM_VICINITY"
     elif vis_discrepancy:
         alert_type = "UNFORECAST_LOW_VISIBILITY"
 
@@ -754,11 +884,14 @@ def verify_metar_against_taf(raw_metar: str, raw_taf: str, metar_time: Optional[
         "is_alert": is_alert,
         "alert_type": alert_type,
         "rain_discrepancy": rain_discrepancy,
+        "ts_discrepancy": ts_discrepancy,
         "vis_discrepancy": vis_discrepancy,
         "metar_has_rain": m_rain,
+        "metar_has_ts": m_ts,
         "metar_rain_tokens": m_rain_tokens,
         "metar_vis_m": m_vis_m,
         "taf_has_rain": resolved.has_forecast_rain,
+        "taf_has_ts": resolved.has_forecast_ts,
         "taf_rain_phenomena": resolved.forecast_rain_intensity,
         "taf_min_vis_m": resolved.forecast_min_vis_m,
         "active_groups": resolved.active_tempo_groups,

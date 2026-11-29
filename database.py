@@ -13,9 +13,11 @@ import json
 import re
 import math
 import ssl
-import urllib.request
+import hashlib
+import tempfile
+import threading
 from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Tuple
 
 try:
     import taf_decoder
@@ -26,141 +28,324 @@ DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(DIRECTORY, "aerocast_db.json")
 ARCHIVE_CSV_FILE = os.path.join(DIRECTORY, "observations_archive.csv")
 
+DB_LOCK = threading.RLock()
+_FALLBACK_DIR = os.path.join(tempfile.gettempdir(), "aerocast_web")
+_IN_MEMORY_FALLBACK: Dict[str, Dict[str, Any]] = {}
+_DB_CACHE: Dict[str, Tuple[int, int, Dict[str, Any]]] = {}
+_SSL_CONTEXT: Optional[ssl.SSLContext] = None
+
+
+def get_ssl_context() -> ssl.SSLContext:
+    """Shared SSL context for upstream NOAA / Open-Meteo HTTPS requests."""
+    global _SSL_CONTEXT
+    if _SSL_CONTEXT is None:
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        _SSL_CONTEXT = ctx
+    return _SSL_CONTEXT
+
+
 AIRPORTS_CONFIG = [
     # Bangkok Metropolitan
     {
-        "icao": "VTBD", "name": "Don Mueang (DMK)", "rwy": 213, "rwy_ident": "03L/21R", "rwy_dimensions": "3,700m x 60m",
-        "rwy_ends": [{"ident": "21R", "heading": 213}, {"ident": "03L", "heading": 33}],
-        "radar": "Suvarnabhumi / BMA C-Band", "lat": 13.9126, "lon": 100.6067
+        "icao": "VTBD", "name": "Don Mueang (DMK)", "region": "Bangkok",
+        "rwy": 209, "rwy_ident": "03L/21R & 03R/21L",
+        "rwy_dimensions": "3,700m x 60m / 3,500m x 45m",
+        "rwy_ends": [{"ident": "21R", "heading": 209}, {"ident": "03L", "heading": 29}],
+        "runways": [
+            {"ident": "03L/21R", "dimensions": "3,700m x 60m", "ends": [{"ident": "21R", "heading": 209}, {"ident": "03L", "heading": 29}]},
+            {"ident": "03R/21L", "dimensions": "3,500m x 45m", "ends": [{"ident": "21L", "heading": 209}, {"ident": "03R", "heading": 29}]},
+        ],
+        "radar": "Nearest: Suvarnabhumi TMD Radar (28 km SE)",
+        "radar_name": "Nearest: Suvarnabhumi TMD Radar (28 km SE)",
+        "radar_url": "https://weather.tmd.go.th/svp240loop.php",
+        "is_neighbor_radar": True,
+        "lat": 13.9126, "lon": 100.6067,
     },
     {
-        "icao": "VTBS", "name": "Suvarnabhumi (BKK)", "rwy": 194, "rwy_ident": "01R/19L", "rwy_dimensions": "4,000m x 60m",
-        "rwy_ends": [{"ident": "19R", "heading": 194}, {"ident": "01L", "heading": 14}],
-        "radar": "Suvarnabhumi Airport", "lat": 13.6811, "lon": 100.7473
+        "icao": "VTBS", "name": "Suvarnabhumi (BKK)", "region": "Bangkok",
+        "rwy": 194, "rwy_ident": "01/19, 02L/20R & 02R/20L",
+        "rwy_dimensions": "4,000m x 60m (01/19, 02L/20R) / 3,700m x 60m (02R/20L)",
+        "rwy_ends": [{"ident": "19", "heading": 194}, {"ident": "01", "heading": 14}],
+        "runways": [
+            {"ident": "01/19", "dimensions": "4,000m x 60m", "ends": [{"ident": "19", "heading": 194}, {"ident": "01", "heading": 14}]},
+            {"ident": "02L/20R", "dimensions": "4,000m x 60m", "ends": [{"ident": "20R", "heading": 194}, {"ident": "02L", "heading": 14}]},
+            {"ident": "02R/20L", "dimensions": "3,700m x 60m", "ends": [{"ident": "20L", "heading": 194}, {"ident": "02R", "heading": 14}]},
+        ],
+        "radar": "On-field: Suvarnabhumi TMD Radar",
+        "radar_name": "On-field: Suvarnabhumi TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/svp240loop.php",
+        "is_neighbor_radar": False,
+        "lat": 13.6858, "lon": 100.7489,
     },
     # Northern Region
     {
-        "icao": "VTCC", "name": "Chiang Mai (CNX)", "rwy": 180, "rwy_ident": "18/36", "rwy_dimensions": "3,400m x 45m",
+        "icao": "VTCC", "name": "Chiang Mai (CNX)", "region": "Northern Region",
+        "rwy": 180, "rwy_ident": "18/36", "rwy_dimensions": "3,400m x 45m",
         "rwy_ends": [{"ident": "18", "heading": 180}, {"ident": "36", "heading": 360}],
-        "radar": "Chiang Mai Omkoi", "lat": 18.7668, "lon": 98.9626
+        "runways": [{"ident": "18/36", "dimensions": "3,400m x 45m", "ends": [{"ident": "18", "heading": 180}, {"ident": "36", "heading": 360}]}],
+        "radar": "Regional: Chiang Mai Omkoi TMD Radar (~100 km SW)",
+        "radar_name": "Regional: Chiang Mai Omkoi TMD Radar (~100 km SW)",
+        "radar_url": "https://weather.tmd.go.th/omkLoop.php",
+        "is_neighbor_radar": True,
+        "lat": 18.7668, "lon": 98.9626,
     },
     {
-        "icao": "VTCT", "name": "Chiang Rai (CEI)", "rwy": 210, "rwy_ident": "03/21", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTCT", "name": "Chiang Rai (CEI)", "region": "Northern Region",
+        "rwy": 210, "rwy_ident": "03/21", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "21", "heading": 210}, {"ident": "03", "heading": 30}],
-        "radar": "Chiang Rai", "lat": 19.9522, "lon": 99.8828
+        "runways": [{"ident": "03/21", "dimensions": "3,000m x 45m", "ends": [{"ident": "21", "heading": 210}, {"ident": "03", "heading": 30}]}],
+        "radar": "On-field: Chiang Rai TMD Radar",
+        "radar_name": "On-field: Chiang Rai TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/criloop.php",
+        "is_neighbor_radar": False,
+        "lat": 19.9522, "lon": 99.8828,
     },
     {
-        "icao": "VTCN", "name": "Nan Nakhon (NNT)", "rwy": 200, "rwy_ident": "02/20", "rwy_dimensions": "2,075m x 45m",
+        "icao": "VTCN", "name": "Nan Nakhon (NNT)", "region": "Northern Region",
+        "rwy": 200, "rwy_ident": "02/20", "rwy_dimensions": "2,075m x 45m",
         "rwy_ends": [{"ident": "20", "heading": 200}, {"ident": "02", "heading": 20}],
-        "radar": "Phitsanulok", "lat": 18.8080, "lon": 100.7833
+        "runways": [{"ident": "02/20", "dimensions": "2,075m x 45m", "ends": [{"ident": "20", "heading": 200}, {"ident": "02", "heading": 20}]}],
+        "radar": "Regional: Nan TMD Radar (120 km)",
+        "radar_name": "Regional: Nan TMD Radar (120 km)",
+        "radar_url": "https://weather.tmd.go.th/nan120Loop.php",
+        "is_neighbor_radar": False,
+        "lat": 18.8080, "lon": 100.7833,
     },
     {
-        "icao": "VTCL", "name": "Lampang (LPT)", "rwy": 175, "rwy_ident": "18/36", "rwy_dimensions": "1,975m x 30m",
+        "icao": "VTCL", "name": "Lampang (LPT)", "region": "Northern Region",
+        "rwy": 175, "rwy_ident": "18/36", "rwy_dimensions": "1,975m x 30m",
         "rwy_ends": [{"ident": "18", "heading": 175}, {"ident": "36", "heading": 355}],
-        "radar": "Chiang Mai Omkoi", "lat": 18.2619, "lon": 99.5053
+        "runways": [{"ident": "18/36", "dimensions": "1,975m x 30m", "ends": [{"ident": "18", "heading": 175}, {"ident": "36", "heading": 355}]}],
+        "radar": "Regional: Lamphun / Lampang TMD Radar",
+        "radar_name": "Regional: Lamphun / Lampang TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/lmploop.php",
+        "is_neighbor_radar": True,
+        "lat": 18.2619, "lon": 99.5053,
     },
     {
-        "icao": "VTPP", "name": "Phitsanulok (PHS)", "rwy": 144, "rwy_ident": "14/32", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTPP", "name": "Phitsanulok (PHS)", "region": "Northern Region",
+        "rwy": 144, "rwy_ident": "14/32", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "14", "heading": 144}, {"ident": "32", "heading": 324}],
-        "radar": "Phitsanulok", "lat": 16.7828, "lon": 100.2789
+        "runways": [{"ident": "14/32", "dimensions": "3,000m x 45m", "ends": [{"ident": "14", "heading": 144}, {"ident": "32", "heading": 324}]}],
+        "radar": "On-field: Phitsanulok TMD Radar",
+        "radar_name": "On-field: Phitsanulok TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/phsloop.php",
+        "is_neighbor_radar": False,
+        "lat": 16.7828, "lon": 100.2789,
     },
     # Northeastern Region
     {
-        "icao": "VTUK", "name": "Khon Kaen (KKC)", "rwy": 213, "rwy_ident": "03/21", "rwy_dimensions": "3,050m x 45m",
-        "rwy_ends": [{"ident": "21", "heading": 213}, {"ident": "03", "heading": 33}],
-        "radar": "Khon Kaen", "lat": 16.4667, "lon": 102.7833
+        "icao": "VTUK", "name": "Khon Kaen (KKC)", "region": "Northeastern Region (Isan)",
+        "rwy": 214, "rwy_ident": "03/21", "rwy_dimensions": "3,050m x 45m",
+        "rwy_ends": [{"ident": "21", "heading": 214}, {"ident": "03", "heading": 34}],
+        "runways": [{"ident": "03/21", "dimensions": "3,050m x 45m", "ends": [{"ident": "21", "heading": 214}, {"ident": "03", "heading": 34}]}],
+        "radar": "On-field: Khon Kaen TMD Radar",
+        "radar_name": "On-field: Khon Kaen TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/kkn240loop.php",
+        "is_neighbor_radar": False,
+        "lat": 16.4667, "lon": 102.7833,
     },
     {
-        "icao": "VTUD", "name": "Udon Thani (UTH)", "rwy": 118, "rwy_ident": "12/30", "rwy_dimensions": "3,048m x 45m",
+        "icao": "VTUD", "name": "Udon Thani (UTH)", "region": "Northeastern Region (Isan)",
+        "rwy": 118, "rwy_ident": "12/30", "rwy_dimensions": "3,048m x 45m",
         "rwy_ends": [{"ident": "12", "heading": 118}, {"ident": "30", "heading": 298}],
-        "radar": "Sakon Nakhon", "lat": 17.3867, "lon": 102.7883
+        "runways": [{"ident": "12/30", "dimensions": "3,048m x 45m", "ends": [{"ident": "12", "heading": 118}, {"ident": "30", "heading": 298}]}],
+        "radar": "Regional: Sakon Nakhon TMD Radar (~85 km E)",
+        "radar_name": "Regional: Sakon Nakhon TMD Radar (~85 km E)",
+        "radar_url": "https://weather.tmd.go.th/sknloop.php",
+        "is_neighbor_radar": True,
+        "lat": 17.3867, "lon": 102.7883,
     },
     {
-        "icao": "VTUU", "name": "Ubon Ratchathani (UBP)", "rwy": 52, "rwy_ident": "05/23", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTUU", "name": "Ubon Ratchathani (UBP)", "region": "Northeastern Region (Isan)",
+        "rwy": 52, "rwy_ident": "05/23", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "05", "heading": 52}, {"ident": "23", "heading": 232}],
-        "radar": "Ubon Ratchathani", "lat": 15.2514, "lon": 104.8703
+        "runways": [{"ident": "05/23", "dimensions": "3,000m x 45m", "ends": [{"ident": "05", "heading": 52}, {"ident": "23", "heading": 232}]}],
+        "radar": "On-field: Ubon Ratchathani TMD Radar",
+        "radar_name": "On-field: Ubon Ratchathani TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/ubn240loop.php",
+        "is_neighbor_radar": False,
+        "lat": 15.2514, "lon": 104.8703,
     },
     {
-        "icao": "VTUV", "name": "Roi Et (ROI)", "rwy": 183, "rwy_ident": "18/36", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTUV", "name": "Roi Et (ROI)", "region": "Northeastern Region (Isan)",
+        "rwy": 183, "rwy_ident": "18/36", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "18", "heading": 183}, {"ident": "36", "heading": 3}],
-        "radar": "Khon Kaen / Ubon", "lat": 16.1603, "lon": 103.7736
+        "runways": [{"ident": "18/36", "dimensions": "2,100m x 45m", "ends": [{"ident": "18", "heading": 183}, {"ident": "36", "heading": 3}]}],
+        "radar": "Regional: Khon Kaen TMD Radar (~115 km NW)",
+        "radar_name": "Regional: Khon Kaen TMD Radar (~115 km NW)",
+        "radar_url": "https://weather.tmd.go.th/kkn240loop.php",
+        "is_neighbor_radar": True,
+        "lat": 16.1168, "lon": 103.7738,
     },
     {
-        "icao": "VTUO", "name": "Buriram (BFV)", "rwy": 35, "rwy_ident": "04/22", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTUO", "name": "Buriram (BFV)", "region": "Northeastern Region (Isan)",
+        "rwy": 35, "rwy_ident": "04/22", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "04", "heading": 35}, {"ident": "22", "heading": 215}],
-        "radar": "Khon Kaen / Phimai", "lat": 15.2289, "lon": 103.2536
+        "runways": [{"ident": "04/22", "dimensions": "2,100m x 45m", "ends": [{"ident": "04", "heading": 35}, {"ident": "22", "heading": 215}]}],
+        "radar": "Regional: Khon Kaen TMD Radar (~140 km N)",
+        "radar_name": "Regional: Khon Kaen TMD Radar (~140 km N)",
+        "radar_url": "https://weather.tmd.go.th/kkn240loop.php",
+        "is_neighbor_radar": True,
+        "lat": 15.2289, "lon": 103.2536,
     },
     {
-        "icao": "VTUL", "name": "Loei (LOE)", "rwy": 16, "rwy_ident": "01/19", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTUL", "name": "Loei (LOE)", "region": "Northeastern Region (Isan)",
+        "rwy": 16, "rwy_ident": "01/19", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "01", "heading": 16}, {"ident": "19", "heading": 196}],
-        "radar": "Phitsanulok", "lat": 17.4392, "lon": 101.7222
+        "runways": [{"ident": "01/19", "dimensions": "2,100m x 45m", "ends": [{"ident": "01", "heading": 16}, {"ident": "19", "heading": 196}]}],
+        "radar": "Regional: Phitsanulok TMD Radar (~170 km W)",
+        "radar_name": "Regional: Phitsanulok TMD Radar (~170 km W)",
+        "radar_url": "https://weather.tmd.go.th/phsloop.php",
+        "is_neighbor_radar": True,
+        "lat": 17.4392, "lon": 101.7222,
     },
     {
-        "icao": "VTUI", "name": "Sakon Nakhon (SNO)", "rwy": 46, "rwy_ident": "05/23", "rwy_dimensions": "2,600m x 45m",
+        "icao": "VTUI", "name": "Sakon Nakhon (SNO)", "region": "Northeastern Region (Isan)",
+        "rwy": 46, "rwy_ident": "05/23", "rwy_dimensions": "2,600m x 45m",
         "rwy_ends": [{"ident": "05", "heading": 46}, {"ident": "23", "heading": 226}],
-        "radar": "Sakon Nakhon", "lat": 17.1953, "lon": 104.1189
+        "runways": [{"ident": "05/23", "dimensions": "2,600m x 45m", "ends": [{"ident": "05", "heading": 46}, {"ident": "23", "heading": 226}]}],
+        "radar": "On-field: Sakon Nakhon TMD Radar",
+        "radar_name": "On-field: Sakon Nakhon TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/sknloop.php",
+        "is_neighbor_radar": False,
+        "lat": 17.1953, "lon": 104.1189,
     },
     {
-        "icao": "VTUW", "name": "Nakhon Phanom (KOP)", "rwy": 145, "rwy_ident": "15/33", "rwy_dimensions": "2,000m x 45m",
+        "icao": "VTUW", "name": "Nakhon Phanom (KOP)", "region": "Northeastern Region (Isan)",
+        "rwy": 145, "rwy_ident": "15/33", "rwy_dimensions": "2,000m x 45m",
         "rwy_ends": [{"ident": "15", "heading": 145}, {"ident": "33", "heading": 325}],
-        "radar": "Sakon Nakhon", "lat": 17.3839, "lon": 104.6419
+        "runways": [{"ident": "15/33", "dimensions": "2,000m x 45m", "ends": [{"ident": "15", "heading": 145}, {"ident": "33", "heading": 325}]}],
+        "radar": "Regional: Sakon Nakhon TMD Radar (~60 km W)",
+        "radar_name": "Regional: Sakon Nakhon TMD Radar (~60 km W)",
+        "radar_url": "https://weather.tmd.go.th/sknloop.php",
+        "is_neighbor_radar": True,
+        "lat": 17.3839, "lon": 104.6419,
     },
     # Southern Region
     {
-        "icao": "VTPH", "name": "Hua Hin (HHQ)", "rwy": 160, "rwy_ident": "16/34", "rwy_dimensions": "2,100m x 35m",
+        "icao": "VTPH", "name": "Hua Hin (HHQ)", "region": "Southern Region",
+        "rwy": 160, "rwy_ident": "16/34", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "16", "heading": 160}, {"ident": "34", "heading": 340}],
-        "radar": "Samut Songkhram / BMA", "lat": 12.6361, "lon": 99.9517
+        "runways": [{"ident": "16/34", "dimensions": "2,100m x 45m", "ends": [{"ident": "16", "heading": 160}, {"ident": "34", "heading": 340}]}],
+        "radar": "Local: Hua Hin TMD Radar",
+        "radar_name": "Local: Hua Hin TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/hhnLoop.php",
+        "is_neighbor_radar": False,
+        "lat": 12.6361, "lon": 99.9517,
     },
     {
-        "icao": "VTSP", "name": "Phuket (HKT)", "rwy": 265, "rwy_ident": "09/27", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTSP", "name": "Phuket (HKT)", "region": "Southern Region",
+        "rwy": 265, "rwy_ident": "09/27", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "27", "heading": 265}, {"ident": "09", "heading": 85}],
-        "radar": "Phuket Airport", "lat": 8.1132, "lon": 98.3169
+        "runways": [{"ident": "09/27", "dimensions": "3,000m x 45m", "ends": [{"ident": "27", "heading": 265}, {"ident": "09", "heading": 85}]}],
+        "radar": "On-field: Phuket TMD Radar",
+        "radar_name": "On-field: Phuket TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/pktloop.php",
+        "is_neighbor_radar": False,
+        "lat": 8.1132, "lon": 98.3169,
     },
     {
-        "icao": "VTSG", "name": "Krabi (KBV)", "rwy": 321, "rwy_ident": "14/32", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTSG", "name": "Krabi (KBV)", "region": "Southern Region",
+        "rwy": 321, "rwy_ident": "14/32", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "32", "heading": 321}, {"ident": "14", "heading": 141}],
-        "radar": "Phuket Radar", "lat": 8.0994, "lon": 98.9858
+        "runways": [{"ident": "14/32", "dimensions": "3,000m x 45m", "ends": [{"ident": "32", "heading": 321}, {"ident": "14", "heading": 141}]}],
+        "radar": "Local/Regional: Krabi / Phuket TMD Radar",
+        "radar_name": "Local/Regional: Krabi / Phuket TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/krbLoop.php",
+        "is_neighbor_radar": True,
+        "lat": 8.0994, "lon": 98.9858,
     },
     {
-        "icao": "VTSS", "name": "Hat Yai (HDY)", "rwy": 262, "rwy_ident": "08/26", "rwy_dimensions": "3,050m x 45m",
+        "icao": "VTSS", "name": "Hat Yai (HDY)", "region": "Southern Region",
+        "rwy": 262, "rwy_ident": "08/26", "rwy_dimensions": "3,050m x 45m",
         "rwy_ends": [{"ident": "26", "heading": 262}, {"ident": "08", "heading": 82}],
-        "radar": "Songkhla Satingpra", "lat": 6.9331, "lon": 100.3931
+        "runways": [{"ident": "08/26", "dimensions": "3,050m x 45m", "ends": [{"ident": "26", "heading": 262}, {"ident": "08", "heading": 82}]}],
+        "radar": "On-field: Hat Yai TMD Radar",
+        "radar_name": "On-field: Hat Yai TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/hyiloop.php",
+        "is_neighbor_radar": False,
+        "lat": 6.9331, "lon": 100.3931,
     },
     {
-        "icao": "VTSB", "name": "Surat Thani (URT)", "rwy": 224, "rwy_ident": "04/22", "rwy_dimensions": "3,000m x 45m",
+        "icao": "VTSB", "name": "Surat Thani (URT)", "region": "Southern Region",
+        "rwy": 224, "rwy_ident": "04/22", "rwy_dimensions": "3,000m x 45m",
         "rwy_ends": [{"ident": "22", "heading": 224}, {"ident": "04", "heading": 44}],
-        "radar": "Surat Thani Phunphin", "lat": 9.1328, "lon": 99.1356
+        "runways": [{"ident": "04/22", "dimensions": "3,000m x 45m", "ends": [{"ident": "22", "heading": 224}, {"ident": "04", "heading": 44}]}],
+        "radar": "Local: Surat Thani TMD Radar",
+        "radar_name": "Local: Surat Thani TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/srtloop.php",
+        "is_neighbor_radar": False,
+        "lat": 9.1328, "lon": 99.1356,
     },
     {
-        "icao": "VTSM", "name": "Koh Samui (USM)", "rwy": 174, "rwy_ident": "17/35", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTSM", "name": "Koh Samui (USM)", "region": "Southern Region",
+        "rwy": 174, "rwy_ident": "17/35", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "17", "heading": 174}, {"ident": "35", "heading": 354}],
-        "radar": "Surat Thani Samui", "lat": 9.5478, "lon": 100.0622
+        "runways": [{"ident": "17/35", "dimensions": "2,100m x 45m", "ends": [{"ident": "17", "heading": 174}, {"ident": "35", "heading": 354}]}],
+        "radar": "Regional: Surat Thani TMD Radar (~110 km SW)",
+        "radar_name": "Regional: Surat Thani TMD Radar (~110 km SW)",
+        "radar_url": "https://weather.tmd.go.th/srtloop.php",
+        "is_neighbor_radar": True,
+        "lat": 9.5478, "lon": 100.0622,
     },
     {
-        "icao": "VTST", "name": "Trang (TST)", "rwy": 261, "rwy_ident": "08/26", "rwy_dimensions": "2,320m x 45m",
+        "icao": "VTST", "name": "Trang (TST)", "region": "Southern Region",
+        "rwy": 261, "rwy_ident": "08/26", "rwy_dimensions": "2,320m x 45m",
         "rwy_ends": [{"ident": "26", "heading": 261}, {"ident": "08", "heading": 81}],
-        "radar": "Songkhla Radar", "lat": 7.5089, "lon": 99.6161
+        "runways": [{"ident": "08/26", "dimensions": "2,320m x 45m", "ends": [{"ident": "26", "heading": 261}, {"ident": "08", "heading": 81}]}],
+        "radar": "Local: Trang TMD Radar",
+        "radar_name": "Local: Trang TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/trgloop.php",
+        "is_neighbor_radar": False,
+        "lat": 7.5089, "lon": 99.6161,
     },
     {
-        "icao": "VTSF", "name": "Nakhon Si Thammarat (NST)", "rwy": 6, "rwy_ident": "01/19", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTSF", "name": "Nakhon Si Thammarat (NST)", "region": "Southern Region",
+        "rwy": 6, "rwy_ident": "01/19", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "01", "heading": 6}, {"ident": "19", "heading": 186}],
-        "radar": "Surat Thani", "lat": 8.5406, "lon": 99.9439
+        "runways": [{"ident": "01/19", "dimensions": "2,100m x 45m", "ends": [{"ident": "01", "heading": 6}, {"ident": "19", "heading": 186}]}],
+        "radar": "Regional: Songkhla Satingpra / Surat Thani TMD Radar (~110-130 km)",
+        "radar_name": "Regional: Songkhla Satingpra / Surat Thani TMD Radar (~110-130 km)",
+        "radar_url": "https://weather.tmd.go.th/stploop.php",
+        "is_neighbor_radar": True,
+        "lat": 8.5406, "lon": 99.9439,
     },
     {
-        "icao": "VTSR", "name": "Ranong (UNN)", "rwy": 204, "rwy_ident": "02/20", "rwy_dimensions": "2,000m x 45m",
+        "icao": "VTSR", "name": "Ranong (UNN)", "region": "Southern Region",
+        "rwy": 204, "rwy_ident": "02/20", "rwy_dimensions": "2,000m x 45m",
         "rwy_ends": [{"ident": "20", "heading": 204}, {"ident": "02", "heading": 24}],
-        "radar": "Chumphon / Surat", "lat": 9.7778, "lon": 98.5856
+        "runways": [{"ident": "02/20", "dimensions": "2,000m x 45m", "ends": [{"ident": "20", "heading": 204}, {"ident": "02", "heading": 24}]}],
+        "radar": "Local: Ranong TMD Radar",
+        "radar_name": "Local: Ranong TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/rng240Loop.php",
+        "is_neighbor_radar": False,
+        "lat": 9.7778, "lon": 98.5856,
     },
     {
-        "icao": "VTSE", "name": "Chumphon (CJM)", "rwy": 240, "rwy_ident": "06/24", "rwy_dimensions": "2,100m x 45m",
+        "icao": "VTSE", "name": "Chumphon (CJM)", "region": "Southern Region",
+        "rwy": 240, "rwy_ident": "06/24", "rwy_dimensions": "2,100m x 45m",
         "rwy_ends": [{"ident": "24", "heading": 240}, {"ident": "06", "heading": 60}],
-        "radar": "Chumphon", "lat": 10.7117, "lon": 99.3619
+        "runways": [{"ident": "06/24", "dimensions": "2,100m x 45m", "ends": [{"ident": "24", "heading": 240}, {"ident": "06", "heading": 60}]}],
+        "radar": "Local: Chumphon TMD Radar",
+        "radar_name": "Local: Chumphon TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/cmploop.php",
+        "is_neighbor_radar": False,
+        "lat": 10.7117, "lon": 99.3619,
     },
     {
-        "icao": "VTSC", "name": "Narathiwat (NAW)", "rwy": 202, "rwy_ident": "02/20", "rwy_dimensions": "2,500m x 45m",
-        "rwy_ends": [{"ident": "20", "heading": 202}, {"ident": "02", "heading": 22}],
-        "radar": "Narathiwat", "lat": 6.5197, "lon": 101.7431
-    }
+        "icao": "VTSC", "name": "Narathiwat (NAW)", "region": "Southern Region",
+        "rwy": 203, "rwy_ident": "02/20", "rwy_dimensions": "2,500m x 45m",
+        "rwy_ends": [{"ident": "20", "heading": 203}, {"ident": "02", "heading": 23}],
+        "runways": [{"ident": "02/20", "dimensions": "2,500m x 45m", "ends": [{"ident": "20", "heading": 203}, {"ident": "02", "heading": 23}]}],
+        "radar": "Local: Narathiwat TMD Radar",
+        "radar_name": "Local: Narathiwat TMD Radar",
+        "radar_url": "https://weather.tmd.go.th/nrtloop.php",
+        "is_neighbor_radar": False,
+        "lat": 6.5197, "lon": 101.7431,
+    },
 ]
 
 AIRPORTS_ALIASES = {
@@ -174,11 +359,112 @@ for alias, target in AIRPORTS_ALIASES.items():
     if target in AIRPORTS_BY_ICAO:
         AIRPORTS_BY_ICAO[alias] = AIRPORTS_BY_ICAO[target]
 
-RAIN_REGEX = re.compile(r'\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b|\bVCTS\b|\bSQ\b', re.IGNORECASE)
-MIST_REGEX = re.compile(r'\b(BR|FG|HZ|FU|DU|SA)\b', re.IGNORECASE)
+RAIN_REGEX = re.compile(r'\b(-|\+)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS|SG|PL|UP|SN)\b|\b(-|\+)?TS\b|\bSQ\b', re.IGNORECASE)
+
+def _ensure_utc(dt: Optional[datetime] = None) -> datetime:
+    if dt is None:
+        return datetime.now(timezone.utc)
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+def _parse_iso_utc(ts: Optional[str]) -> Optional[datetime]:
+    if not ts or not isinstance(ts, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(ts.strip().replace("Z", "+00:00"))
+        return _ensure_utc(dt)
+    except Exception:
+        return None
+
+def _is_nil_report(raw_text: Optional[str]) -> bool:
+    if not raw_text or not isinstance(raw_text, str):
+        return True
+    cleaned = raw_text.strip()
+    if not cleaned:
+        return True
+    return bool(re.search(r'\bNIL\b', cleaned.upper()))
+
+def _resolve_zulu_datetime(text_or_zulu: Optional[str], ref_utc: Optional[datetime] = None) -> Optional[datetime]:
+    """Resolves a DDHHMMZ observation/issue group to a UTC datetime using ref_utc for month/year."""
+    if not text_or_zulu or not isinstance(text_or_zulu, str):
+        return None
+    match = re.search(r'\b(\d{2})(\d{2})(\d{2})Z\b', text_or_zulu.upper())
+    if not match:
+        return None
+    day = int(match.group(1))
+    hour = int(match.group(2))
+    minute = int(match.group(3))
+    if not (1 <= day <= 31 and 0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+
+    ref = _ensure_utc(ref_utc)
+    month_candidates = [
+        (ref.year - 1, 12) if ref.month == 1 else (ref.year, ref.month - 1),
+        (ref.year, ref.month),
+        (ref.year + 1, 1) if ref.month == 12 else (ref.year, ref.month + 1),
+    ]
+    best_dt = None
+    best_score = None
+    for yr, mo in month_candidates:
+        try:
+            cand = datetime(yr, mo, day, hour, minute, tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        delta = (cand - ref).total_seconds()
+        # Slightly penalize timestamps more than 6 hours in the future (month rollover guard)
+        penalty = 0 if delta <= 21600 else 1
+        score = (penalty, abs(delta))
+        if best_score is None or score < best_score:
+            best_score = score
+            best_dt = cand
+    return best_dt
+
+def _get_fallback_db_path() -> str:
+    return os.path.join(_FALLBACK_DIR, os.path.basename(DB_FILE) or "aerocast_db.json")
+
+def _get_fallback_csv_path() -> str:
+    return os.path.join(_FALLBACK_DIR, os.path.basename(ARCHIVE_CSV_FILE) or "observations_archive.csv")
+
+def _atomic_write_json(target_path: str, data: Dict[str, Any]) -> None:
+    parent = os.path.dirname(os.path.abspath(target_path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".aerocast_", suffix=".tmp", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, target_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except Exception:
+            pass
+        raise
+
+def _is_fresh_enough(obs_dt: Optional[datetime], fetched_dt: Optional[datetime], now_utc: datetime, max_age_hours: Optional[int]) -> bool:
+    effective_dt = obs_dt or fetched_dt
+    if effective_dt is None:
+        return False
+    if effective_dt > now_utc + timedelta(hours=6):
+        return False
+    if max_age_hours is None:
+        return True
+    return (now_utc - effective_dt).total_seconds() <= max_age_hours * 3600
+
+def _parse_temp_token(token: str) -> Optional[int]:
+    if not token or "/" in token:
+        return None
+    try:
+        if token.startswith("M"):
+            return -int(token[1:])
+        return int(token)
+    except ValueError:
+        return None
 
 def is_operational_window(now_utc: datetime) -> bool:
     """Returns True if current UTC time is within operational window: 2210Z to 1210Z."""
+    now_utc = _ensure_utc(now_utc)
     h = now_utc.hour
     m = now_utc.minute
     if h >= 22:
@@ -192,13 +478,18 @@ def is_operational_window(now_utc: datetime) -> bool:
 
 def get_cadence_status(now_utc: datetime) -> Dict[str, Any]:
     """Computes operational cadence status, next slot (:10Z or :40Z), and countdown."""
+    now_utc = _ensure_utc(now_utc)
     is_active = is_operational_window(now_utc)
     h = now_utc.hour
     m = now_utc.minute
-    s = now_utc.second
 
     if is_active:
-        if m < 10:
+        if h == 12 and m >= 10:
+            # 1210Z is the final slot of the daylight ops window; next slot is 2210Z today
+            target_hour = 22
+            target_min = 10
+            next_day_offset = 0
+        elif m < 10:
             target_min = 10
             target_hour = h
             next_day_offset = 0
@@ -207,15 +498,9 @@ def get_cadence_status(now_utc: datetime) -> Dict[str, Any]:
             target_hour = h
             next_day_offset = 0
         else:
-            if h == 12 and m > 10:
-                # Operational window ended for the day; next window is 2210Z today
-                target_hour = 22
-                target_min = 10
-                next_day_offset = 0
-            else:
-                target_min = 10
-                target_hour = (h + 1) % 24
-                next_day_offset = 1 if h == 23 else 0
+            target_min = 10
+            target_hour = (h + 1) % 24
+            next_day_offset = 1 if h == 23 else 0
 
         target_time = now_utc.replace(hour=target_hour, minute=target_min, second=0, microsecond=0) + timedelta(days=next_day_offset)
         secs_remaining = max(0, int((target_time - now_utc).total_seconds()))
@@ -240,231 +525,470 @@ def get_cadence_status(now_utc: datetime) -> Dict[str, Any]:
         "countdown_text": f"{mins_rem}m {secs_rem:02d}s" if mins_rem < 60 else f"{mins_rem // 60}h {mins_rem % 60}m"
     }
 
-def parse_metar(raw_text: str) -> Dict[str, Any]:
-    """Parses wind, visibility, weather, clouds, temp, QNH from a raw METAR."""
-    tokens = raw_text.strip().split()
+def parse_metar(raw_text: str, now_utc: Optional[datetime] = None) -> Dict[str, Any]:
+    """
+    Parses observed wind, gusts, variability sector, visibility (int), weather, clouds,
+    temp, dewpoint, QNH, and optional TREND from a raw METAR/SPECI.
+    Strips RMK and TREND (NOSIG/BECMG/TEMPO) before extracting observed present weather and vis.
+    """
+    raw_clean = (raw_text or "").strip()
+    no_rmk = re.split(r'\bRMK\b', raw_clean, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+    trend_match = re.search(r'\b(NOSIG|BECMG|TEMPO)\b', no_rmk, re.IGNORECASE)
+    if trend_match:
+        body = no_rmk[:trend_match.start()].strip()
+        trend_str = no_rmk[trend_match.start():].strip()
+    else:
+        body = no_rmk
+        trend_str = ""
+    tokens = body.split()
 
-    time_match = re.search(r'\b\d{2}(\d{4})Z\b', raw_text)
+    time_match = re.search(r'\b\d{2}(\d{4})Z\b', body)
     zulu_time = time_match.group(0) if time_match else "0000Z"
+    obs_dt = _resolve_zulu_datetime(body, now_utc) if not _is_nil_report(raw_clean) else None
 
-    wind_dir = 0
+    wind_dir: Any = "CALM"
+    wind_dir_str = "000"
     wind_spd = 0
     wind_gust = 0
-    wind_match = re.search(r'\b(VRB|\d{3})(\d{2})(?:G(\d{2}))?KT\b', raw_text)
+    wind_var_from: Optional[int] = None
+    wind_var_to: Optional[int] = None
+
+    wind_match = re.search(r'\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b', body)
     if wind_match:
-        dir_str = wind_match.group(1)
-        wind_dir = 0 if dir_str == "VRB" else int(dir_str)
+        dir_str = wind_match.group(1).upper()
         wind_spd = int(wind_match.group(2))
         if wind_match.group(3):
             wind_gust = int(wind_match.group(3))
+        if dir_str == "VRB":
+            wind_dir = "VRB"
+            wind_dir_str = "VRB"
+        elif wind_spd == 0:
+            wind_dir = "CALM"
+            wind_dir_str = dir_str
+        else:
+            wind_dir = int(dir_str)
+            wind_dir_str = dir_str
+
+    var_match = re.search(r'\b(\d{3})V(\d{3})\b', body)
+    if var_match:
+        wind_var_from = int(var_match.group(1))
+        wind_var_to = int(var_match.group(2))
 
     vis_m = 9999
-    for t in tokens:
-        if re.match(r'^\d{4}$', t):
-            vis_m = int(t)
+    vis_tokens = body[wind_match.end():].split() if wind_match else tokens
+    found_vis = False
+    for scan_tokens in (vis_tokens, tokens):
+        if found_vis:
             break
-        elif t == "CAVOK":
-            vis_m = 9999
-            break
+        for t in scan_tokens:
+            tu = t.upper()
+            if tu == "CAVOK":
+                vis_m = 9999
+                found_vis = True
+                break
+            if re.match(r'^\d{4}$', tu):
+                vis_m = int(tu)
+                found_vis = True
+                break
+            sm_m = taf_decoder.VIS_SM_REGEX.match(tu)
+            if sm_m:
+                whole = int(sm_m.group(2)) if sm_m.group(2) else 0
+                num = int(sm_m.group(3)) if sm_m.group(3) else 0
+                den = int(sm_m.group(4)) if sm_m.group(4) else 1
+                sm_val = float(whole) + (float(num) / float(den) if sm_m.group(3) else 0.0)
+                vis_m = int(round(sm_val * 1609.34))
+                found_vis = True
+                break
+
+    temp_c = None
+    dewpoint_c = None
+    temp_match = re.search(r'\b(M?\d{2})/(M?\d{2}|//)\b', body)
+    if temp_match:
+        temp_c = _parse_temp_token(temp_match.group(1))
+        dewpoint_c = _parse_temp_token(temp_match.group(2))
+
+    qnh_hpa = None
+    qnh_match = re.search(r'\bQ(\d{4})\b', body)
+    if qnh_match:
+        qnh_hpa = int(qnh_match.group(1))
+    else:
+        alt_match = re.search(r'\bA(\d{4})\b', body)
+        if alt_match:
+            qnh_hpa = round(int(alt_match.group(1)) / 100.0 * 33.863886)
 
     has_rain = False
-    rain_phenomena = []
-    for t in tokens:
-        if re.search(r'\d{3}(CB|TCU)', t):
-            continue
-        if RAIN_REGEX.search(t):
-            has_rain = True
-            rain_phenomena.append(t)
-
+    has_ts = False
     has_mist_fog = False
-    mist_phenomena = []
+    has_cb = False
+    rain_phenomena: List[str] = []
+    mist_phenomena: List[str] = []
+    vicinity_phenomena: List[str] = []
+    weather_tokens: List[str] = []
+    clouds: List[str] = []
+
     for t in tokens:
-        if MIST_REGEX.search(t):
-            has_mist_fog = True
-            mist_phenomena.append(t)
+        tu = t.upper()
+        if tu == "CAVOK":
+            clouds.append(tu)
+            continue
+        if taf_decoder.CLOUD_REGEX.match(tu):
+            clouds.append(tu)
+            if tu.endswith("CB") or tu.endswith("TCU"):
+                has_cb = True
+            continue
+        # Skip recent weather tokens like RERA, RETSRA, RESHRA
+        if tu.startswith("RE") and len(tu) >= 4:
+            continue
+        w = taf_decoder.parse_weather_token(tu)
+        if w and w.raw != "NSW":
+            weather_tokens.append(t)
+            if w.is_ts:
+                has_ts = True
+            if w.intensity == "VC":
+                vicinity_phenomena.append(t)
+            if w.is_rain:
+                has_rain = True
+                rain_phenomena.append(t)
+            if w.obscuration:
+                has_mist_fog = True
+                mist_phenomena.append(t)
 
     has_reduced_vis = (vis_m < 5000)
     reduced_vis_cause = None
     if has_reduced_vis:
-        if any("FG" in p for p in mist_phenomena):
-            reduced_vis_cause = "Fog (FG)"
-        elif any("BR" in p for p in mist_phenomena):
-            reduced_vis_cause = "Mist (BR)"
-        elif any("HZ" in p for p in mist_phenomena):
-            reduced_vis_cause = "Haze (HZ)"
-        elif has_rain:
-            reduced_vis_cause = f"Precipitation ({', '.join(rain_phenomena)})"
-        else:
-            reduced_vis_cause = "Reduced Visibility"
-
-    has_cb = bool(re.search(r'\b(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)\b', raw_text))
+        causes = []
+        if has_rain:
+            causes.append(f"Precipitation ({', '.join(rain_phenomena)})")
+        if any("FG" in p.upper() for p in mist_phenomena):
+            causes.append("Fog (FG)")
+        elif any("BR" in p.upper() for p in mist_phenomena):
+            causes.append("Mist (BR)")
+        elif any("HZ" in p.upper() for p in mist_phenomena):
+            causes.append("Haze (HZ)")
+        elif mist_phenomena:
+            causes.append(f"Obscuration ({', '.join(mist_phenomena)})")
+        reduced_vis_cause = " & ".join(causes) if causes else "Reduced Visibility"
 
     return {
-        "raw_text": raw_text,
+        "raw_text": raw_clean,
         "timestamp_zulu": zulu_time,
+        "observation_utc": obs_dt.isoformat() if obs_dt else None,
+        "trend_str": trend_str,
         "wind_dir": wind_dir,
+        "wind_dir_str": wind_dir_str,
         "wind_speed_kt": wind_spd,
         "wind_gust_kt": wind_gust,
-        "visibility_m": vis_m,
+        "wind_var_from": wind_var_from,
+        "wind_var_to": wind_var_to,
+        "visibility_m": int(vis_m),
+        "temp_c": temp_c,
+        "dewpoint_c": dewpoint_c,
+        "qnh_hpa": qnh_hpa,
+        "clouds": clouds,
+        "weather_tokens": weather_tokens,
         "has_rain": has_rain,
+        "has_ts": has_ts,
         "rain_phenomena": rain_phenomena,
+        "vicinity_phenomena": vicinity_phenomena,
         "has_mist_fog": has_mist_fog,
         "mist_phenomena": mist_phenomena,
         "has_reduced_vis": has_reduced_vis,
         "reduced_vis_cause": reduced_vis_cause,
-        "has_cb": has_cb
+        "has_cb": has_cb,
     }
 
-def compute_tactical_vector(icao: str, metar_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Generates tactical runway vector for the given aerodrome and parsed METAR."""
+
+def _max_crosswind_in_sector(
+    speed_kt: float,
+    rwy_heading: int,
+    var_from: Optional[int],
+    var_to: Optional[int],
+) -> Optional[float]:
+    """Analytical worst-case crosswind magnitude across a METAR dddVddd variability sector."""
+    if speed_kt <= 0 or var_from is None or var_to is None:
+        return None
+    span = (var_to - var_from) % 360
+    if span == 0:
+        span = 360
+    candidates = [var_from, var_to]
+    for offset in (90, 270):
+        crit = (rwy_heading + offset) % 360
+        if (crit - var_from) % 360 <= span:
+            candidates.append(crit)
+    max_xw = 0.0
+    for deg in candidates:
+        xw = abs(speed_kt * math.sin(math.radians((deg - rwy_heading) % 360)))
+        if xw > max_xw:
+            max_xw = xw
+    return round(max_xw, 1)
+
+
+def _parallel_runway_idents(apt_conf: Dict[str, Any], active_heading: int, fallback_ident: str) -> List[str]:
+    runways = apt_conf.get("runways") or []
+    matches: List[str] = []
+    for rwy in runways:
+        for end in rwy.get("ends", []):
+            diff = abs((end["heading"] - active_heading + 180) % 360 - 180)
+            if diff <= 15:
+                matches.append(end["ident"])
+    return matches or [fallback_ident]
+
+
+def compute_tactical_vector(
+    icao: str,
+    metar_data: Dict[str, Any],
+    sounding: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Generates honest runway wind vector & METAR condition state without fabricated radar cells."""
     canonical_icao = AIRPORTS_ALIASES.get(icao, icao)
-    apt_conf = AIRPORTS_BY_ICAO.get(canonical_icao, {"rwy": 210, "name": icao, "rwy_ident": "21/03", "rwy_ends": [{"ident": "21", "heading": 210}]})
-    
-    w_dir = metar_data["wind_dir"]
-    w_spd = metar_data["wind_speed_kt"]
+    apt_conf = AIRPORTS_BY_ICAO.get(
+        canonical_icao,
+        {"rwy": 210, "name": icao, "rwy_ident": "21/03", "rwy_ends": [{"ident": "21", "heading": 210}]},
+    )
 
-    rwy_ends = apt_conf.get("rwy_ends", [{"ident": str(round(apt_conf["rwy"]/10)), "heading": apt_conf["rwy"]}])
+    w_dir_raw = metar_data.get("wind_dir", 0)
+    w_dir_str = metar_data.get("wind_dir_str", "")
+    w_spd = int(metar_data.get("wind_speed_kt", 0) or 0)
+    w_gust = int(metar_data.get("wind_gust_kt", 0) or 0)
+    var_from = metar_data.get("wind_var_from")
+    var_to = metar_data.get("wind_var_to")
+    is_vrb = (w_dir_str == "VRB" or w_dir_raw == "VRB")
+    is_calm = (not is_vrb) and (w_spd == 0 or w_dir_raw == "CALM")
 
-    # Dynamic active runway end selection: choose the runway end that maximizes headwind
+    rwy_ends = apt_conf.get("rwy_ends", [{"ident": str(round(apt_conf["rwy"] / 10)), "heading": apt_conf["rwy"]}])
+
     best_end = rwy_ends[0]
-    best_headwind = -999.0
+    best_headwind = 0.0
     best_crosswind = 0.0
+    gust_headwind: Optional[float] = None
+    gust_crosswind: Optional[float] = None
+    max_crosswind: Optional[float] = None
+    max_gust_crosswind: Optional[float] = None
 
-    if w_spd == 0 or metar_data.get("wind_dir_str") == "VRB":
+    if is_calm:
         best_end = rwy_ends[0]
-        best_headwind = 0.0
-        best_crosswind = 0.0
+        out_wind_dir: Any = "CALM"
+        out_wind_dir_str = w_dir_str or "000"
+        crosswind_dir = "CALM"
+        max_crosswind = 0.0
+    elif is_vrb:
+        best_end = rwy_ends[0]
+        out_wind_dir = "VRB"
+        out_wind_dir_str = "VRB"
+        crosswind_dir = "VRB"
+        max_crosswind = float(w_spd)
+        if w_gust > 0:
+            max_gust_crosswind = float(w_gust)
     else:
+        numeric_w_dir = int(w_dir_raw)
+        out_wind_dir = numeric_w_dir
+        out_wind_dir_str = w_dir_str or f"{numeric_w_dir:03d}"
+        best_headwind = -999.0
         for r_end in rwy_ends:
             hdg = r_end["heading"]
-            diff = (w_dir - hdg) % 360
-            rad = math.radians(diff)
+            rad = math.radians((numeric_w_dir - hdg) % 360)
             hw = round(w_spd * math.cos(rad), 1)
             xw = round(w_spd * math.sin(rad), 1)
             if hw > best_headwind:
                 best_headwind = hw
                 best_crosswind = xw
                 best_end = r_end
+        crosswind_dir = "RIGHT" if best_crosswind > 0 else ("LEFT" if best_crosswind < 0 else "HEAD")
+
+        chosen_rad = math.radians((numeric_w_dir - best_end["heading"]) % 360)
+        if w_gust > 0:
+            gust_headwind = round(w_gust * math.cos(chosen_rad), 1)
+            gust_crosswind = round(abs(w_gust * math.sin(chosen_rad)), 1)
+
+        sector_xw = _max_crosswind_in_sector(w_spd, best_end["heading"], var_from, var_to)
+        max_crosswind = sector_xw if sector_xw is not None else abs(best_crosswind)
+        if w_gust > 0:
+            sector_gxw = _max_crosswind_in_sector(w_gust, best_end["heading"], var_from, var_to)
+            max_gust_crosswind = sector_gxw if sector_gxw is not None else gust_crosswind
 
     active_rwy_ident = best_end["ident"]
     active_rwy_heading = best_end["heading"]
+    parallel_idents = _parallel_runway_idents(apt_conf, active_rwy_heading, active_rwy_ident)
     crosswind_mag = abs(best_crosswind)
-    crosswind_dir = "RIGHT" if best_crosswind > 0 else ("LEFT" if best_crosswind < 0 else "HEAD")
 
-    rwy_label = f"RWY {active_rwy_ident}"
-    full_rwy_config = f"RWY {apt_conf.get('rwy_ident', active_rwy_ident)} ({apt_conf.get('rwy_dimensions', '')})".strip()
+    rain_phenomena = metar_data.get("rain_phenomena", [])
+    vicinity_phenomena = metar_data.get("vicinity_phenomena", [])
+    has_rain = bool(metar_data.get("has_rain"))
+    has_ts = bool(metar_data.get("has_ts"))
+    has_cb = bool(metar_data.get("has_cb"))
+    has_reduced_vis = bool(metar_data.get("has_reduced_vis"))
 
-    angle_diff = (w_dir - active_rwy_heading) % 360
-    rad = math.radians(angle_diff)
-
-    if metar_data["has_rain"]:
-        if any("TS" in p for p in metar_data["rain_phenomena"]):
-            pop = 95
-            intensity = f"Thunderstorm ({', '.join(metar_data['rain_phenomena'])})"
-            dbz = 52
-            eta = 0
-            vector_status = "ACTIVE_STORM_IMPACT"
-            target_approach = f"Active storm core over {rwy_label} threshold"
-        else:
-            pop = 80
-            intensity = f"Rain ({', '.join(metar_data['rain_phenomena'])})"
-            dbz = 42
-            eta = 0
-            vector_status = "ACTIVE_RAIN"
-            target_approach = f"Surface rain on {rwy_label} approach"
-        cell_x = 0
-        cell_y = 0
-        vel_dx = round(math.sin(rad) * 4, 1)
-        vel_dy = round(math.cos(rad) * 4, 1)
-    elif metar_data["has_cb"]:
-        pop = 45
-        intensity = "Convective Clouds (CB/TCU Nearby)"
-        dbz = 35
-        eta = 20
-        vector_status = "APPROACHING_CELL"
-        target_approach = f"Cell tracking toward {rwy_label} approach"
-        cell_x = -18
-        cell_y = -12
-        vel_dx = 1.2
-        vel_dy = 0.8
-    elif metar_data["has_reduced_vis"]:
-        pop = 20
-        intensity = f"Reduced Vis ({metar_data['reduced_vis_cause']})"
-        dbz = 15
-        eta = None
-        vector_status = "LOW_VISIBILITY"
-        target_approach = f"{rwy_label} Low Vis ({metar_data['visibility_m']}m) - Caution"
-        cell_x = 0
-        cell_y = 0
-        vel_dx = 0
-        vel_dy = 0
+    if has_rain and (has_ts or any("TS" in p.upper() for p in rain_phenomena)):
+        status = "ACTIVE_THUNDERSTORM"
+        condition_label = f"TS ({', '.join(rain_phenomena)})"
+        intensity = f"Thunderstorm ({', '.join(rain_phenomena)})"
+    elif has_rain:
+        status = "ACTIVE_RAIN"
+        heavy = any(p.startswith("+") for p in rain_phenomena)
+        light = all(p.startswith("-") for p in rain_phenomena)
+        qual = "Heavy Rain" if heavy else ("Light Rain" if light else "Rain")
+        condition_label = f"{qual} ({', '.join(rain_phenomena)})"
+        intensity = condition_label
+    elif has_ts or vicinity_phenomena:
+        status = "VICINITY_CONVECTION"
+        vic_str = ", ".join(vicinity_phenomena) or "TS"
+        condition_label = f"Vicinity ({vic_str})"
+        intensity = f"Vicinity Convection ({vic_str})"
+    elif has_cb:
+        status = "CB_TCU_NEARBY"
+        condition_label = "CB/TCU Observed"
+        intensity = "Convective Clouds (CB/TCU)"
+    elif has_reduced_vis:
+        status = "LOW_VISIBILITY"
+        cause = metar_data.get("reduced_vis_cause") or "Reduced Vis"
+        condition_label = f"Low Vis ({metar_data.get('visibility_m', '')}m)"
+        intensity = f"Reduced Vis ({cause})"
     else:
-        pop = 10
-        intensity = "NSW Fair"
-        dbz = 0
-        eta = None
-        vector_status = "APPROACH_CLEAR"
-        target_approach = f"{rwy_label} approach clear (0 dBZ)"
-        cell_x = 0
-        cell_y = 0
-        vel_dx = 0
-        vel_dy = 0
+        status = "VMC_CLEAR"
+        condition_label = "NSW Clear"
+        intensity = "NSW Clear"
+
+    model_pop = sounding.get("model_pop") if isinstance(sounding, dict) else None
 
     return {
         "rwy_ident": apt_conf.get("rwy_ident", active_rwy_ident),
         "rwy_dimensions": apt_conf.get("rwy_dimensions", ""),
-        "active_rwy": active_rwy_ident,
         "active_runway_ident": active_rwy_ident,
         "active_runway_heading": active_rwy_heading,
-        "rwy_label": rwy_label,
-        "full_rwy_config": full_rwy_config,
-        "rwy_heading": active_rwy_heading,
-        "wind_dir": w_dir,
+        "parallel_active_idents": parallel_idents,
+        "wind_dir": out_wind_dir,
+        "wind_dir_str": out_wind_dir_str,
         "wind_spd_kt": w_spd,
+        "wind_gust_kt": w_gust,
+        "wind_var_from": var_from,
+        "wind_var_to": var_to,
         "headwind_kt": best_headwind,
         "crosswind_kt": crosswind_mag,
         "crosswind_dir": crosswind_dir,
-        "pop_percent": pop,
+        "gust_headwind_kt": gust_headwind,
+        "gust_crosswind_kt": gust_crosswind,
+        "max_crosswind_kt": max_crosswind,
+        "max_gust_crosswind_kt": max_gust_crosswind,
+        "status": status,
+        "condition_label": condition_label,
         "intensity": intensity,
-        "dbz": dbz,
-        "eta_minutes": eta,
-        "vector_status": vector_status,
-        "target_approach": target_approach,
-        "cell_pos": {"x": cell_x, "y": cell_y},
-        "cell_vel": {"dx": vel_dx, "dy": vel_dy}
+        "pop_percent": model_pop,
     }
 
+def _extract_raw_text(value: Any) -> str:
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        return (value.get("raw_text") or value.get("raw_taf") or "").strip()
+    return ""
+
+def _extract_metar_entry_dt(item: Dict[str, Any], fallback_utc: datetime) -> Tuple[datetime, datetime]:
+    fetched_dt = _parse_iso_utc(item.get("fetched_at_utc")) or fallback_utc
+    obs_dt = _parse_iso_utc(item.get("observation_utc")) or _resolve_zulu_datetime(
+        item.get("raw_text") or item.get("timestamp_zulu"),
+        fetched_dt,
+    )
+    return (obs_dt or fetched_dt, fetched_dt)
+
+def _extract_taf_entry_dt(item: Dict[str, Any], fallback_utc: datetime) -> Tuple[datetime, datetime]:
+    fetched_dt = _parse_iso_utc(item.get("fetched_at_utc")) or fallback_utc
+    issue_dt = _parse_iso_utc(item.get("issue_utc")) or _resolve_zulu_datetime(
+        item.get("raw_text"),
+        fetched_dt,
+    )
+    return (issue_dt or fetched_dt, fetched_dt)
+
+def decode_taf_payload(raw_taf: str, now_utc: Optional[datetime] = None) -> Optional[Dict[str, Any]]:
+    """Shared ICAO/NOAA TAF decoder payload used by both snapshot ingestion and /api/taf."""
+    ref_now = _ensure_utc(now_utc)
+    if _is_nil_report(raw_taf) or re.search(r'\bCNL\b', (raw_taf or "").upper()):
+        return None
+    try:
+        d_taf = taf_decoder.decode_taf(raw_taf)
+        if d_taf.is_nil:
+            return None
+        r_fc = taf_decoder.get_forecast_for_time(d_taf, ref_now)
+        return {
+            "icao": d_taf.icao,
+            "issue_zulu": d_taf.issue_zulu,
+            "valid_str": d_taf.valid_str,
+            "active_wind": r_fc.forecast_wind_str,
+            "active_vis_m": r_fc.forecast_min_vis_m,
+            "active_clouds": r_fc.forecast_clouds_str,
+            "has_rain": r_fc.has_forecast_rain,
+            "has_ts": r_fc.has_forecast_ts,
+            "rain_phenomena": r_fc.forecast_rain_intensity,
+            "has_reduced_vis": r_fc.has_forecast_reduced_vis,
+            "active_groups": r_fc.active_tempo_groups,
+            "active_summary": r_fc.human_summary,
+            "prevailing": {
+                "wind_str": r_fc.forecast_wind_str,
+                "vis_m": r_fc.prevailing.visibility_m,
+                "wx": [w.raw for w in r_fc.prevailing.weather],
+                "clouds": [c.raw for c in r_fc.prevailing.clouds],
+            },
+            "all_groups": [
+                {"type": g.group_type, "header": g.raw_header, "text": g.raw_text}
+                for g in d_taf.groups
+            ],
+        }
+    except Exception:
+        return None
+
+
 def evaluate_taf_discrepancy(taf_text: str, metar_data: Dict[str, Any], now_utc: Optional[datetime] = None) -> Dict[str, Any]:
-    """Detects unforecast convective rain and unforecast reduced visibility using strict TAF decoding."""
+    """Detects unforecast precipitation, vicinity TS, and reduced visibility using strict TAF decoding."""
+    if _is_nil_report(taf_text):
+        return {
+            "is_alert": False,
+            "alert_type": "NORMAL",
+            "rain_discrepancy": False,
+            "ts_discrepancy": False,
+            "vis_discrepancy": False,
+            "taf_has_rain": False,
+            "taf_has_ts": False,
+            "taf_has_low_vis": False,
+            "taf_min_vis_m": 9999,
+            "active_groups": [],
+            "active_summary": "TAF NIL / Unavailable"
+        }
+
+    eval_time = _parse_iso_utc(metar_data.get("observation_utc")) or now_utc
     try:
         raw_m = metar_data.get("raw_text", "")
-        res = taf_decoder.verify_metar_against_taf(raw_m, taf_text, now_utc)
+        res = taf_decoder.verify_metar_against_taf(raw_m, taf_text, eval_time)
         return {
             "is_alert": res["is_alert"],
             "alert_type": res["alert_type"],
             "rain_discrepancy": res["rain_discrepancy"],
+            "ts_discrepancy": res.get("ts_discrepancy", False),
             "vis_discrepancy": res["vis_discrepancy"],
             "taf_has_rain": res["taf_has_rain"],
+            "taf_has_ts": res.get("taf_has_ts", False),
             "taf_has_low_vis": not (res["taf_min_vis_m"] >= 5000),
             "taf_min_vis_m": res["taf_min_vis_m"],
             "active_groups": res["active_groups"],
             "active_summary": res["active_forecast_summary"]
         }
     except Exception:
-        taf_has_rain = bool(re.search(r'\b(-|\+|VC)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS)\b|\bTS\b|\bVCTS\b', taf_text, re.IGNORECASE))
-        taf_vis_match = re.search(r'\b(0\d{3}|[1-4]\d{3})\b', taf_text)
+        upper_t = taf_text.upper()
+        taf_has_rain = bool(RAIN_REGEX.search(upper_t))
+        taf_has_ts = bool(re.search(r'\b(?:VC)?TS(?:RA|GR|GS)?\b', upper_t))
+        taf_vis_match = re.search(r'\b(0\d{3}|[1-4]\d{3})\b', upper_t)
         taf_has_low_vis = bool(taf_vis_match)
 
-        rain_discrepancy = metar_data["has_rain"] and not taf_has_rain
-        vis_discrepancy = metar_data["has_reduced_vis"] and not taf_has_low_vis
+        rain_discrepancy = bool(metar_data.get("has_rain")) and not taf_has_rain
+        ts_discrepancy = bool(metar_data.get("has_ts")) and not taf_has_ts
+        vis_discrepancy = bool(metar_data.get("has_reduced_vis")) and not taf_has_low_vis
 
-        is_alert = rain_discrepancy or vis_discrepancy
-
+        is_alert = rain_discrepancy or ts_discrepancy or vis_discrepancy
         alert_type = "NORMAL"
-        if rain_discrepancy and vis_discrepancy:
+        if (rain_discrepancy or ts_discrepancy) and vis_discrepancy:
             alert_type = "UNFORECAST_RAIN_AND_LOW_VIS"
         elif rain_discrepancy:
             alert_type = "UNFORECAST_CONVECTIVE_RAIN"
+        elif ts_discrepancy:
+            alert_type = "UNFORECAST_THUNDERSTORM_VICINITY"
         elif vis_discrepancy:
             alert_type = "UNFORECAST_LOW_VISIBILITY"
 
@@ -472,18 +996,145 @@ def evaluate_taf_discrepancy(taf_text: str, metar_data: Dict[str, Any], now_utc:
             "is_alert": is_alert,
             "alert_type": alert_type,
             "rain_discrepancy": rain_discrepancy,
+            "ts_discrepancy": ts_discrepancy,
             "vis_discrepancy": vis_discrepancy,
             "taf_has_rain": taf_has_rain,
+            "taf_has_ts": taf_has_ts,
             "taf_has_low_vis": taf_has_low_vis,
             "taf_min_vis_m": 4000 if taf_has_low_vis else 9999,
             "active_groups": [],
             "active_summary": ""
         }
 
-def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, str], now_utc: Optional[datetime] = None) -> Dict[str, Any]:
-    """Generates the full database JSON object containing all 26 airports, nowcasts, alerts, and persistent history."""
-    if now_utc is None:
-        now_utc = datetime.now(timezone.utc)
+
+def _build_archive_index(
+    now_utc: datetime,
+    max_age_hours: int = 48,
+    existing_db: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """Single-pass archive reader returning newest fresh METAR and TAF per canonical ICAO."""
+    metar_cands: Dict[str, List[Tuple[datetime, datetime, int, str]]] = {}
+    taf_cands: Dict[str, List[Tuple[datetime, datetime, int, str]]] = {}
+
+    with DB_LOCK:
+        for csv_path in _candidate_csv_paths():
+            try:
+                with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+                    reader = csv.reader(f)
+                    next(reader, None)
+                    for row in reader:
+                        if len(row) < 6:
+                            continue
+                        code = row[2].strip().upper()
+                        canon = AIRPORTS_ALIASES.get(code, code)
+                        if canon not in AIRPORTS_BY_ICAO:
+                            continue
+                        fetch_dt = _parse_iso_utc(row[0])
+                        m_raw = row[5].strip()
+                        if not _is_nil_report(m_raw):
+                            obs_dt = _resolve_zulu_datetime(m_raw or row[4], fetch_dt or now_utc)
+                            if _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                                eff_dt = obs_dt or fetch_dt
+                                metar_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, m_raw))
+                        if len(row) >= 7:
+                            t_raw = row[6].strip()
+                            if not _is_nil_report(t_raw):
+                                issue_dt = _resolve_zulu_datetime(t_raw, fetch_dt or now_utc)
+                                if _is_fresh_enough(issue_dt, fetch_dt, now_utc, max_age_hours):
+                                    eff_dt = issue_dt or fetch_dt
+                                    taf_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, t_raw))
+            except Exception:
+                continue
+
+        d = existing_db if existing_db is not None else load_database()
+        if d:
+            db_ref = _parse_iso_utc(d.get("last_live_ingest_utc") or d.get("last_updated_utc")) or now_utc
+            for code, apt in (d.get("airports") or {}).items():
+                if not isinstance(apt, dict):
+                    continue
+                canon = AIRPORTS_ALIASES.get(code.upper(), code.upper())
+                m_obj = apt.get("latest_metar", {})
+                for item in ([m_obj] if isinstance(m_obj, dict) else []) + list(apt.get("metar_history", [])):
+                    if not isinstance(item, dict):
+                        continue
+                    raw = (item.get("raw_text") or "").strip()
+                    if _is_nil_report(raw):
+                        continue
+                    fetch_dt = _parse_iso_utc(item.get("fetched_at_utc")) or db_ref
+                    obs_dt = _parse_iso_utc(item.get("observation_utc")) or _resolve_zulu_datetime(raw, fetch_dt)
+                    if _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                        eff_dt = obs_dt or fetch_dt
+                        metar_cands.setdefault(canon, []).append((eff_dt, fetch_dt, 1 if item.get("is_live") else 0, raw))
+
+                t_obj = apt.get("active_taf", {})
+                for item in ([t_obj] if isinstance(t_obj, dict) else []) + list(apt.get("taf_history", [])):
+                    if not isinstance(item, dict):
+                        continue
+                    raw = (item.get("raw_text") or "").strip()
+                    if _is_nil_report(raw):
+                        continue
+                    fetch_dt = _parse_iso_utc(item.get("fetched_at_utc")) or db_ref
+                    issue_dt = _parse_iso_utc(item.get("issue_utc")) or _resolve_zulu_datetime(raw, fetch_dt)
+                    if _is_fresh_enough(issue_dt, fetch_dt, now_utc, max_age_hours):
+                        eff_dt = issue_dt or fetch_dt
+                        taf_cands.setdefault(canon, []).append((eff_dt, fetch_dt, 1 if item.get("is_live") else 0, raw))
+
+    best_m = {
+        k: max(v, key=lambda item: (item[0], item[1], item[2]))[3]
+        for k, v in metar_cands.items() if v
+    }
+    best_t = {
+        k: max(v, key=lambda item: (item[0], item[1], item[2]))[3]
+        for k, v in taf_cands.items() if v
+    }
+    return best_m, best_t
+
+
+def _resolve_station_sounding(
+    icao: str,
+    sounding_by_icao: Optional[Dict[str, Dict[str, Any]]],
+    existing_airport: Dict[str, Any],
+    now_utc: datetime,
+) -> Dict[str, Any]:
+    inc = (sounding_by_icao or {}).get(icao)
+    if isinstance(inc, dict) and (inc.get("cape") is not None or inc.get("pwat") is not None or inc.get("model_pop") is not None):
+        return {
+            "cape": inc.get("cape"),
+            "cin": inc.get("cin"),
+            "pwat": inc.get("pwat"),
+            "model_pop": inc.get("model_pop"),
+            "model_precip_mm": inc.get("model_precip_mm"),
+            "valid_time_utc": inc.get("valid_time_utc") or now_utc.isoformat(),
+            "source": inc.get("source") or "Open-Meteo NWP",
+            "is_live": bool(inc.get("is_live", True)),
+        }
+    prev = existing_airport.get("model_sounding")
+    if isinstance(prev, dict):
+        prev_dt = _parse_iso_utc(prev.get("valid_time_utc"))
+        if prev_dt and abs((now_utc - prev_dt).total_seconds()) <= 3 * 3600:
+            return {**prev, "is_live": False}
+    return {
+        "cape": None,
+        "cin": None,
+        "pwat": None,
+        "model_pop": None,
+        "model_precip_mm": None,
+        "valid_time_utc": None,
+        "source": "Unavailable",
+        "is_live": False,
+    }
+
+
+def build_database_snapshot(
+    fleet_metars: Dict[str, Any],
+    fleet_tafs: Dict[str, Any],
+    now_utc: Optional[datetime] = None,
+    existing_db: Optional[Dict[str, Any]] = None,
+    ingest_meta: Optional[Dict[str, Any]] = None,
+    sounding_by_icao: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Generates the full database JSON object containing all 26 airports, real NWP sounding, alerts, and history."""
+    now_utc = _ensure_utc(now_utc)
 
     cadence = get_cadence_status(now_utc)
     airports_data = {}
@@ -491,42 +1142,170 @@ def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, 
     vis_alert_airports = []
     observed_rain_airports = []
 
-    existing_db = load_database()
+    if existing_db is None:
+        existing_db = load_database()
+
+    all_icaos = [apt["icao"] for apt in AIRPORTS_CONFIG]
+    if ingest_meta is None:
+        live_metar_icaos = {
+            icao for icao in all_icaos
+            if not _is_nil_report(_extract_raw_text((fleet_metars or {}).get(icao)))
+        }
+        live_taf_icaos = {
+            icao for icao in all_icaos
+            if not _is_nil_report(_extract_raw_text((fleet_tafs or {}).get(icao)))
+        }
+        metar_live = bool(live_metar_icaos)
+        overall_is_live = bool(live_metar_icaos or live_taf_icaos)
+        ingest_error = None
+    else:
+        overall_is_live = bool(ingest_meta.get("is_live", False))
+        metar_live = bool(ingest_meta.get("metar_live", overall_is_live))
+        if "live_metar_icaos" in ingest_meta:
+            live_metar_icaos = set(ingest_meta.get("live_metar_icaos") or [])
+        else:
+            live_metar_icaos = {
+                icao for icao in all_icaos
+                if metar_live and not _is_nil_report(_extract_raw_text((fleet_metars or {}).get(icao)))
+            }
+        live_taf_icaos = set(ingest_meta.get("live_taf_icaos") or [])
+        ingest_error = ingest_meta.get("error")
+
+    prev_db_updated = _parse_iso_utc(
+        (existing_db.get("last_live_ingest_utc") or existing_db.get("last_updated_utc")) if existing_db else None
+    )
+    arch_metars_by_icao, arch_tafs_by_icao = _build_archive_index(now_utc, max_age_hours=48, existing_db=existing_db)
+    sounding_live = any(
+        isinstance(v, dict) and v.get("is_live") is True
+        for v in (sounding_by_icao or {}).values()
+    ) or bool(sounding_by_icao)
 
     for apt in AIRPORTS_CONFIG:
         icao = apt["icao"]
-        raw_m = fleet_metars.get(icao)
-        if not raw_m or "NIL" in raw_m:
-            raw_m = get_latest_metar_from_archive(icao) or raw_m or f"METAR {icao} NIL"
+        existing_airport = existing_db.get("airports", {}).get(icao, {}) if existing_db else {}
 
-        raw_t = fleet_tafs.get(icao)
-        if not raw_t or "NIL" in raw_t:
-            raw_t = get_latest_taf_from_archive(icao) or raw_t or f"TAF {icao} NIL"
+        # --- Resolve latest METAR without allowing stale archive data to overwrite newer observations ---
+        prev_m_obj = existing_airport.get("latest_metar", {})
+        prev_m_raw = (prev_m_obj.get("raw_text") or "").strip()
+        prev_m_fetched = _parse_iso_utc(prev_m_obj.get("fetched_at_utc")) or prev_db_updated
+        prev_m_obs = _parse_iso_utc(prev_m_obj.get("observation_utc")) or (
+            _resolve_zulu_datetime(prev_m_raw, prev_m_fetched or now_utc) if not _is_nil_report(prev_m_raw) else None
+        )
+        prev_m_fresh = (not _is_nil_report(prev_m_raw)) and _is_fresh_enough(prev_m_obs, prev_m_fetched, now_utc, 48)
 
-        parsed_m = parse_metar(raw_m)
-        vector_data = compute_tactical_vector(icao, parsed_m)
+        inc_m_raw = _extract_raw_text((fleet_metars or {}).get(icao))
+        inc_m_is_live = (icao in live_metar_icaos) and (not _is_nil_report(inc_m_raw))
+        inc_m_obs = _resolve_zulu_datetime(inc_m_raw, now_utc) if not _is_nil_report(inc_m_raw) else None
+        inc_m_fresh = (not _is_nil_report(inc_m_raw)) and _is_fresh_enough(
+            inc_m_obs, now_utc if inc_m_is_live else None, now_utc, 48
+        )
+
+        if inc_m_is_live and inc_m_fresh:
+            if prev_m_fresh and prev_m_obs and inc_m_obs and prev_m_obs > inc_m_obs:
+                raw_m = prev_m_raw
+                m_is_live = False
+                m_fetched_at = prev_m_fetched.isoformat() if prev_m_fetched else now_utc.isoformat()
+                m_obs_dt = prev_m_obs
+            else:
+                raw_m = inc_m_raw
+                m_is_live = True
+                m_fetched_at = now_utc.isoformat()
+                m_obs_dt = inc_m_obs
+        else:
+            candidates_m: List[Tuple[datetime, datetime, str, str]] = []
+            if prev_m_fresh:
+                eff_dt = prev_m_obs or prev_m_fetched or now_utc
+                f_dt = prev_m_fetched or eff_dt
+                candidates_m.append((eff_dt, f_dt, prev_m_raw, f_dt.isoformat()))
+            if inc_m_fresh and inc_m_obs:
+                candidates_m.append((inc_m_obs, inc_m_obs, inc_m_raw, now_utc.isoformat()))
+            arch_m = arch_metars_by_icao.get(icao)
+            if arch_m and not _is_nil_report(arch_m):
+                arch_obs = _resolve_zulu_datetime(arch_m, now_utc) or now_utc
+                candidates_m.append((arch_obs, arch_obs, arch_m, now_utc.isoformat()))
+            if candidates_m:
+                candidates_m.sort(key=lambda item: (item[0], item[1]), reverse=True)
+                best_obs, _, raw_m, m_fetched_at = candidates_m[0]
+                m_is_live = False
+                m_obs_dt = best_obs
+            else:
+                raw_m = f"METAR {icao} NIL"
+                m_is_live = False
+                m_fetched_at = now_utc.isoformat()
+                m_obs_dt = None
+
+        # --- Resolve latest TAF without overwriting newer live TAFs with stale/synthetic data ---
+        prev_t_obj = existing_airport.get("active_taf", {})
+        prev_t_raw = (prev_t_obj.get("raw_text") or "").strip()
+        prev_t_fetched = _parse_iso_utc(prev_t_obj.get("fetched_at_utc")) or prev_db_updated
+        prev_t_issue = _parse_iso_utc(prev_t_obj.get("issue_utc")) or (
+            _resolve_zulu_datetime(prev_t_raw, prev_t_fetched or now_utc) if not _is_nil_report(prev_t_raw) else None
+        )
+        prev_t_fresh = (not _is_nil_report(prev_t_raw)) and _is_fresh_enough(prev_t_issue, prev_t_fetched, now_utc, 48)
+
+        inc_t_raw = _extract_raw_text((fleet_tafs or {}).get(icao))
+        inc_t_is_live = (icao in live_taf_icaos) and (not _is_nil_report(inc_t_raw))
+        inc_t_issue = _resolve_zulu_datetime(inc_t_raw, now_utc) if not _is_nil_report(inc_t_raw) else None
+        inc_t_fresh = (not _is_nil_report(inc_t_raw)) and _is_fresh_enough(
+            inc_t_issue, now_utc if inc_t_is_live else None, now_utc, 48
+        )
+
+        if inc_t_is_live and inc_t_fresh:
+            if (
+                prev_t_fresh
+                and prev_t_issue
+                and inc_t_issue
+                and prev_t_issue > inc_t_issue
+                and "AMD" not in inc_t_raw.upper()
+                and "COR" not in inc_t_raw.upper()
+            ):
+                raw_t = prev_t_raw
+                t_is_live = False
+                t_fetched_at = prev_t_fetched.isoformat() if prev_t_fetched else now_utc.isoformat()
+                t_issue_dt = prev_t_issue
+            else:
+                raw_t = inc_t_raw
+                t_is_live = True
+                t_fetched_at = now_utc.isoformat()
+                t_issue_dt = inc_t_issue
+        else:
+            candidates_t: List[Tuple[datetime, datetime, str, str]] = []
+            if prev_t_fresh:
+                eff_dt = prev_t_issue or prev_t_fetched or now_utc
+                f_dt = prev_t_fetched or eff_dt
+                candidates_t.append((eff_dt, f_dt, prev_t_raw, f_dt.isoformat()))
+            if ingest_meta is None and inc_t_fresh and inc_t_issue:
+                candidates_t.append((inc_t_issue, inc_t_issue, inc_t_raw, now_utc.isoformat()))
+            arch_t = arch_tafs_by_icao.get(icao)
+            if arch_t and not _is_nil_report(arch_t):
+                arch_issue = _resolve_zulu_datetime(arch_t, now_utc) or now_utc
+                candidates_t.append((arch_issue, arch_issue, arch_t, now_utc.isoformat()))
+            if candidates_t:
+                candidates_t.sort(key=lambda item: (item[0], item[1]), reverse=True)
+                best_issue, _, raw_t, t_fetched_at = candidates_t[0]
+                t_is_live = False
+                t_issue_dt = best_issue
+            else:
+                raw_t = f"TAF {icao} NIL"
+                t_is_live = False
+                t_fetched_at = now_utc.isoformat()
+                t_issue_dt = None
+
+        parsed_m = parse_metar(raw_m, now_utc=m_obs_dt or now_utc)
+        parsed_m["is_live"] = m_is_live
+        parsed_m["fetched_at_utc"] = m_fetched_at
+        parsed_m["observation_utc"] = m_obs_dt.isoformat() if m_obs_dt else None
+        parsed_m["source"] = (
+            "NOAA Aviation Weather Center Fleet Stream"
+            if m_is_live
+            else ("Unavailable (NIL)" if _is_nil_report(raw_m) else "Local Station Archive")
+        )
+
+        sounding_obj = _resolve_station_sounding(icao, sounding_by_icao, existing_airport, now_utc)
+        vector_data = compute_tactical_vector(icao, parsed_m, sounding=sounding_obj)
         discrepancy = evaluate_taf_discrepancy(raw_t, parsed_m, now_utc)
 
-        decoded_t_info = None
-        try:
-            d_taf = taf_decoder.decode_taf(raw_t)
-            r_fc = taf_decoder.get_forecast_for_time(d_taf, now_utc)
-            decoded_t_info = {
-                "icao": d_taf.icao,
-                "issue_zulu": d_taf.issue_zulu,
-                "valid_str": d_taf.valid_str,
-                "active_wind": r_fc.forecast_wind_str,
-                "active_vis_m": r_fc.forecast_min_vis_m,
-                "active_clouds": r_fc.forecast_clouds_str,
-                "has_rain": r_fc.has_forecast_rain,
-                "rain_phenomena": r_fc.forecast_rain_intensity,
-                "has_reduced_vis": r_fc.has_forecast_reduced_vis,
-                "active_groups": r_fc.active_tempo_groups,
-                "active_summary": r_fc.human_summary,
-                "all_groups": [g.raw_text for g in d_taf.groups]
-            }
-        except Exception:
-            decoded_t_info = None
+        decoded_t_info = decode_taf_payload(raw_t, now_utc=now_utc)
 
         if parsed_m["has_rain"]:
             observed_rain_airports.append({
@@ -535,7 +1314,7 @@ def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, 
                 "intensity": vector_data["intensity"],
                 "taf_covered": not discrepancy["rain_discrepancy"]
             })
-        if discrepancy["rain_discrepancy"]:
+        if discrepancy["rain_discrepancy"] or discrepancy.get("ts_discrepancy"):
             rain_alert_airports.append({
                 "icao": icao,
                 "name": apt["name"],
@@ -551,106 +1330,180 @@ def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, 
                 "rwy": apt["rwy"]
             })
 
-        # Historical METAR & TAF persistence per airport for post-analysis
-        existing_airport = existing_db.get("airports", {}).get(icao, {}) if existing_db else {}
-        existing_m_hist = list(existing_airport.get("metar_history", []))
-        existing_t_hist = list(existing_airport.get("taf_history", []))
+        # Historical METAR & TAF persistence per airport: full-history dedup + chronological sort
+        m_dedup: Dict[Tuple[str, str, str], Tuple[Tuple[datetime, datetime], Dict[str, Any]]] = {}
+        for item in existing_airport.get("metar_history", []):
+            if not isinstance(item, dict) or _is_nil_report(item.get("raw_text")):
+                continue
+            item_obs, item_fetched = _extract_metar_entry_dt(item, now_utc)
+            item_date = item_obs.strftime("%Y-%m-%d")
+            key = (item_date, item.get("timestamp_zulu", ""), item.get("raw_text", "").strip())
+            m_dedup[key] = ((item_obs, item_fetched), item)
 
         m_zulu = parsed_m.get("timestamp_zulu", "")
-        if not any(x.get("timestamp_zulu") == m_zulu and x.get("raw_text") == raw_m for x in existing_m_hist[-10:]):
-            existing_m_hist.append({
-                "timestamp_zulu": m_zulu,
-                "fetched_at_utc": now_utc.isoformat(),
-                "raw_text": raw_m,
-                "wind_dir": parsed_m.get("wind_dir", 0),
-                "wind_speed_kt": parsed_m.get("wind_speed_kt", 0),
-                "visibility_m": parsed_m.get("visibility_m", 9999),
-                "weather_phenomena": parsed_m.get("rain_phenomena", []) + parsed_m.get("mist_phenomena", []),
-                "temp_c": parsed_m.get("temp_c", 30),
-                "dewpoint_c": parsed_m.get("dewpoint_c", 25),
-                "qnh_hpa": parsed_m.get("qnh_hpa", 1010),
-                "active_runway": vector_data.get("active_runway_ident", vector_data.get("active_rwy", "")),
-                "headwind_kt": vector_data.get("headwind_kt", 0.0),
-                "crosswind_kt": vector_data.get("crosswind_kt", 0.0),
-                "crosswind_dir": vector_data.get("crosswind_dir", "HEAD")
-            })
-            if len(existing_m_hist) > 100:
-                existing_m_hist = existing_m_hist[-100:]
+        if not _is_nil_report(raw_m):
+            m_obs_eff = m_obs_dt or _parse_iso_utc(m_fetched_at) or now_utc
+            m_key = (m_obs_eff.strftime("%Y-%m-%d"), m_zulu, raw_m.strip())
+            if m_key not in m_dedup:
+                m_entry = {
+                    "timestamp_zulu": m_zulu,
+                    "observation_utc": m_obs_dt.isoformat() if m_obs_dt else None,
+                    "fetched_at_utc": m_fetched_at,
+                    "is_live": m_is_live,
+                    "raw_text": raw_m,
+                    "wind_dir": parsed_m.get("wind_dir", "CALM"),
+                    "wind_dir_str": parsed_m.get("wind_dir_str", ""),
+                    "wind_speed_kt": parsed_m.get("wind_speed_kt", 0),
+                    "wind_gust_kt": parsed_m.get("wind_gust_kt", 0),
+                    "wind_var_from": parsed_m.get("wind_var_from"),
+                    "wind_var_to": parsed_m.get("wind_var_to"),
+                    "visibility_m": int(parsed_m.get("visibility_m", 9999)),
+                    "weather_phenomena": parsed_m.get("weather_tokens", []),
+                    "temp_c": parsed_m.get("temp_c"),
+                    "dewpoint_c": parsed_m.get("dewpoint_c"),
+                    "qnh_hpa": parsed_m.get("qnh_hpa"),
+                    "active_runway": vector_data.get("active_runway_ident", ""),
+                    "headwind_kt": vector_data.get("headwind_kt", 0.0),
+                    "crosswind_kt": vector_data.get("crosswind_kt", 0.0),
+                    "crosswind_dir": vector_data.get("crosswind_dir", "HEAD"),
+                    "max_crosswind_kt": vector_data.get("max_crosswind_kt"),
+                }
+                m_dedup[m_key] = ((m_obs_eff, _parse_iso_utc(m_fetched_at) or now_utc), m_entry)
+
+        existing_m_hist = [
+            pair[1] for pair in sorted(m_dedup.values(), key=lambda x: x[0])
+        ][-100:]
+
+        t_dedup: Dict[Tuple[str, str, str], Tuple[Tuple[datetime, datetime], Dict[str, Any]]] = {}
+        for item in existing_airport.get("taf_history", []):
+            if not isinstance(item, dict) or _is_nil_report(item.get("raw_text")):
+                continue
+            item_issue, item_fetched = _extract_taf_entry_dt(item, now_utc)
+            item_date = item_issue.strftime("%Y-%m-%d")
+            key = (item_date, item.get("issue_zulu", ""), item.get("raw_text", "").strip())
+            t_dedup[key] = ((item_issue, item_fetched), item)
 
         t_issue = decoded_t_info.get("issue_zulu", "") if decoded_t_info else ""
-        if not any(x.get("raw_text") == raw_t for x in existing_t_hist[-5:]):
-            existing_t_hist.append({
-                "issue_zulu": t_issue,
-                "fetched_at_utc": now_utc.isoformat(),
-                "raw_text": raw_t,
-                "valid_str": decoded_t_info.get("valid_str", "") if decoded_t_info else "",
-                "active_summary": decoded_t_info.get("active_summary", "") if decoded_t_info else ""
-            })
-            if len(existing_t_hist) > 50:
-                existing_t_hist = existing_t_hist[-50:]
+        if not _is_nil_report(raw_t):
+            t_issue_eff = t_issue_dt or _parse_iso_utc(t_fetched_at) or now_utc
+            t_key = (t_issue_eff.strftime("%Y-%m-%d"), t_issue, raw_t.strip())
+            if t_key not in t_dedup:
+                t_entry = {
+                    "issue_zulu": t_issue,
+                    "issue_utc": t_issue_dt.isoformat() if t_issue_dt else None,
+                    "fetched_at_utc": t_fetched_at,
+                    "is_live": t_is_live,
+                    "raw_text": raw_t,
+                    "valid_str": decoded_t_info.get("valid_str", "") if decoded_t_info else "",
+                    "active_summary": decoded_t_info.get("active_summary", "") if decoded_t_info else ""
+                }
+                t_dedup[t_key] = ((t_issue_eff, _parse_iso_utc(t_fetched_at) or now_utc), t_entry)
+
+        existing_t_hist = [
+            pair[1] for pair in sorted(t_dedup.values(), key=lambda x: x[0])
+        ][-50:]
+
+        t_source = (
+            "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
+            if t_is_live
+            else ("Unavailable (NIL)" if _is_nil_report(raw_t) else "Local Station TAF Archive")
+        )
 
         airports_data[icao] = {
             "icao": icao,
             "name": apt["name"],
+            "region": apt["region"],
             "rwy": apt["rwy"],
-            "radar": apt["radar"],
+            "rwy_ident": apt["rwy_ident"],
+            "rwy_dimensions": apt["rwy_dimensions"],
+            "runways": apt["runways"],
+            "radar": apt["radar_name"],
+            "radar_name": apt["radar_name"],
+            "radar_url": apt["radar_url"],
+            "is_neighbor_radar": apt["is_neighbor_radar"],
             "lat": apt["lat"],
             "lon": apt["lon"],
             "latest_metar": parsed_m,
             "active_taf": {
                 "raw_text": raw_t,
+                "is_live": t_is_live,
+                "source": t_source,
+                "fetched_at_utc": t_fetched_at,
+                "issue_utc": t_issue_dt.isoformat() if t_issue_dt else None,
                 "decoded": decoded_t_info
             },
             "discrepancy": discrepancy,
             "tactical_runway_vector": vector_data,
+            "model_sounding": sounding_obj,
             "metar_history": existing_m_hist,
             "taf_history": existing_t_hist
         }
 
     total_alerts = len(rain_alert_airports) + len(vis_alert_airports)
 
-    # Verification calculations
-    hits = sum(1 for a in airports_data.values() if a["latest_metar"]["has_rain"] and a["tactical_runway_vector"]["pop_percent"] >= 50)
-    misses = sum(1 for a in airports_data.values() if a["latest_metar"]["has_rain"] and a["tactical_runway_vector"]["pop_percent"] < 50)
-    fa = sum(1 for a in airports_data.values() if not a["latest_metar"]["has_rain"] and a["tactical_runway_vector"]["pop_percent"] >= 50)
-    cn = sum(1 for a in airports_data.values() if not a["latest_metar"]["has_rain"] and a["tactical_runway_vector"]["pop_percent"] < 50)
+    # Real Forecast Skill Verification: Official Active TAF vs Observed Station METAR (skipping NIL reports)
+    hits = 0
+    misses = 0
+    fa = 0
+    cn = 0
+    for a in airports_data.values():
+        if _is_nil_report(a["latest_metar"].get("raw_text")) or _is_nil_report(a["active_taf"].get("raw_text")):
+            continue
+        obs_rain = bool(a["latest_metar"].get("has_rain"))
+        taf_rain = bool(a["discrepancy"].get("taf_has_rain"))
+        if taf_rain and obs_rain:
+            hits += 1
+        elif obs_rain and not taf_rain:
+            misses += 1
+        elif taf_rain and not obs_rain:
+            fa += 1
+        else:
+            cn += 1
 
-    pod = round((hits / (hits + misses) * 100), 1) if (hits + misses) > 0 else 100.0
-    far = round((fa / (hits + fa) * 100), 1) if (hits + fa) > 0 else 0.0
-    csi = round((hits / (hits + misses + fa) * 100), 1) if (hits + misses + fa) > 0 else 100.0
+    sample_size = hits + misses + fa + cn
+    pod = round((hits / (hits + misses) * 100), 1) if (hits + misses) > 0 else None
+    far = round((fa / (hits + fa) * 100), 1) if (hits + fa) > 0 else None
+    csi = round((hits / (hits + misses + fa) * 100), 1) if (hits + misses + fa) > 0 else None
 
+    date_prefix = now_utc.strftime("%Y-%m-%d")
     current_verification_cycle = {
-        "cycle_zulu": f"{now_utc.day:02d}{now_utc.hour:02d}{now_utc.minute:02d}Z",
+        "cycle_zulu": f"{date_prefix} {now_utc.hour:02d}{now_utc.minute:02d}Z",
         "timestamp_utc": now_utc.isoformat(),
-        "sample_size": len(airports_data),
+        "methodology": "OFFICIAL_TAF_VS_METAR",
+        "sample_size": sample_size,
         "hits": hits,
         "misses": misses,
         "false_alarms": fa,
         "correct_negatives": cn,
-        "pod_hit_rate_percent": pod,
-        "far_false_alarm_percent": far,
-        "csi_threat_score_percent": csi,
-        "mean_timing_error_minutes": 0.0,
-        "taf_deficit_rescues": len(rain_alert_airports)
+        "pod_percent": pod,
+        "far_percent": far,
+        "csi_percent": csi,
+        "taf_deficits": misses,
     }
 
-    # Load existing verification history to preserve it across cycles
-    verification_history = []
+    # Retain only genuine non-circular verification cycles
+    v_by_cycle: Dict[str, Dict[str, Any]] = {}
     if existing_db and "verification_history" in existing_db:
-        verification_history = existing_db["verification_history"]
-    
-    # Append current cycle if it has a unique cycle timestamp
-    if not verification_history or verification_history[-1].get("cycle_zulu") != current_verification_cycle["cycle_zulu"]:
-        verification_history.append(current_verification_cycle)
-        if len(verification_history) > 100:
-            verification_history = verification_history[-100:]
+        for item in existing_db.get("verification_history", []):
+            if (
+                isinstance(item, dict)
+                and item.get("cycle_zulu")
+                and item.get("methodology") == "OFFICIAL_TAF_VS_METAR"
+            ):
+                v_by_cycle[item["cycle_zulu"]] = item
+    v_by_cycle[current_verification_cycle["cycle_zulu"]] = current_verification_cycle
+    verification_history = sorted(
+        v_by_cycle.values(),
+        key=lambda item: _parse_iso_utc(item.get("timestamp_utc")) or datetime.min.replace(tzinfo=timezone.utc),
+    )[-100:]
 
-    # Global time-series archive across cycles
-    cycle_slot = f"{now_utc.day:02d}{now_utc.hour:02d}{'40' if now_utc.minute >= 40 else ('10' if now_utc.minute >= 10 else '00')}Z"
-    existing_archive = existing_db.get("metar_taf_archive", []) if existing_db else []
+    # Global time-series archive across cycles (dated key prevents monthly collisions)
+    slot_min = "40" if now_utc.minute >= 40 else ("10" if now_utc.minute >= 10 else "00")
+    cycle_slot = f"{date_prefix} {now_utc.hour:02d}{slot_min}Z"
     cycle_record = {
         "cycle_zulu": cycle_slot,
         "timestamp_utc": now_utc.isoformat(),
+        "is_live": overall_is_live,
         "total_airports": len(airports_data),
         "rain_alerts": len(rain_alert_airports),
         "vis_alerts": len(vis_alert_airports),
@@ -659,29 +1512,42 @@ def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, 
                 "metar_zulu": a["latest_metar"]["timestamp_zulu"],
                 "metar_raw": a["latest_metar"]["raw_text"],
                 "taf_raw": a["active_taf"]["raw_text"],
-                "active_rwy": a["tactical_runway_vector"].get("active_runway_ident", a["tactical_runway_vector"].get("active_rwy")),
+                "active_rwy": a["tactical_runway_vector"].get("active_runway_ident"),
                 "hw_kt": a["tactical_runway_vector"]["headwind_kt"],
                 "xw_kt": a["tactical_runway_vector"]["crosswind_kt"],
                 "xw_dir": a["tactical_runway_vector"]["crosswind_dir"],
+                "gust_kt": a["tactical_runway_vector"].get("wind_gust_kt", 0),
                 "pop": a["tactical_runway_vector"]["pop_percent"],
-                "dbz": a["tactical_runway_vector"]["dbz"],
+                "status": a["tactical_runway_vector"]["status"],
                 "vis_m": a["latest_metar"]["visibility_m"],
-                "rain_alert": a["discrepancy"]["rain_discrepancy"]
+                "taf_has_rain": a["discrepancy"]["taf_has_rain"],
+                "rain_alert": a["discrepancy"]["rain_discrepancy"],
             }
             for icao, a in airports_data.items()
         }
     }
-    if not existing_archive or existing_archive[-1].get("cycle_zulu") != cycle_slot:
-        existing_archive.append(cycle_record)
-    else:
-        existing_archive[-1] = cycle_record
+    archive_by_slot: Dict[str, Dict[str, Any]] = {}
+    if existing_db and "metar_taf_archive" in existing_db:
+        for item in existing_db.get("metar_taf_archive", []):
+            if isinstance(item, dict) and item.get("cycle_zulu"):
+                archive_by_slot[item["cycle_zulu"]] = item
+    archive_by_slot[cycle_slot] = cycle_record
+    existing_archive = sorted(
+        archive_by_slot.values(),
+        key=lambda item: _parse_iso_utc(item.get("timestamp_utc")) or datetime.min.replace(tzinfo=timezone.utc),
+    )[-100:]
 
-    if len(existing_archive) > 100:
-        existing_archive = existing_archive[-100:]
+    prev_live_ingest = existing_db.get("last_live_ingest_utc") if existing_db else None
+    last_live_ingest_utc = now_utc.isoformat() if overall_is_live else prev_live_ingest
 
     return {
-        "version": "2.0-unified",
+        "version": "2.1-unified",
         "last_updated_utc": now_utc.isoformat(),
+        "last_live_ingest_utc": last_live_ingest_utc,
+        "is_live": overall_is_live,
+        "metar_live": metar_live,
+        "sounding_live": sounding_live,
+        "ingest_error": ingest_error,
         "cadence": cadence,
         "global_alerts": {
             "rain_alerts": rain_alert_airports,
@@ -696,11 +1562,36 @@ def build_database_snapshot(fleet_metars: Dict[str, str], fleet_tafs: Dict[str, 
         "metar_taf_archive": existing_archive
     }
 
+def _csv_row_dedup_key(utc_date: str, icao: str, m_time: str, taf_raw: str) -> Tuple[str, str, str, str]:
+    taf_hash = hashlib.sha1((taf_raw or "").strip().encode("utf-8")).hexdigest()[:12]
+    return (utc_date, icao, m_time, taf_hash)
+
+def _read_csv_existing_keys(csv_path: str) -> set:
+    keys = set()
+    if not os.path.isfile(csv_path):
+        return keys
+    try:
+        with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) >= 7:
+                    fetch_dt = _parse_iso_utc(row[0])
+                    m_raw = row[5].strip()
+                    m_time = row[4].strip()
+                    obs_dt = _resolve_zulu_datetime(m_raw or m_time, fetch_dt) if fetch_dt else None
+                    utc_date = (obs_dt or fetch_dt).strftime("%Y-%m-%d") if (obs_dt or fetch_dt) else row[0][:10]
+                    keys.add(_csv_row_dedup_key(utc_date, row[2].strip(), m_time, row[6]))
+    except Exception:
+        pass
+    return keys
+
 def append_to_csv_archive(airports_data: Dict[str, Any], now_utc: datetime) -> int:
     """
     Appends new METAR and TAF observations to observations_archive.csv idempotently.
     Returns the number of new rows added.
     """
+    now_utc = _ensure_utc(now_utc)
     headers = [
         "fetch_timestamp_utc", "cycle_zulu", "icao", "airport_name",
         "metar_time_zulu", "metar_raw", "taf_raw",
@@ -709,169 +1600,398 @@ def append_to_csv_archive(airports_data: Dict[str, Any], now_utc: datetime) -> i
         "discrepancy_alert"
     ]
 
-    file_exists = os.path.isfile(ARCHIVE_CSV_FILE)
-    existing_keys = set()
+    with DB_LOCK:
+        target_csv = ARCHIVE_CSV_FILE
+        fallback_csv = _get_fallback_csv_path()
 
-    if file_exists:
+        # Check writability of primary CSV target; fall back cleanly to /tmp on read-only filesystems
         try:
-            with open(ARCHIVE_CSV_FILE, "r", encoding="utf-8", errors="replace") as f:
-                reader = csv.reader(f)
-                header_row = next(reader, None)
-                for row in reader:
-                    if len(row) >= 5:
-                        existing_keys.add((row[2], row[4]))
+            parent_dir = os.path.dirname(os.path.abspath(target_csv))
+            if not os.path.isdir(parent_dir):
+                os.makedirs(parent_dir, exist_ok=True)
+            with open(target_csv, "a", encoding="utf-8"):
+                pass
+        except (OSError, PermissionError):
+            target_csv = fallback_csv
+            try:
+                fb_dir = os.path.dirname(os.path.abspath(target_csv))
+                os.makedirs(fb_dir, exist_ok=True)
+                if not os.path.isfile(target_csv) and os.path.isfile(ARCHIVE_CSV_FILE):
+                    with open(ARCHIVE_CSV_FILE, "r", encoding="utf-8", errors="replace") as src_f:
+                        seed_content = src_f.read()
+                    with open(target_csv, "w", encoding="utf-8", newline="") as dst_f:
+                        dst_f.write(seed_content)
+            except (OSError, PermissionError):
+                return 0
+
+        file_exists = os.path.isfile(target_csv) and os.path.getsize(target_csv) > 0
+        existing_keys = _read_csv_existing_keys(target_csv)
+
+        slot_min = "40" if now_utc.minute >= 40 else ("10" if now_utc.minute >= 10 else "00")
+        cycle_zulu = f"{now_utc.strftime('%Y-%m-%d')} {now_utc.hour:02d}{slot_min}Z"
+        new_rows = []
+
+        for icao, data in airports_data.items():
+            m = data.get("latest_metar", {})
+            v = data.get("tactical_runway_vector", {})
+            d = data.get("discrepancy", {})
+            t = data.get("active_taf", {})
+
+            m_raw = (m.get("raw_text") or "").strip()
+            t_raw = (t.get("raw_text") or "").strip()
+            if _is_nil_report(m_raw) and _is_nil_report(t_raw):
+                continue
+
+            m_time = m.get("timestamp_zulu", "")
+            ref_dt = _parse_iso_utc(m.get("fetched_at_utc")) or now_utc
+            obs_dt = _resolve_zulu_datetime(m_raw or m_time, ref_dt) if not _is_nil_report(m_raw) else None
+            utc_date = (obs_dt or ref_dt).strftime("%Y-%m-%d")
+
+            row_key = _csv_row_dedup_key(utc_date, icao, m_time, t_raw)
+            if row_key in existing_keys:
+                continue
+
+            wx_str = ", ".join(m.get("rain_phenomena", []) + m.get("mist_phenomena", [])) or "NSW"
+            alert_str = "UNFORECAST_RAIN" if d.get("rain_discrepancy") else ("LOW_VIS_ALERT" if m.get("has_reduced_vis") else "NORMAL")
+            active_rwy = v.get("active_runway_ident", v.get("active_rwy", ""))
+
+            new_rows.append([
+                now_utc.isoformat(),
+                cycle_zulu,
+                icao,
+                data.get("name", ""),
+                m_time,
+                m_raw,
+                t_raw,
+                m.get("wind_dir", ""),
+                m.get("wind_speed_kt", ""),
+                m.get("visibility_m", ""),
+                wx_str,
+                active_rwy,
+                v.get("headwind_kt", ""),
+                v.get("crosswind_kt", ""),
+                v.get("crosswind_dir", ""),
+                alert_str
+            ])
+            existing_keys.add(row_key)
+
+        if new_rows:
+            try:
+                with open(target_csv, "a", newline="", encoding="utf-8") as f:
+                    writer = csv.writer(f)
+                    if not file_exists:
+                        writer.writerow(headers)
+                    writer.writerows(new_rows)
+            except (OSError, PermissionError):
+                return 0
+
+        return len(new_rows)
+
+def _candidate_csv_paths() -> List[str]:
+    paths = []
+    for p in (ARCHIVE_CSV_FILE, _get_fallback_csv_path()):
+        ap = os.path.abspath(p)
+        if ap not in paths and os.path.isfile(ap):
+            paths.append(ap)
+    return paths
+
+def _target_icaos_for_lookup(icao: str) -> set:
+    code = (icao or "").upper()
+    canonical = AIRPORTS_ALIASES.get(code, code)
+    targets = {code, canonical}
+    for alias, target in AIRPORTS_ALIASES.items():
+        if target == canonical:
+            targets.add(alias)
+    return targets
+
+def _collect_archive_candidates(
+    icao: str,
+    kind: str,
+    max_age_hours: Optional[int],
+    now_utc: datetime,
+    existing_db: Optional[Dict[str, Any]] = None,
+) -> List[Tuple[datetime, datetime, int, str]]:
+    """Shared collector for archived METAR ('metar') or TAF ('taf') candidates within max_age_hours."""
+    targets = _target_icaos_for_lookup(icao)
+    candidates: List[Tuple[datetime, datetime, int, str]] = []
+    csv_col = 5 if kind == "metar" else 6
+    obj_key = "latest_metar" if kind == "metar" else "active_taf"
+    hist_key = "metar_history" if kind == "metar" else "taf_history"
+    dt_field = "observation_utc" if kind == "metar" else "issue_utc"
+
+    with DB_LOCK:
+        for csv_path in _candidate_csv_paths():
+            try:
+                with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+                    reader = csv.reader(f)
+                    next(reader, None)
+                    for row in reader:
+                        if len(row) > csv_col and row[2].strip().upper() in targets:
+                            raw = row[csv_col].strip()
+                            if _is_nil_report(raw):
+                                continue
+                            fetch_dt = _parse_iso_utc(row[0])
+                            hint = (raw or row[4]) if kind == "metar" else raw
+                            obs_dt = _resolve_zulu_datetime(hint, fetch_dt or now_utc)
+                            if not _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                                continue
+                            eff_dt = obs_dt or fetch_dt
+                            candidates.append((eff_dt, fetch_dt or eff_dt, 0, raw))
+            except Exception:
+                pass
+
+        d = existing_db if existing_db is not None else load_database()
+        if d:
+            db_ref = _parse_iso_utc(d.get("last_live_ingest_utc") or d.get("last_updated_utc")) or now_utc
+            for code in targets:
+                apt = d.get("airports", {}).get(code, {})
+                if not isinstance(apt, dict):
+                    continue
+                cur_obj = apt.get(obj_key, {})
+                items = ([cur_obj] if isinstance(cur_obj, dict) else []) + list(apt.get(hist_key, []))
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    raw = (item.get("raw_text") or "").strip()
+                    if _is_nil_report(raw):
+                        continue
+                    fetch_dt = _parse_iso_utc(item.get("fetched_at_utc")) or db_ref
+                    obs_dt = _parse_iso_utc(item.get(dt_field)) or _resolve_zulu_datetime(raw, fetch_dt)
+                    if _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                        eff_dt = obs_dt or fetch_dt
+                        candidates.append((eff_dt, fetch_dt, 1 if item.get("is_live") else 0, raw))
+    return candidates
+
+
+def get_latest_metar_from_archive(
+    icao: str,
+    max_age_hours: Optional[int] = 48,
+    now_utc: Optional[datetime] = None,
+) -> Optional[str]:
+    """Retrieves the most recent genuine actual METAR on record for this airport within max_age_hours."""
+    candidates = _collect_archive_candidates(icao, "metar", max_age_hours, _ensure_utc(now_utc))
+    if not candidates:
+        return None
+    return max(candidates, key=lambda item: (item[0], item[1], item[2]))[3]
+
+
+def get_latest_taf_from_archive(
+    icao: str,
+    max_age_hours: Optional[int] = 48,
+    now_utc: Optional[datetime] = None,
+) -> Optional[str]:
+    """Retrieves the most recent published TAF on record for this airport within max_age_hours."""
+    candidates = _collect_archive_candidates(icao, "taf", max_age_hours, _ensure_utc(now_utc))
+    if not candidates:
+        return None
+    return max(candidates, key=lambda item: (item[0], item[1], item[2]))[3]
+
+
+def match_taf_for_observation(
+    icao: str,
+    obs_dt: datetime,
+    existing_db: Optional[Dict[str, Any]] = None,
+    extra_tafs: Optional[List[str]] = None,
+) -> Optional[Tuple[str, str, str]]:
+    """
+    Finds the newest stored/live TAF for `icao` whose valid period covers `obs_dt`
+    and was issued at or before `obs_dt` (+30m tolerance). Returns (raw_taf, issue_zulu, valid_str).
+    """
+    obs_dt = _ensure_utc(obs_dt)
+    candidates = _collect_archive_candidates(icao, "taf", max_age_hours=72, now_utc=obs_dt, existing_db=existing_db)
+    raw_by_text: Dict[str, datetime] = {}
+    for eff_dt, _, _, raw in candidates:
+        clean = " ".join(raw.split())
+        if clean and (clean not in raw_by_text or eff_dt > raw_by_text[clean]):
+            raw_by_text[clean] = eff_dt
+    for raw in (extra_tafs or []):
+        clean = " ".join((raw or "").split())
+        if clean and not _is_nil_report(clean) and clean not in raw_by_text:
+            raw_by_text[clean] = _resolve_zulu_datetime(clean, obs_dt) or obs_dt
+
+    best: Optional[Tuple[Tuple[int, int, datetime, int], Tuple[str, str, str]]] = None
+    for raw_t, ref_issue_dt in raw_by_text.items():
+        try:
+            d_taf = taf_decoder.decode_taf(raw_t)
         except Exception:
-            pass
-
-    cycle_zulu = f"{now_utc.day:02d}{now_utc.hour:02d}{'40' if now_utc.minute >= 40 else ('10' if now_utc.minute >= 10 else '00')}Z"
-    new_rows = []
-
-    for icao, data in airports_data.items():
-        m = data.get("latest_metar", {})
-        v = data.get("tactical_runway_vector", {})
-        d = data.get("discrepancy", {})
-        t = data.get("active_taf", {})
-
-        m_time = m.get("timestamp_zulu", "")
-        if (icao, m_time) in existing_keys:
             continue
+        if d_taf.is_nil:
+            continue
+        issue_dt = taf_decoder._resolve_taf_datetime(d_taf.issue_day, d_taf.issue_hour, d_taf.issue_minute, ref_issue_dt)
+        anchor = issue_dt or ref_issue_dt
+        val_start = taf_decoder._resolve_taf_datetime(d_taf.valid_start_day, d_taf.valid_start_hour, 0, anchor)
+        val_end = (
+            taf_decoder._resolve_taf_datetime(d_taf.valid_end_day, d_taf.valid_end_hour, 0, val_start + timedelta(hours=12))
+            if val_start is not None else None
+        )
+        if val_start is None or val_end is None:
+            continue
+        in_valid = val_start <= obs_dt < val_end
+        issued_before = (issue_dt is not None and issue_dt <= obs_dt + timedelta(minutes=30))
+        if not (in_valid or (issued_before and obs_dt < val_end)):
+            continue
+        strict_in_window = 1 if in_valid else 0
+        strict_issued = 1 if (issue_dt is not None and issue_dt <= obs_dt) else 0
+        mod_rank = 2 if d_taf.is_corrected else (1 if d_taf.is_amended else 0)
+        score = (strict_in_window, strict_issued, issue_dt or val_start, mod_rank)
+        if best is None or score > best[0]:
+            best = (score, (raw_t, d_taf.issue_zulu, d_taf.valid_str))
 
-        wx_str = ", ".join(m.get("rain_phenomena", []) + m.get("mist_phenomena", [])) or "NSW"
-        alert_str = "UNFORECAST_RAIN" if d.get("rain_discrepancy") else ("LOW_VIS_ALERT" if m.get("has_reduced_vis") else "NORMAL")
-        active_rwy = v.get("active_runway_ident", v.get("active_rwy", ""))
+    return best[1] if best else None
 
-        new_rows.append([
-            now_utc.isoformat(),
-            cycle_zulu,
-            icao,
-            data.get("name", ""),
-            m_time,
-            m.get("raw_text", ""),
-            t.get("raw_text", ""),
-            m.get("wind_dir", ""),
-            m.get("wind_speed_kt", ""),
-            m.get("visibility_m", ""),
-            wx_str,
-            active_rwy,
-            v.get("headwind_kt", ""),
-            v.get("crosswind_kt", ""),
-            v.get("crosswind_dir", ""),
-            alert_str
-        ])
-        existing_keys.add((icao, m_time))
 
-    if new_rows:
-        with open(ARCHIVE_CSV_FILE, "a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            if not file_exists:
-                writer.writerow(headers)
-            writer.writerows(new_rows)
+def verify_observation_against_history(
+    icao: str,
+    parsed_metar: Dict[str, Any],
+    now_utc: Optional[datetime] = None,
+    existing_db: Optional[Dict[str, Any]] = None,
+    extra_tafs: Optional[List[str]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Evaluates a single METAR observation against the time-matched TAF valid at its observation_utc."""
+    ref_now = _ensure_utc(now_utc)
+    raw_m = (parsed_metar.get("raw_text") or "").strip()
+    if _is_nil_report(raw_m):
+        return None
+    obs_dt = _parse_iso_utc(parsed_metar.get("observation_utc")) or _resolve_zulu_datetime(raw_m, ref_now) or ref_now
+    matched = match_taf_for_observation(icao, obs_dt, existing_db=existing_db, extra_tafs=extra_tafs)
+    if not matched:
+        return None
+    raw_t, issue_zulu, valid_str = matched
+    try:
+        res = taf_decoder.verify_metar_against_taf(raw_m, raw_t, obs_dt)
+    except Exception:
+        return None
 
-    return len(new_rows)
+    m_rain = bool(res.get("metar_has_rain"))
+    t_rain = bool(res.get("taf_has_rain"))
+    m_low_vis = int(parsed_metar.get("visibility_m", 9999)) < 5000
+    t_low_vis = int(res.get("taf_min_vis_m", 9999)) < 5000
 
-def get_latest_metar_from_archive(icao: str) -> Optional[str]:
-    """Retrieves the most recent genuine actual METAR on record for this airport."""
-    if os.path.isfile(ARCHIVE_CSV_FILE):
-        try:
-            with open(ARCHIVE_CSV_FILE, "r", encoding="utf-8", errors="replace") as f:
-                reader = csv.reader(f)
-                next(reader, None)
-                latest = None
-                for row in reader:
-                    if len(row) >= 6 and row[2] == icao:
-                        raw = row[5].strip()
-                        if raw and "12005KT" not in raw and "NIL" not in raw:
-                            latest = raw
-                if latest:
-                    return latest
-        except Exception:
-            pass
+    if m_rain and t_rain:
+        verdict = "FORECAST_HIT"
+    elif m_rain and not t_rain:
+        verdict = "TAF_DEFICIT"
+    elif not m_rain and t_rain:
+        verdict = "TAF_FALSE_ALARM"
+    elif m_low_vis and not t_low_vis:
+        verdict = "UNFORECAST_LOW_VIS"
+    else:
+        verdict = "MATCHED"
 
-    # Also check DB_FILE
-    if os.path.isfile(DB_FILE):
-        try:
-            with open(DB_FILE, "r", encoding="utf-8", errors="replace") as f:
-                d = json.load(f)
-                m = d.get("airports", {}).get(icao, {}).get("latest_metar", {}).get("raw_text")
-                if m and "12005KT" not in m and "NIL" not in m:
-                    return m
-                # Check history
-                for h in reversed(d.get("airports", {}).get(icao, {}).get("metar_history", [])):
-                    raw = h.get("raw_text")
-                    if raw and "12005KT" not in raw and "NIL" not in raw:
-                        return raw
-        except Exception:
-            pass
-    return None
+    return {
+        "raw_text": raw_t,
+        "issue_zulu": issue_zulu,
+        "valid_str": valid_str,
+        "verdict": verdict,
+        "taf_has_rain": t_rain,
+        "taf_has_ts": bool(res.get("taf_has_ts", False)),
+        "taf_min_vis_m": int(res.get("taf_min_vis_m", 9999)),
+        "active_summary": res.get("active_forecast_summary", ""),
+        "rain_discrepancy": bool(res.get("rain_discrepancy", False)),
+        "ts_discrepancy": bool(res.get("ts_discrepancy", False)),
+        "vis_discrepancy": bool(res.get("vis_discrepancy", False)),
+    }
 
-def get_latest_taf_from_archive(icao: str) -> Optional[str]:
-    """Retrieves the most recent published TAF on record for this airport."""
-    if os.path.isfile(ARCHIVE_CSV_FILE):
-        try:
-            with open(ARCHIVE_CSV_FILE, "r", encoding="utf-8", errors="replace") as f:
-                reader = csv.reader(f)
-                next(reader, None)
-                latest = None
-                for row in reader:
-                    if len(row) >= 7 and row[2] == icao:
-                        raw = row[6].strip()
-                        if raw and "NIL" not in raw:
-                            latest = raw
-                if latest:
-                    return latest
-        except Exception:
-            pass
-
-    if os.path.isfile(DB_FILE):
-        try:
-            with open(DB_FILE, "r", encoding="utf-8", errors="replace") as f:
-                d = json.load(f)
-                t = d.get("airports", {}).get(icao, {}).get("active_taf", {}).get("raw_text")
-                if t and "NIL" not in t:
-                    return t
-        except Exception:
-            pass
-    return None
 
 def export_archive_csv() -> str:
     """Returns the full contents of observations_archive.csv."""
-    if os.path.isfile(ARCHIVE_CSV_FILE):
-        with open(ARCHIVE_CSV_FILE, "r", encoding="utf-8", errors="replace") as f:
-            return f.read()
+    with DB_LOCK:
+        best_content = None
+        best_score = None
+        for csv_path in _candidate_csv_paths():
+            try:
+                mtime = os.path.getmtime(csv_path)
+                with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+                    content = f.read()
+                score = (len(content.splitlines()), mtime)
+                if best_score is None or score > best_score:
+                    best_score = score
+                    best_content = content
+            except Exception:
+                continue
+        if best_content is not None:
+            return best_content
     return "fetch_timestamp_utc,cycle_zulu,icao,airport_name,metar_time_zulu,metar_raw,taf_raw,wind_dir,wind_spd_kt,vis_m,weather_phenomena,active_runway,headwind_kt,crosswind_kt,crosswind_dir,discrepancy_alert\n"
 
-def save_database(data: Dict[str, Any]) -> None:
-    """Atomically writes snapshot to aerocast_db.json and appends to CSV archive."""
-    temp_file = DB_FILE + ".tmp"
-    with open(temp_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(temp_file, DB_FILE)
 
-    try:
-        now_utc = datetime.now(timezone.utc)
-        append_to_csv_archive(data.get("airports", {}), now_utc)
-    except Exception as e:
-        print(f"Warning: Failed to append to CSV archive: {e}")
+def save_database(data: Dict[str, Any]) -> None:
+    """Atomically writes snapshot to aerocast_db.json (or /tmp fallback on read-only FS) and updates cache + CSV."""
+    with DB_LOCK:
+        db_key = os.path.abspath(DB_FILE)
+        saved_to_disk = False
+        for candidate_path in (DB_FILE, _get_fallback_db_path()):
+            try:
+                _atomic_write_json(candidate_path, data)
+                ap = os.path.abspath(candidate_path)
+                st = os.stat(ap)
+                _DB_CACHE[ap] = (st.st_mtime_ns, st.st_size, data)
+                saved_to_disk = True
+                break
+            except (OSError, PermissionError):
+                continue
+
+        if saved_to_disk:
+            _IN_MEMORY_FALLBACK.pop(db_key, None)
+        else:
+            _IN_MEMORY_FALLBACK[db_key] = data
+            print("Warning: Read-only/unwritable filesystem; snapshot cached in memory only.")
+
+        try:
+            now_utc = _parse_iso_utc(data.get("last_updated_utc")) or datetime.now(timezone.utc)
+            append_to_csv_archive(data.get("airports", {}), now_utc)
+        except Exception as e:
+            print(f"Warning: Failed to append to CSV archive: {e}")
+
 
 def load_database() -> Optional[Dict[str, Any]]:
-    """Reads snapshot directly from aerocast_db.json in < 2ms."""
-    if not os.path.isfile(DB_FILE):
-        return None
-    try:
-        with open(DB_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return None
+    """Reads the newest valid snapshot using (path, mtime_ns, size) cache under DB_LOCK."""
+    with DB_LOCK:
+        candidates: List[Tuple[datetime, int, Dict[str, Any]]] = []
+        seen_paths = set()
+        for candidate_path in (DB_FILE, _get_fallback_db_path()):
+            ap = os.path.abspath(candidate_path)
+            if ap in seen_paths or not os.path.isfile(ap):
+                continue
+            seen_paths.add(ap)
+            try:
+                st = os.stat(ap)
+                cached = _DB_CACHE.get(ap)
+                if cached and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
+                    obj = cached[2]
+                else:
+                    with open(ap, "r", encoding="utf-8") as f:
+                        obj = json.load(f)
+                    if isinstance(obj, dict) and "airports" in obj:
+                        _DB_CACHE[ap] = (st.st_mtime_ns, st.st_size, obj)
+                if isinstance(obj, dict) and "airports" in obj:
+                    dt = _parse_iso_utc(obj.get("last_updated_utc")) or datetime.min.replace(tzinfo=timezone.utc)
+                    arch_len = len(obj.get("metar_taf_archive", []))
+                    candidates.append((dt, arch_len, obj))
+            except Exception:
+                continue
+
+        db_key = os.path.abspath(DB_FILE)
+        mem_obj = _IN_MEMORY_FALLBACK.get(db_key)
+        if isinstance(mem_obj, dict) and "airports" in mem_obj:
+            dt = _parse_iso_utc(mem_obj.get("last_updated_utc")) or datetime.min.replace(tzinfo=timezone.utc)
+            arch_len = len(mem_obj.get("metar_taf_archive", []))
+            candidates.append((dt, arch_len, mem_obj))
+
+        if not candidates:
+            return None
+        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        return candidates[0][2]
+
 
 def export_fleet_csv(db_snapshot: Dict[str, Any]) -> str:
     """Exports full 26-airport status to a readable CSV string (ready for Google Sheets/Excel)."""
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
-        "ICAO", "Airport Name", "Runway", "Zulu Time", "Wind Dir", "Wind Spd (KT)",
-        "Visibility (m)", "Weather Phenomena", "Low Vis Alert (<5000m)", "Low Vis Cause",
-        "Headwind (KT)", "Crosswind (KT)", "Crosswind Dir", "Rain PoP (%)", "Radar dBZ",
-        "Approach Status", "TAF Deficit Alert", "Updated UTC"
+        "ICAO", "Airport Name", "Active Runway", "Zulu Time", "Wind Dir", "Wind Spd (KT)",
+        "Gust (KT)", "Visibility (m)", "Weather Phenomena", "Low Vis Alert (<5000m)", "Low Vis Cause",
+        "Headwind (KT)", "Crosswind (KT)", "Crosswind Dir", "Max Crosswind (KT)",
+        "Model PoP (%)", "CAPE (J/kg)", "Condition Status", "TAF Deficit Alert", "Updated UTC"
     ])
 
     airports = db_snapshot.get("airports", {})
@@ -880,23 +2000,26 @@ def export_fleet_csv(db_snapshot: Dict[str, Any]) -> str:
         m = data.get("latest_metar", {})
         v = data.get("tactical_runway_vector", {})
         d = data.get("discrepancy", {})
+        s = data.get("model_sounding", {})
         writer.writerow([
             icao,
             data.get("name", ""),
-            data.get("rwy", ""),
+            v.get("active_runway_ident", data.get("rwy_ident", data.get("rwy", ""))),
             m.get("timestamp_zulu", ""),
-            m.get("wind_dir", ""),
+            v.get("wind_dir", m.get("wind_dir", "")),
             m.get("wind_speed_kt", ""),
+            m.get("wind_gust_kt", 0),
             m.get("visibility_m", ""),
-            ", ".join(m.get("rain_phenomena", []) + m.get("mist_phenomena", [])),
+            ", ".join(m.get("weather_tokens", m.get("rain_phenomena", []) + m.get("mist_phenomena", []))),
             "ALERT" if m.get("has_reduced_vis") else "NORMAL",
             m.get("reduced_vis_cause", ""),
             v.get("headwind_kt", ""),
             v.get("crosswind_kt", ""),
             v.get("crosswind_dir", ""),
+            v.get("max_crosswind_kt", ""),
             v.get("pop_percent", ""),
-            v.get("dbz", ""),
-            v.get("target_approach", ""),
+            s.get("cape", ""),
+            v.get("intensity", ""),
             "DEFICIT" if d.get("rain_discrepancy") else "NORMAL",
             updated
         ])

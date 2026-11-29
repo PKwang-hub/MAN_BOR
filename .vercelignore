@@ -2,4 +2,7 @@ Procfile
 render.yaml
 __pycache__/
 *.pyc
+*.tmp
+*.log
 .pytest_cache/
+test_*.py
