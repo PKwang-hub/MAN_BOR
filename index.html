@@ -520,8 +520,11 @@
           tickerEl.className = lastSyncError ? 'network-alert-strip' : 'network-alert-strip normal';
           countEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING';
           if (lastSyncError) {
+            const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             const targetOrigin = S.API_BASE || window.location.origin;
-            titleEl.textContent = 'BACKEND OFFLINE (' + lastSyncError + ') — Start server (python aerocast_web/server.py) and open ' + targetOrigin;
+            titleEl.textContent = isLocal
+              ? ('BACKEND OFFLINE (' + lastSyncError + ') — Start server (python aerocast_web/server.py) and open ' + targetOrigin)
+              : ('BACKEND OFFLINE (' + lastSyncError + ') — API unreachable on ' + targetOrigin);
           } else {
             titleEl.textContent = 'SYNCING 26 THAI AERODROMES';
           }
@@ -861,8 +864,11 @@
             banner.className = lastSyncError ? 'local-banner alert' : 'local-banner';
             tagEl.className = lastSyncError ? 'status-tag alert' : 'status-tag';
             tagEl.textContent = lastSyncError ? 'BACKEND OFFLINE' : 'SYNCING';
+            const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
             msgEl.textContent = lastSyncError
-              ? ('Backend API unreachable at ' + targetOrigin + ' (' + lastSyncError + '). Run python aerocast_web/server.py.')
+              ? (isLocal
+                  ? ('Backend API unreachable at ' + targetOrigin + ' (' + lastSyncError + '). Run python aerocast_web/server.py.')
+                  : ('Backend API unreachable on ' + targetOrigin + ' (' + lastSyncError + ').'))
               : 'Connecting to AeroCast backend...';
             etaEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNC';
           }

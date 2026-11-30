@@ -920,9 +920,10 @@ class TestLiveUpstreamAndServer(_IsolatedPersistenceMixin, unittest.TestCase):
             self.assertTrue(snap["is_live"])
             self.assertTrue(snap["metar_live"])
             self.assertTrue(snap["sounding_live"])
-            self.assertTrue(snap["last_live_ingest_utc"].startswith("2026-11-29"))
+            today_utc = datetime.now(timezone.utc)
+            self.assertTrue(snap["last_live_ingest_utc"].startswith(today_utc.strftime("%Y-%m-%d")))
             vtbd = snap["airports"]["VTBD"]
-            self.assertIn("29", vtbd["latest_metar"]["raw_text"])
+            self.assertRegex(vtbd["latest_metar"]["raw_text"], rf"\b{today_utc.strftime('%d')}\d{{4}}Z\b")
             self.assertNotIn("210200Z", vtbd["latest_metar"]["raw_text"])
             self.assertIsNotNone(vtbd["model_sounding"]["cape"])
             self.assertEqual(vtbd["model_sounding"]["source"], "Open-Meteo NWP")

@@ -1,45 +1,50 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/verification", "destination": "/verification.html" },
-    { "source": "/api/(.*)", "destination": "/app.py" }
+  "version": 2,
+  "builds": [
+    { "src": "app.py", "use": "@vercel/python" },
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "verification.html", "use": "@vercel/static" },
+    { "src": "app.css", "use": "@vercel/static" },
+    { "src": "shared.js", "use": "@vercel/static" },
+    { "src": "manifest.json", "use": "@vercel/static" },
+    { "src": "logo.png", "use": "@vercel/static" },
+    { "src": "favicon.png", "use": "@vercel/static" }
   ],
-  "headers": [
+  "routes": [
     {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
-      ]
+      "src": "/api/snapshot",
+      "dest": "/app.py",
+      "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "source": "/api/snapshot",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
+      "src": "/api/airports",
+      "dest": "/app.py",
+      "headers": { "Cache-Control": "public, max-age=86400" }
     },
     {
-      "source": "/api/airports",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
-      ]
+      "src": "/api/(.*)",
+      "dest": "/app.py",
+      "headers": { "Cache-Control": "no-store, no-cache, must-revalidate" }
     },
     {
-      "source": "/",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
+      "src": "/verification",
+      "dest": "/verification.html",
+      "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "source": "/(index\\.html|verification|verification\\.html)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
-      ]
+      "src": "/(index\\.html|verification\\.html)",
+      "dest": "/$1",
+      "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "source": "/(app\\.css|shared\\.js|logo\\.png|favicon\\.png|manifest\\.json)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
-      ]
+      "src": "/(app\\.css|shared\\.js|logo\\.png|favicon\\.png|manifest\\.json)",
+      "dest": "/$1",
+      "headers": { "Cache-Control": "public, max-age=86400" }
+    },
+    {
+      "src": "/",
+      "dest": "/index.html",
+      "headers": { "Cache-Control": "no-cache" }
     }
   ]
 }
