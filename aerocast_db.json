@@ -1,45 +1,33 @@
 {
   "version": "2.1-unified",
-  "last_updated_utc": "2026-11-29T15:34:06.590781+00:00",
-  "last_live_ingest_utc": "2026-11-29T15:34:06.590781+00:00",
+  "last_updated_utc": "2026-11-30T01:48:21.285890+00:00",
+  "last_live_ingest_utc": "2026-11-30T01:48:21.285890+00:00",
   "is_live": true,
   "metar_live": true,
   "sounding_live": true,
   "ingest_error": null,
   "cadence": {
-    "is_active_window": false,
-    "window_name": "STANDBY / NIGHT HOLD",
+    "is_active_window": true,
+    "window_name": "DAYLIGHT OPS (2210Z - 1210Z)",
     "slots_minute": [
       10,
       40
     ],
-    "next_slot_zulu": "2210Z",
-    "seconds_remaining": 23753,
-    "countdown_text": "6h 35m"
+    "next_slot_zulu": "0210Z",
+    "seconds_remaining": 1298,
+    "countdown_text": "21m 38s"
   },
   "global_alerts": {
     "rain_alerts": [
       {
-        "icao": "VTST",
-        "name": "Trang (TST)",
+        "icao": "VTSR",
+        "name": "Ranong (UNN)",
         "intensity": "Light Rain (-RA)",
-        "rwy": 261
+        "rwy": 204
       }
     ],
     "vis_alerts": [],
     "observed_rain_airports": [
-      {
-        "icao": "VTSG",
-        "name": "Krabi (KBV)",
-        "intensity": "Light Rain (-RA)",
-        "taf_covered": true
-      },
-      {
-        "icao": "VTSS",
-        "name": "Hat Yai (HDY)",
-        "intensity": "Light Rain (-RA)",
-        "taf_covered": true
-      },
       {
         "icao": "VTSB",
         "name": "Surat Thani (URT)",
@@ -49,24 +37,18 @@
       {
         "icao": "VTSM",
         "name": "Koh Samui (USM)",
-        "intensity": "Light Rain (-RA)",
+        "intensity": "Thunderstorm (-TSRA)",
         "taf_covered": true
       },
       {
-        "icao": "VTST",
-        "name": "Trang (TST)",
+        "icao": "VTSR",
+        "name": "Ranong (UNN)",
         "intensity": "Light Rain (-RA)",
         "taf_covered": false
-      },
-      {
-        "icao": "VTSF",
-        "name": "Nakhon Si Thammarat (NST)",
-        "intensity": "Light Rain (-RA)",
-        "taf_covered": true
       }
     ],
     "total_alerts": 1,
-    "observed_rain_count": 6
+    "observed_rain_count": 3
   },
   "airports": {
     "VTBD": {
@@ -113,23 +95,23 @@
       "lat": 13.9126,
       "lon": 100.6067,
       "latest_metar": {
-        "raw_text": "METAR VTBD 291500Z 03007KT 9999 FEW030 BKN080 28/19 Q1017 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTBD 300130Z 01007KT 9999 FEW030 BKN090 27/19 Q1017 NOSIG",
+        "timestamp_zulu": "300130Z",
+        "observation_utc": "2026-11-30T01:30:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 30,
-        "wind_dir_str": "030",
+        "wind_dir": 10,
+        "wind_dir_str": "010",
         "wind_speed_kt": 7,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 28,
+        "temp_c": 27,
         "dewpoint_c": 19,
         "qnh_hpa": 1017,
         "clouds": [
           "FEW030",
-          "BKN080"
+          "BKN090"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -142,22 +124,22 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTBD 291100Z 2912/3018 01008KT 9999 FEW030 SCT100",
+        "raw_text": "TAF VTBD 292300Z 3000/0106 01008KT 9999 FEW030 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTBD",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3018",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/0106",
           "active_wind": "010/8KT",
           "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 3000ft, Scattered (3-4 oktas) 10000ft",
+          "active_clouds": "Few (1-2 oktas) 3000ft, Broken Ceiling (5-7 oktas) 10000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
@@ -170,14 +152,14 @@
             "wx": [],
             "clouds": [
               "FEW030",
-              "SCT100"
+              "BKN100"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3018",
-              "text": "2912/3018 01008KT 9999 FEW030 SCT100"
+              "header": "3000/0106",
+              "text": "3000/0106 01008KT 9999 FEW030 BKN100"
             }
           ]
         }
@@ -204,31 +186,31 @@
           "03L",
           "03R"
         ],
-        "wind_dir": 30,
-        "wind_dir_str": "030",
+        "wind_dir": 10,
+        "wind_dir_str": "010",
         "wind_spd_kt": 7,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 7.0,
-        "crosswind_kt": 0.1,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 6.6,
+        "crosswind_kt": 2.3,
+        "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.1,
+        "max_crosswind_kt": 2.3,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 2
+        "pop_percent": 4
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 126.0,
-        "pwat": 46.7,
-        "model_pop": 2,
+        "cape": 30.0,
+        "cin": 24.0,
+        "pwat": 49.9,
+        "model_pop": 4,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -306,6 +288,29 @@
           "crosswind_kt": 0.1,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 0.1
+        },
+        {
+          "timestamp_zulu": "300130Z",
+          "observation_utc": "2026-11-30T01:30:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTBD 300130Z 01007KT 9999 FEW030 BKN090 27/19 Q1017 NOSIG",
+          "wind_dir": 10,
+          "wind_dir_str": "010",
+          "wind_speed_kt": 7,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 27,
+          "dewpoint_c": 19,
+          "qnh_hpa": 1017,
+          "active_runway": "03L",
+          "headwind_kt": 6.6,
+          "crosswind_kt": 2.3,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 2.3
         }
       ],
       "taf_history": [
@@ -346,6 +351,15 @@
           "is_live": true,
           "raw_text": "TAF VTBD 291100Z 2912/3018 01008KT 9999 FEW030 SCT100",
           "valid_str": "2912/3018",
+          "active_summary": "Prevailing 010/8KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTBD 292300Z 3000/0106 01008KT 9999 FEW030 BKN100",
+          "valid_str": "3000/0106",
           "active_summary": "Prevailing 010/8KT, Vis 9999m"
         }
       ]
@@ -408,23 +422,23 @@
       "lat": 13.6858,
       "lon": 100.7489,
       "latest_metar": {
-        "raw_text": "METAR VTBS 291500Z 01009KT 9999 FEW030 BKN100 28/20 Q1017 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTBS 300130Z 02009KT 9999 FEW030 BKN080 27/20 Q1017 NOSIG",
+        "timestamp_zulu": "300130Z",
+        "observation_utc": "2026-11-30T01:30:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 10,
-        "wind_dir_str": "010",
+        "wind_dir": 20,
+        "wind_dir_str": "020",
         "wind_speed_kt": 9,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 28,
+        "temp_c": 27,
         "dewpoint_c": 20,
         "qnh_hpa": 1017,
         "clouds": [
           "FEW030",
-          "BKN100"
+          "BKN080"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -437,47 +451,42 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTBS 291100Z 2912/3018 04008KT 9999 FEW020 BKN100 BECMG 3012/3014 34008KT",
+        "raw_text": "TAF VTBS 292300Z 3000/0106 05008KT 9999 FEW030 SCT100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTBS",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3018",
-          "active_wind": "040/8KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/0106",
+          "active_wind": "050/8KT",
           "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
+          "active_clouds": "Few (1-2 oktas) 3000ft, Scattered (3-4 oktas) 10000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 040/8KT, Vis 9999m",
+          "active_summary": "Prevailing 050/8KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "040/8KT",
+            "wind_str": "050/8KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "FEW020",
-              "BKN100"
+              "FEW030",
+              "SCT100"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3018",
-              "text": "2912/3018 04008KT 9999 FEW020 BKN100"
-            },
-            {
-              "type": "BECMG",
-              "header": "BECMG 3012/3014",
-              "text": "BECMG 3012/3014 34008KT"
+              "header": "3000/0106",
+              "text": "3000/0106 05008KT 9999 FEW030 SCT100"
             }
           ]
         }
@@ -493,7 +502,7 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
         "active_groups": [],
-        "active_summary": "Prevailing 040/8KT, Vis 9999m"
+        "active_summary": "Prevailing 050/8KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "01/19, 02L/20R & 02R/20L",
@@ -505,31 +514,31 @@
           "02L",
           "02R"
         ],
-        "wind_dir": 10,
-        "wind_dir_str": "010",
+        "wind_dir": 20,
+        "wind_dir_str": "020",
         "wind_spd_kt": 9,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "headwind_kt": 9.0,
-        "crosswind_kt": 0.6,
-        "crosswind_dir": "LEFT",
+        "crosswind_kt": 0.9,
+        "crosswind_dir": "RIGHT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.6,
+        "max_crosswind_kt": 0.9,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 2
+        "pop_percent": 0
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 170.0,
-        "pwat": 46.8,
-        "model_pop": 2,
+        "cape": 50.0,
+        "cin": 21.0,
+        "pwat": 51.3,
+        "model_pop": 0,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -607,6 +616,29 @@
           "crosswind_kt": 0.6,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 0.6
+        },
+        {
+          "timestamp_zulu": "300130Z",
+          "observation_utc": "2026-11-30T01:30:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTBS 300130Z 02009KT 9999 FEW030 BKN080 27/20 Q1017 NOSIG",
+          "wind_dir": 20,
+          "wind_dir_str": "020",
+          "wind_speed_kt": 9,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 27,
+          "dewpoint_c": 20,
+          "qnh_hpa": 1017,
+          "active_runway": "01",
+          "headwind_kt": 9.0,
+          "crosswind_kt": 0.9,
+          "crosswind_dir": "RIGHT",
+          "max_crosswind_kt": 0.9
         }
       ],
       "taf_history": [
@@ -648,6 +680,15 @@
           "raw_text": "TAF VTBS 291100Z 2912/3018 04008KT 9999 FEW020 BKN100 BECMG 3012/3014 34008KT",
           "valid_str": "2912/3018",
           "active_summary": "Prevailing 040/8KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTBS 292300Z 3000/0106 05008KT 9999 FEW030 SCT100",
+          "valid_str": "3000/0106",
+          "active_summary": "Prevailing 050/8KT, Vis 9999m"
         }
       ]
     },
@@ -681,22 +722,22 @@
       "lat": 18.7668,
       "lon": 98.9626,
       "latest_metar": {
-        "raw_text": "METAR VTCC 291500Z 29003KT 270V330 9999 SCT035 23/17 Q1020 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTCC 300130Z 31004KT 250V010 9999 FEW035 21/16 Q1022 NOSIG",
+        "timestamp_zulu": "300130Z",
+        "observation_utc": "2026-11-30T01:30:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 290,
-        "wind_dir_str": "290",
-        "wind_speed_kt": 3,
+        "wind_dir": 310,
+        "wind_dir_str": "310",
+        "wind_speed_kt": 4,
         "wind_gust_kt": 0,
-        "wind_var_from": 270,
-        "wind_var_to": 330,
+        "wind_var_from": 250,
+        "wind_var_to": 10,
         "visibility_m": 9999,
-        "temp_c": 23,
-        "dewpoint_c": 17,
-        "qnh_hpa": 1020,
+        "temp_c": 21,
+        "dewpoint_c": 16,
+        "qnh_hpa": 1022,
         "clouds": [
-          "SCT035"
+          "FEW035"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -709,19 +750,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTCC 291100Z 2912/3018 36005KT 9999 FEW035",
+        "raw_text": "TAF VTCC 292300Z 3000/0106 36005KT 9999 FEW035 BECMG 3003/3005 17005KT BECMG 3010/3012 27005KT BECMG 3014/3016 36005KT BECMG 0102/0104 18005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTCC",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3018",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/0106",
           "active_wind": "360/5KT",
           "active_vis_m": 9999,
           "active_clouds": "Few (1-2 oktas) 3500ft",
@@ -742,8 +783,28 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3018",
-              "text": "2912/3018 36005KT 9999 FEW035"
+              "header": "3000/0106",
+              "text": "3000/0106 36005KT 9999 FEW035"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3003/3005",
+              "text": "BECMG 3003/3005 17005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3010/3012",
+              "text": "BECMG 3010/3012 27005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3014/3016",
+              "text": "BECMG 3014/3016 36005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 0102/0104",
+              "text": "BECMG 0102/0104 18005KT"
             }
           ]
         }
@@ -769,18 +830,18 @@
         "parallel_active_idents": [
           "36"
         ],
-        "wind_dir": 290,
-        "wind_dir_str": "290",
-        "wind_spd_kt": 3,
+        "wind_dir": 310,
+        "wind_dir_str": "310",
+        "wind_spd_kt": 4,
         "wind_gust_kt": 0,
-        "wind_var_from": 270,
-        "wind_var_to": 330,
-        "headwind_kt": 1.0,
-        "crosswind_kt": 2.8,
+        "wind_var_from": 250,
+        "wind_var_to": 10,
+        "headwind_kt": 2.6,
+        "crosswind_kt": 3.1,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.0,
+        "max_crosswind_kt": 4.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
@@ -789,11 +850,11 @@
       },
       "model_sounding": {
         "cape": 0.0,
-        "cin": 27.0,
-        "pwat": 29.7,
+        "cin": 45.0,
+        "pwat": 31.6,
         "model_pop": 0,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -871,6 +932,29 @@
           "crosswind_kt": 2.8,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 3.0
+        },
+        {
+          "timestamp_zulu": "300130Z",
+          "observation_utc": "2026-11-30T01:30:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTCC 300130Z 31004KT 250V010 9999 FEW035 21/16 Q1022 NOSIG",
+          "wind_dir": 310,
+          "wind_dir_str": "310",
+          "wind_speed_kt": 4,
+          "wind_gust_kt": 0,
+          "wind_var_from": 250,
+          "wind_var_to": 10,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 21,
+          "dewpoint_c": 16,
+          "qnh_hpa": 1022,
+          "active_runway": "36",
+          "headwind_kt": 2.6,
+          "crosswind_kt": 3.1,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 4.0
         }
       ],
       "taf_history": [
@@ -912,6 +996,15 @@
           "raw_text": "TAF VTCC 291100Z 2912/3018 36005KT 9999 FEW035",
           "valid_str": "2912/3018",
           "active_summary": "Prevailing 360/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTCC 292300Z 3000/0106 36005KT 9999 FEW035 BECMG 3003/3005 17005KT BECMG 3010/3012 27005KT BECMG 3014/3016 36005KT BECMG 0102/0104 18005KT",
+          "valid_str": "3000/0106",
+          "active_summary": "Prevailing 360/5KT, Vis 9999m"
         }
       ]
     },
@@ -945,22 +1038,22 @@
       "lat": 19.9522,
       "lon": 99.8828,
       "latest_metar": {
-        "raw_text": "METAR VTCT 291500Z 26002KT CAVOK 19/15 Q1022 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTCT 300100Z VRB02KT 9999 SCT045 17/15 Q1022 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 260,
-        "wind_dir_str": "260",
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
         "wind_speed_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 19,
+        "temp_c": 17,
         "dewpoint_c": 15,
         "qnh_hpa": 1022,
         "clouds": [
-          "CAVOK"
+          "SCT045"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -973,41 +1066,51 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTCT 291100Z 2912/3018 03005KT 9999 FEW025",
+        "raw_text": "TAF VTCT 292300Z 3000/0106 02005KT 9999 FEW030 BECMG 3010/3012 28005KT BECMG 3018/3020 01005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTCT",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3018",
-          "active_wind": "030/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/0106",
+          "active_wind": "020/5KT",
           "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 2500ft",
+          "active_clouds": "Few (1-2 oktas) 3000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 030/5KT, Vis 9999m",
+          "active_summary": "Prevailing 020/5KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "030/5KT",
+            "wind_str": "020/5KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "FEW025"
+              "FEW030"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3018",
-              "text": "2912/3018 03005KT 9999 FEW025"
+              "header": "3000/0106",
+              "text": "3000/0106 02005KT 9999 FEW030"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3010/3012",
+              "text": "BECMG 3010/3012 28005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3018/3020",
+              "text": "BECMG 3018/3020 01005KT"
             }
           ]
         }
@@ -1023,7 +1126,7 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
         "active_groups": [],
-        "active_summary": "Prevailing 030/5KT, Vis 9999m"
+        "active_summary": "Prevailing 020/5KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "03/21",
@@ -1033,18 +1136,18 @@
         "parallel_active_idents": [
           "21"
         ],
-        "wind_dir": 260,
-        "wind_dir_str": "260",
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
         "wind_spd_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 1.3,
-        "crosswind_kt": 1.5,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 1.5,
+        "max_crosswind_kt": 2.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
@@ -1052,12 +1155,12 @@
         "pop_percent": 0
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 53.0,
-        "pwat": 27.1,
+        "cape": 10.0,
+        "cin": 51.0,
+        "pwat": 29.0,
         "model_pop": 0,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -1135,6 +1238,29 @@
           "crosswind_kt": 1.5,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 1.5
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTCT 300100Z VRB02KT 9999 SCT045 17/15 Q1022 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 2,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 17,
+          "dewpoint_c": 15,
+          "qnh_hpa": 1022,
+          "active_runway": "21",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 2.0
         }
       ],
       "taf_history": [
@@ -1176,6 +1302,15 @@
           "raw_text": "TAF VTCT 291100Z 2912/3018 03005KT 9999 FEW025",
           "valid_str": "2912/3018",
           "active_summary": "Prevailing 030/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTCT 292300Z 3000/0106 02005KT 9999 FEW030 BECMG 3010/3012 28005KT BECMG 3018/3020 01005KT",
+          "valid_str": "3000/0106",
+          "active_summary": "Prevailing 020/5KT, Vis 9999m"
         }
       ]
     },
@@ -1209,22 +1344,22 @@
       "lat": 18.808,
       "lon": 100.7833,
       "latest_metar": {
-        "raw_text": "METAR VTCN 291300Z 01002KT 9999 FEW045 23/21 Q1019 NOSIG",
-        "timestamp_zulu": "291300Z",
-        "observation_utc": "2026-11-29T13:00:00+00:00",
+        "raw_text": "METAR VTCN 300100Z 02003KT 340V060 9999 SCT045 21/20 Q1020 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 10,
-        "wind_dir_str": "010",
-        "wind_speed_kt": 2,
+        "wind_dir": 20,
+        "wind_dir_str": "020",
+        "wind_speed_kt": 3,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
+        "wind_var_from": 340,
+        "wind_var_to": 60,
         "visibility_m": 9999,
-        "temp_c": 23,
-        "dewpoint_c": 21,
-        "qnh_hpa": 1019,
+        "temp_c": 21,
+        "dewpoint_c": 20,
+        "qnh_hpa": 1020,
         "clouds": [
-          "FEW045"
+          "SCT045"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -1237,41 +1372,58 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTCN 291100Z 2912/3012 02005KT 9999 FEW025",
+        "raw_text": "TAF VTCN 292300Z 3000/3024 00000KT 1000 BR FEW035 BECMG 3001/3003 36005KT 9999 NSW BECMG 3005/3007 18005KT BECMG 3009/3011 36005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTCN",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "020/5KT",
-          "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 2500ft",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "000/0KT",
+          "active_vis_m": 1000,
+          "active_clouds": "Few (1-2 oktas) 3500ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
-          "has_reduced_vis": false,
+          "has_reduced_vis": true,
           "active_groups": [],
-          "active_summary": "Prevailing 020/5KT, Vis 9999m",
+          "active_summary": "Prevailing 000/0KT, Vis 1000m. Moderate Mist (Vis 1000m-5000m)",
           "prevailing": {
-            "wind_str": "020/5KT",
-            "vis_m": 9999,
-            "wx": [],
+            "wind_str": "000/0KT",
+            "vis_m": 1000,
+            "wx": [
+              "BR"
+            ],
             "clouds": [
-              "FEW025"
+              "FEW035"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 02005KT 9999 FEW025"
+              "header": "3000/3024",
+              "text": "3000/3024 00000KT 1000 BR FEW035"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3001/3003",
+              "text": "BECMG 3001/3003 36005KT 9999 NSW"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3005/3007",
+              "text": "BECMG 3005/3007 18005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3009/3011",
+              "text": "BECMG 3009/3011 36005KT"
             }
           ]
         }
@@ -1284,10 +1436,10 @@
         "vis_discrepancy": false,
         "taf_has_rain": false,
         "taf_has_ts": false,
-        "taf_has_low_vis": false,
-        "taf_min_vis_m": 9999,
+        "taf_has_low_vis": true,
+        "taf_min_vis_m": 1000,
         "active_groups": [],
-        "active_summary": "Prevailing 020/5KT, Vis 9999m"
+        "active_summary": "Prevailing 000/0KT, Vis 1000m. Moderate Mist (Vis 1000m-5000m)"
       },
       "tactical_runway_vector": {
         "rwy_ident": "02/20",
@@ -1297,31 +1449,31 @@
         "parallel_active_idents": [
           "02"
         ],
-        "wind_dir": 10,
-        "wind_dir_str": "010",
-        "wind_spd_kt": 2,
+        "wind_dir": 20,
+        "wind_dir_str": "020",
+        "wind_spd_kt": 3,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "headwind_kt": 2.0,
-        "crosswind_kt": 0.3,
-        "crosswind_dir": "LEFT",
+        "wind_var_from": 340,
+        "wind_var_to": 60,
+        "headwind_kt": 3.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "HEAD",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.3,
+        "max_crosswind_kt": 1.9,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 4
       },
       "model_sounding": {
-        "cape": 10.0,
-        "cin": 130.0,
-        "pwat": 35.0,
-        "model_pop": 0,
+        "cape": 50.0,
+        "cin": 4.0,
+        "pwat": 34.4,
+        "model_pop": 4,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -1399,6 +1551,29 @@
           "crosswind_kt": 0.3,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 0.3
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTCN 300100Z 02003KT 340V060 9999 SCT045 21/20 Q1020 NOSIG",
+          "wind_dir": 20,
+          "wind_dir_str": "020",
+          "wind_speed_kt": 3,
+          "wind_gust_kt": 0,
+          "wind_var_from": 340,
+          "wind_var_to": 60,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 21,
+          "dewpoint_c": 20,
+          "qnh_hpa": 1020,
+          "active_runway": "02",
+          "headwind_kt": 3.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "HEAD",
+          "max_crosswind_kt": 1.9
         }
       ],
       "taf_history": [
@@ -1440,6 +1615,15 @@
           "raw_text": "TAF VTCN 291100Z 2912/3012 02005KT 9999 FEW025",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 020/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTCN 292300Z 3000/3024 00000KT 1000 BR FEW035 BECMG 3001/3003 36005KT 9999 NSW BECMG 3005/3007 18005KT BECMG 3009/3011 36005KT",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 000/0KT, Vis 1000m. Moderate Mist (Vis 1000m-5000m)"
         }
       ]
     },
@@ -1473,20 +1657,20 @@
       "lat": 18.2619,
       "lon": 99.5053,
       "latest_metar": {
-        "raw_text": "METAR VTCL 291300Z 04005KT CAVOK 24/18 Q1019 NOSIG",
-        "timestamp_zulu": "291300Z",
-        "observation_utc": "2026-11-29T13:00:00+00:00",
+        "raw_text": "METAR VTCL 300100Z 00000KT CAVOK 20/19 Q1021 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 40,
-        "wind_dir_str": "040",
-        "wind_speed_kt": 5,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_speed_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 24,
-        "dewpoint_c": 18,
-        "qnh_hpa": 1019,
+        "temp_c": 20,
+        "dewpoint_c": 19,
+        "qnh_hpa": 1021,
         "clouds": [
           "CAVOK"
         ],
@@ -1501,41 +1685,51 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTCL 291100Z 2912/3012 06005KT 9999 FEW040",
+        "raw_text": "TAF VTCL 292300Z 3000/3024 01005KT 9999 SCT030 BECMG 3006/3008 16005KT BECMG 3010/3012 36005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTCL",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "060/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "010/5KT",
           "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 4000ft",
+          "active_clouds": "Scattered (3-4 oktas) 3000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 060/5KT, Vis 9999m",
+          "active_summary": "Prevailing 010/5KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "060/5KT",
+            "wind_str": "010/5KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "FEW040"
+              "SCT030"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 06005KT 9999 FEW040"
+              "header": "3000/3024",
+              "text": "3000/3024 01005KT 9999 SCT030"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3006/3008",
+              "text": "BECMG 3006/3008 16005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3010/3012",
+              "text": "BECMG 3010/3012 36005KT"
             }
           ]
         }
@@ -1551,41 +1745,41 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
         "active_groups": [],
-        "active_summary": "Prevailing 060/5KT, Vis 9999m"
+        "active_summary": "Prevailing 010/5KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "18/36",
         "rwy_dimensions": "1,975m x 30m",
-        "active_runway_ident": "36",
-        "active_runway_heading": 355,
+        "active_runway_ident": "18",
+        "active_runway_heading": 175,
         "parallel_active_idents": [
-          "36"
+          "18"
         ],
-        "wind_dir": 40,
-        "wind_dir_str": "040",
-        "wind_spd_kt": 5,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_spd_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 3.5,
-        "crosswind_kt": 3.5,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "CALM",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.5,
+        "max_crosswind_kt": 0.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 2
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 63.0,
-        "pwat": 32.1,
-        "model_pop": 0,
+        "cape": 10.0,
+        "cin": 285.0,
+        "pwat": 35.2,
+        "model_pop": 2,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -1663,6 +1857,29 @@
           "crosswind_kt": 3.5,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 3.5
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTCL 300100Z 00000KT CAVOK 20/19 Q1021 NOSIG",
+          "wind_dir": "CALM",
+          "wind_dir_str": "000",
+          "wind_speed_kt": 0,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 20,
+          "dewpoint_c": 19,
+          "qnh_hpa": 1021,
+          "active_runway": "18",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "CALM",
+          "max_crosswind_kt": 0.0
         }
       ],
       "taf_history": [
@@ -1704,6 +1921,15 @@
           "raw_text": "TAF VTCL 291100Z 2912/3012 06005KT 9999 FEW040",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 060/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTCL 292300Z 3000/3024 01005KT 9999 SCT030 BECMG 3006/3008 16005KT BECMG 3010/3012 36005KT",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 010/5KT, Vis 9999m"
         }
       ]
     },
@@ -1737,18 +1963,18 @@
       "lat": 16.7828,
       "lon": 100.2789,
       "latest_metar": {
-        "raw_text": "METAR VTPP 291300Z 00000KT CAVOK 27/21 Q1018 NOSIG",
-        "timestamp_zulu": "291300Z",
-        "observation_utc": "2026-11-29T13:00:00+00:00",
+        "raw_text": "METAR VTPP 300100Z 01003KT 320V050 CAVOK 26/21 Q1018 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": "CALM",
-        "wind_dir_str": "000",
-        "wind_speed_kt": 0,
+        "wind_dir": 10,
+        "wind_dir_str": "010",
+        "wind_speed_kt": 3,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
+        "wind_var_from": 320,
+        "wind_var_to": 50,
         "visibility_m": 9999,
-        "temp_c": 27,
+        "temp_c": 26,
         "dewpoint_c": 21,
         "qnh_hpa": 1018,
         "clouds": [
@@ -1765,41 +1991,51 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTPP 291100Z 2912/3012 30005KT 9999 FEW035",
+        "raw_text": "TAF VTPP 292300Z 3000/3024 34005KT 9999 SCT030 BECMG 3006/3008 28005KT BECMG 3012/3014 35005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTPP",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "300/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "340/5KT",
           "active_vis_m": 9999,
-          "active_clouds": "Few (1-2 oktas) 3500ft",
+          "active_clouds": "Scattered (3-4 oktas) 3000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 300/5KT, Vis 9999m",
+          "active_summary": "Prevailing 340/5KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "300/5KT",
+            "wind_str": "340/5KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "FEW035"
+              "SCT030"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 30005KT 9999 FEW035"
+              "header": "3000/3024",
+              "text": "3000/3024 34005KT 9999 SCT030"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3006/3008",
+              "text": "BECMG 3006/3008 28005KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3012/3014",
+              "text": "BECMG 3012/3014 35005KT"
             }
           ]
         }
@@ -1815,41 +2051,41 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
         "active_groups": [],
-        "active_summary": "Prevailing 300/5KT, Vis 9999m"
+        "active_summary": "Prevailing 340/5KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "14/32",
         "rwy_dimensions": "3,000m x 45m",
-        "active_runway_ident": "14",
-        "active_runway_heading": 144,
+        "active_runway_ident": "32",
+        "active_runway_heading": 324,
         "parallel_active_idents": [
-          "14"
+          "32"
         ],
-        "wind_dir": "CALM",
-        "wind_dir_str": "000",
-        "wind_spd_kt": 0,
+        "wind_dir": 10,
+        "wind_dir_str": "010",
+        "wind_spd_kt": 3,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "headwind_kt": 0.0,
-        "crosswind_kt": 0.0,
-        "crosswind_dir": "CALM",
+        "wind_var_from": 320,
+        "wind_var_to": 50,
+        "headwind_kt": 2.1,
+        "crosswind_kt": 2.2,
+        "crosswind_dir": "RIGHT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.0,
+        "max_crosswind_kt": 3.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 2
       },
       "model_sounding": {
-        "cape": 10.0,
-        "cin": 0.0,
-        "pwat": 39.2,
-        "model_pop": 0,
+        "cape": 0.0,
+        "cin": 213.0,
+        "pwat": 41.8,
+        "model_pop": 2,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -1927,6 +2163,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "CALM",
           "max_crosswind_kt": 0.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTPP 300100Z 01003KT 320V050 CAVOK 26/21 Q1018 NOSIG",
+          "wind_dir": 10,
+          "wind_dir_str": "010",
+          "wind_speed_kt": 3,
+          "wind_gust_kt": 0,
+          "wind_var_from": 320,
+          "wind_var_to": 50,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 26,
+          "dewpoint_c": 21,
+          "qnh_hpa": 1018,
+          "active_runway": "32",
+          "headwind_kt": 2.1,
+          "crosswind_kt": 2.2,
+          "crosswind_dir": "RIGHT",
+          "max_crosswind_kt": 3.0
         }
       ],
       "taf_history": [
@@ -1968,6 +2227,15 @@
           "raw_text": "TAF VTPP 291100Z 2912/3012 30005KT 9999 FEW035",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 300/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTPP 292300Z 3000/3024 34005KT 9999 SCT030 BECMG 3006/3008 28005KT BECMG 3012/3014 35005KT",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 340/5KT, Vis 9999m"
         }
       ]
     },
@@ -2001,19 +2269,19 @@
       "lat": 16.4667,
       "lon": 102.7833,
       "latest_metar": {
-        "raw_text": "METAR VTUK 291500Z 03007KT 9999 FEW030 BKN080 25/17 Q1020 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTUK 300100Z 01005KT 340V040 9999 FEW030 BKN080 23/18 Q1020 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 30,
-        "wind_dir_str": "030",
-        "wind_speed_kt": 7,
+        "wind_dir": 10,
+        "wind_dir_str": "010",
+        "wind_speed_kt": 5,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
+        "wind_var_from": 340,
+        "wind_var_to": 40,
         "visibility_m": 9999,
-        "temp_c": 25,
-        "dewpoint_c": 17,
+        "temp_c": 23,
+        "dewpoint_c": 18,
         "qnh_hpa": 1020,
         "clouds": [
           "FEW030",
@@ -2030,20 +2298,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUK 291100Z 2912/3012 07005KT 9000 FEW030",
+        "raw_text": "TAF VTUK 292300Z 3000/3024 06005KT 9000 FEW030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUK",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "070/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "060/5KT",
           "active_vis_m": 9000,
           "active_clouds": "Few (1-2 oktas) 3000ft",
           "has_rain": false,
@@ -2051,9 +2319,9 @@
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 070/5KT, Vis 9000m",
+          "active_summary": "Prevailing 060/5KT, Vis 9000m",
           "prevailing": {
-            "wind_str": "070/5KT",
+            "wind_str": "060/5KT",
             "vis_m": 9000,
             "wx": [],
             "clouds": [
@@ -2063,8 +2331,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 07005KT 9000 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 06005KT 9000 FEW030"
             }
           ]
         }
@@ -2080,7 +2348,7 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9000,
         "active_groups": [],
-        "active_summary": "Prevailing 070/5KT, Vis 9000m"
+        "active_summary": "Prevailing 060/5KT, Vis 9000m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "03/21",
@@ -2090,31 +2358,31 @@
         "parallel_active_idents": [
           "03"
         ],
-        "wind_dir": 30,
-        "wind_dir_str": "030",
-        "wind_spd_kt": 7,
+        "wind_dir": 10,
+        "wind_dir_str": "010",
+        "wind_spd_kt": 5,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "headwind_kt": 7.0,
-        "crosswind_kt": 0.5,
+        "wind_var_from": 340,
+        "wind_var_to": 40,
+        "headwind_kt": 4.6,
+        "crosswind_kt": 2.0,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.5,
+        "max_crosswind_kt": 4.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 15
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 13.0,
-        "pwat": 43.9,
-        "model_pop": 0,
+        "cape": 30.0,
+        "cin": 89.0,
+        "pwat": 46.5,
+        "model_pop": 15,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -2192,6 +2460,29 @@
           "crosswind_kt": 0.5,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 0.5
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUK 300100Z 01005KT 340V040 9999 FEW030 BKN080 23/18 Q1020 NOSIG",
+          "wind_dir": 10,
+          "wind_dir_str": "010",
+          "wind_speed_kt": 5,
+          "wind_gust_kt": 0,
+          "wind_var_from": 340,
+          "wind_var_to": 40,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 23,
+          "dewpoint_c": 18,
+          "qnh_hpa": 1020,
+          "active_runway": "03",
+          "headwind_kt": 4.6,
+          "crosswind_kt": 2.0,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 4.0
         }
       ],
       "taf_history": [
@@ -2233,6 +2524,15 @@
           "raw_text": "TAF VTUK 291100Z 2912/3012 07005KT 9000 FEW030",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 070/5KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUK 292300Z 3000/3024 06005KT 9000 FEW030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 060/5KT, Vis 9000m"
         }
       ]
     },
@@ -2266,22 +2566,22 @@
       "lat": 17.3867,
       "lon": 102.7883,
       "latest_metar": {
-        "raw_text": "METAR VTUD 291500Z 06004KT 9999 FEW040 25/17 Q1020 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTUD 300100Z VRB02KT 9999 BKN045 24/17 Q1020 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 60,
-        "wind_dir_str": "060",
-        "wind_speed_kt": 4,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_speed_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 25,
+        "temp_c": 24,
         "dewpoint_c": 17,
         "qnh_hpa": 1020,
         "clouds": [
-          "FEW040"
+          "BKN045"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -2294,20 +2594,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUD 291100Z 2912/3012 05005KT 9000 FEW030",
+        "raw_text": "TAF VTUD 292300Z 3000/3024 07005KT 9000 FEW030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUD",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "050/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "070/5KT",
           "active_vis_m": 9000,
           "active_clouds": "Few (1-2 oktas) 3000ft",
           "has_rain": false,
@@ -2315,9 +2615,9 @@
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 050/5KT, Vis 9000m",
+          "active_summary": "Prevailing 070/5KT, Vis 9000m",
           "prevailing": {
-            "wind_str": "050/5KT",
+            "wind_str": "070/5KT",
             "vis_m": 9000,
             "wx": [],
             "clouds": [
@@ -2327,8 +2627,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 05005KT 9000 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 07005KT 9000 FEW030"
             }
           ]
         }
@@ -2344,7 +2644,7 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9000,
         "active_groups": [],
-        "active_summary": "Prevailing 050/5KT, Vis 9000m"
+        "active_summary": "Prevailing 070/5KT, Vis 9000m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "12/30",
@@ -2354,31 +2654,31 @@
         "parallel_active_idents": [
           "12"
         ],
-        "wind_dir": 60,
-        "wind_dir_str": "060",
-        "wind_spd_kt": 4,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_spd_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 2.1,
-        "crosswind_kt": 3.4,
-        "crosswind_dir": "LEFT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.4,
+        "max_crosswind_kt": 2.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 10
       },
       "model_sounding": {
-        "cape": 10.0,
-        "cin": 91.0,
-        "pwat": 41.9,
-        "model_pop": 0,
+        "cape": 30.0,
+        "cin": 154.0,
+        "pwat": 41.1,
+        "model_pop": 10,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -2456,6 +2756,29 @@
           "crosswind_kt": 3.4,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 3.4
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUD 300100Z VRB02KT 9999 BKN045 24/17 Q1020 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 2,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 24,
+          "dewpoint_c": 17,
+          "qnh_hpa": 1020,
+          "active_runway": "12",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 2.0
         }
       ],
       "taf_history": [
@@ -2497,6 +2820,15 @@
           "raw_text": "TAF VTUD 291100Z 2912/3012 05005KT 9000 FEW030",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 050/5KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUD 292300Z 3000/3024 07005KT 9000 FEW030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 070/5KT, Vis 9000m"
         }
       ]
     },
@@ -2530,16 +2862,16 @@
       "lat": 15.2514,
       "lon": 104.8703,
       "latest_metar": {
-        "raw_text": "METAR VTUU 291500Z 04010KT 010V070 CAVOK 24/19 Q1018 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTUU 300100Z 04008KT 020V080 CAVOK 24/19 Q1018 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
         "wind_dir": 40,
         "wind_dir_str": "040",
-        "wind_speed_kt": 10,
+        "wind_speed_kt": 8,
         "wind_gust_kt": 0,
-        "wind_var_from": 10,
-        "wind_var_to": 70,
+        "wind_var_from": 20,
+        "wind_var_to": 80,
         "visibility_m": 9999,
         "temp_c": 24,
         "dewpoint_c": 19,
@@ -2558,19 +2890,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUU 291100Z 2912/3012 03008KT 9999 FEW035",
+        "raw_text": "TAF VTUU 292300Z 3000/3024 03008KT 9999 FEW035",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUU",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "030/8KT",
           "active_vis_m": 9999,
           "active_clouds": "Few (1-2 oktas) 3500ft",
@@ -2591,8 +2923,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 03008KT 9999 FEW035"
+              "header": "3000/3024",
+              "text": "3000/3024 03008KT 9999 FEW035"
             }
           ]
         }
@@ -2620,29 +2952,29 @@
         ],
         "wind_dir": 40,
         "wind_dir_str": "040",
-        "wind_spd_kt": 10,
+        "wind_spd_kt": 8,
         "wind_gust_kt": 0,
-        "wind_var_from": 10,
-        "wind_var_to": 70,
-        "headwind_kt": 9.8,
-        "crosswind_kt": 2.1,
+        "wind_var_from": 20,
+        "wind_var_to": 80,
+        "headwind_kt": 7.8,
+        "crosswind_kt": 1.7,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 6.7,
+        "max_crosswind_kt": 4.2,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 14
       },
       "model_sounding": {
         "cape": 0.0,
-        "cin": 50.0,
-        "pwat": 48.0,
-        "model_pop": 0,
+        "cin": 8.0,
+        "pwat": 50.7,
+        "model_pop": 14,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -2720,6 +3052,29 @@
           "crosswind_kt": 2.1,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 6.7
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUU 300100Z 04008KT 020V080 CAVOK 24/19 Q1018 NOSIG",
+          "wind_dir": 40,
+          "wind_dir_str": "040",
+          "wind_speed_kt": 8,
+          "wind_gust_kt": 0,
+          "wind_var_from": 20,
+          "wind_var_to": 80,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 24,
+          "dewpoint_c": 19,
+          "qnh_hpa": 1018,
+          "active_runway": "05",
+          "headwind_kt": 7.8,
+          "crosswind_kt": 1.7,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 4.2
         }
       ],
       "taf_history": [
@@ -2761,6 +3116,15 @@
           "raw_text": "TAF VTUU 291100Z 2912/3012 03008KT 9999 FEW035",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 030/8KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUU 292300Z 3000/3024 03008KT 9999 FEW035",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 030/8KT, Vis 9999m"
         }
       ]
     },
@@ -2794,18 +3158,18 @@
       "lat": 16.1168,
       "lon": 103.7738,
       "latest_metar": {
-        "raw_text": "METAR VTUV 291400Z 10008KT 060V120 CAVOK 25/18 Q1019 NOSIG",
-        "timestamp_zulu": "291400Z",
-        "observation_utc": "2026-11-29T14:00:00+00:00",
+        "raw_text": "METAR VTUV 300100Z 08006KT CAVOK 24/18 Q1019 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 100,
-        "wind_dir_str": "100",
-        "wind_speed_kt": 8,
+        "wind_dir": 80,
+        "wind_dir_str": "080",
+        "wind_speed_kt": 6,
         "wind_gust_kt": 0,
-        "wind_var_from": 60,
-        "wind_var_to": 120,
+        "wind_var_from": null,
+        "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 25,
+        "temp_c": 24,
         "dewpoint_c": 18,
         "qnh_hpa": 1019,
         "clouds": [
@@ -2822,19 +3186,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUV 291100Z 2912/3012 06008KT 9999 FEW035",
+        "raw_text": "TAF VTUV 292300Z 3000/3024 06008KT 9999 FEW035",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUV",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "060/8KT",
           "active_vis_m": 9999,
           "active_clouds": "Few (1-2 oktas) 3500ft",
@@ -2855,8 +3219,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 06008KT 9999 FEW035"
+              "header": "3000/3024",
+              "text": "3000/3024 06008KT 9999 FEW035"
             }
           ]
         }
@@ -2877,36 +3241,36 @@
       "tactical_runway_vector": {
         "rwy_ident": "18/36",
         "rwy_dimensions": "2,100m x 45m",
-        "active_runway_ident": "18",
-        "active_runway_heading": 183,
+        "active_runway_ident": "36",
+        "active_runway_heading": 3,
         "parallel_active_idents": [
-          "18"
+          "36"
         ],
-        "wind_dir": 100,
-        "wind_dir_str": "100",
-        "wind_spd_kt": 8,
+        "wind_dir": 80,
+        "wind_dir_str": "080",
+        "wind_spd_kt": 6,
         "wind_gust_kt": 0,
-        "wind_var_from": 60,
-        "wind_var_to": 120,
-        "headwind_kt": 1.0,
-        "crosswind_kt": 7.9,
-        "crosswind_dir": "LEFT",
+        "wind_var_from": null,
+        "wind_var_to": null,
+        "headwind_kt": 1.3,
+        "crosswind_kt": 5.8,
+        "crosswind_dir": "RIGHT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 8.0,
+        "max_crosswind_kt": 5.8,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 20
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 40.0,
-        "pwat": 44.1,
-        "model_pop": 0,
+        "cape": 10.0,
+        "cin": 266.0,
+        "pwat": 47.0,
+        "model_pop": 20,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -2984,6 +3348,29 @@
           "crosswind_kt": 7.9,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 8.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUV 300100Z 08006KT CAVOK 24/18 Q1019 NOSIG",
+          "wind_dir": 80,
+          "wind_dir_str": "080",
+          "wind_speed_kt": 6,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 24,
+          "dewpoint_c": 18,
+          "qnh_hpa": 1019,
+          "active_runway": "36",
+          "headwind_kt": 1.3,
+          "crosswind_kt": 5.8,
+          "crosswind_dir": "RIGHT",
+          "max_crosswind_kt": 5.8
         }
       ],
       "taf_history": [
@@ -3018,6 +3405,15 @@
           "raw_text": "TAF VTUV 291100Z 2912/3012 06008KT 9999 FEW035",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 060/8KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUV 292300Z 3000/3024 06008KT 9999 FEW035",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 060/8KT, Vis 9999m"
         }
       ]
     },
@@ -3051,22 +3447,23 @@
       "lat": 15.2289,
       "lon": 103.2536,
       "latest_metar": {
-        "raw_text": "METAR VTUO 291100Z 02005KT 8000 BKN030 26/18 Q1017 NOSIG",
-        "timestamp_zulu": "291100Z",
-        "observation_utc": "2026-11-29T11:00:00+00:00",
+        "raw_text": "METAR VTUO 300100Z 03006KT 7000 FEW030 BKN080 23/18 Q1019 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 20,
-        "wind_dir_str": "020",
-        "wind_speed_kt": 5,
+        "wind_dir": 30,
+        "wind_dir_str": "030",
+        "wind_speed_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "visibility_m": 8000,
-        "temp_c": 26,
+        "visibility_m": 7000,
+        "temp_c": 23,
         "dewpoint_c": 18,
-        "qnh_hpa": 1017,
+        "qnh_hpa": 1019,
         "clouds": [
-          "BKN030"
+          "FEW030",
+          "BKN080"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -3079,22 +3476,22 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUO 291100Z 2912/3012 04008KT 9000 SCT035",
+        "raw_text": "TAF VTUO 292300Z 3000/3024 04008KT 9000 SCT030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUO",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "040/8KT",
           "active_vis_m": 9000,
-          "active_clouds": "Scattered (3-4 oktas) 3500ft",
+          "active_clouds": "Scattered (3-4 oktas) 3000ft",
           "has_rain": false,
           "has_ts": false,
           "rain_phenomena": null,
@@ -3106,14 +3503,14 @@
             "vis_m": 9000,
             "wx": [],
             "clouds": [
-              "SCT035"
+              "SCT030"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 04008KT 9000 SCT035"
+              "header": "3000/3024",
+              "text": "3000/3024 04008KT 9000 SCT030"
             }
           ]
         }
@@ -3139,31 +3536,31 @@
         "parallel_active_idents": [
           "04"
         ],
-        "wind_dir": 20,
-        "wind_dir_str": "020",
-        "wind_spd_kt": 5,
+        "wind_dir": 30,
+        "wind_dir_str": "030",
+        "wind_spd_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 4.8,
-        "crosswind_kt": 1.3,
+        "headwind_kt": 6.0,
+        "crosswind_kt": 0.5,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 1.3,
+        "max_crosswind_kt": 0.5,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 24
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 56.0,
-        "pwat": 47.2,
-        "model_pop": 0,
+        "cape": 10.0,
+        "cin": 5.0,
+        "pwat": 49.2,
+        "model_pop": 24,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -3241,6 +3638,29 @@
           "crosswind_kt": 1.3,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 1.3
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUO 300100Z 03006KT 7000 FEW030 BKN080 23/18 Q1019 NOSIG",
+          "wind_dir": 30,
+          "wind_dir_str": "030",
+          "wind_speed_kt": 6,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 7000,
+          "weather_phenomena": [],
+          "temp_c": 23,
+          "dewpoint_c": 18,
+          "qnh_hpa": 1019,
+          "active_runway": "04",
+          "headwind_kt": 6.0,
+          "crosswind_kt": 0.5,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 0.5
         }
       ],
       "taf_history": [
@@ -3282,6 +3702,15 @@
           "raw_text": "TAF VTUO 291100Z 2912/3012 04008KT 9000 SCT035",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 040/8KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUO 292300Z 3000/3024 04008KT 9000 SCT030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 040/8KT, Vis 9000m"
         }
       ]
     },
@@ -3315,9 +3744,9 @@
       "lat": 17.4392,
       "lon": 101.7222,
       "latest_metar": {
-        "raw_text": "METAR VTUL 291200Z 00000KT 9999 BKN030 23/21 Q1020 NOSIG",
-        "timestamp_zulu": "291200Z",
-        "observation_utc": "2026-11-29T12:00:00+00:00",
+        "raw_text": "METAR VTUL 300100Z 00000KT 9999 BKN030 23/21 Q1021 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
         "wind_dir": "CALM",
         "wind_dir_str": "000",
@@ -3328,7 +3757,7 @@
         "visibility_m": 9999,
         "temp_c": 23,
         "dewpoint_c": 21,
-        "qnh_hpa": 1020,
+        "qnh_hpa": 1021,
         "clouds": [
           "BKN030"
         ],
@@ -3343,19 +3772,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUL 291100Z 2912/3012 04005KT 9000 FEW030",
+        "raw_text": "TAF VTUL 292300Z 3000/3024 04005KT 9000 FEW030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUL",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "040/5KT",
           "active_vis_m": 9000,
           "active_clouds": "Few (1-2 oktas) 3000ft",
@@ -3376,8 +3805,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 04005KT 9000 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 04005KT 9000 FEW030"
             }
           ]
         }
@@ -3419,15 +3848,15 @@
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 4
+        "pop_percent": 2
       },
       "model_sounding": {
-        "cape": 10.0,
-        "cin": 74.0,
-        "pwat": 38.3,
-        "model_pop": 4,
+        "cape": 30.0,
+        "cin": 192.0,
+        "pwat": 40.4,
+        "model_pop": 2,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -3505,6 +3934,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "CALM",
           "max_crosswind_kt": 0.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUL 300100Z 00000KT 9999 BKN030 23/21 Q1021 NOSIG",
+          "wind_dir": "CALM",
+          "wind_dir_str": "000",
+          "wind_speed_kt": 0,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 23,
+          "dewpoint_c": 21,
+          "qnh_hpa": 1021,
+          "active_runway": "01",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "CALM",
+          "max_crosswind_kt": 0.0
         }
       ],
       "taf_history": [
@@ -3546,6 +3998,15 @@
           "raw_text": "TAF VTUL 291100Z 2912/3012 04005KT 9000 FEW030",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 040/5KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUL 292300Z 3000/3024 04005KT 9000 FEW030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 040/5KT, Vis 9000m"
         }
       ]
     },
@@ -3579,23 +4040,23 @@
       "lat": 17.1953,
       "lon": 104.1189,
       "latest_metar": {
-        "raw_text": "METAR VTUI 291100Z 07007KT 9999 FEW040 BKN075 25/20 Q1018 NOSIG",
-        "timestamp_zulu": "291100Z",
-        "observation_utc": "2026-11-29T11:00:00+00:00",
+        "raw_text": "METAR VTUI 300100Z 00000KT 9999 FEW040 BKN085 24/21 Q1019 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_speed_kt": 7,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_speed_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 25,
-        "dewpoint_c": 20,
-        "qnh_hpa": 1018,
+        "temp_c": 24,
+        "dewpoint_c": 21,
+        "qnh_hpa": 1019,
         "clouds": [
           "FEW040",
-          "BKN075"
+          "BKN085"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -3608,19 +4069,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUI 291100Z 2912/3012 07005KT 9000 FEW030",
+        "raw_text": "TAF VTUI 292300Z 3000/3024 07005KT 9000 FEW030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUI",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "070/5KT",
           "active_vis_m": 9000,
           "active_clouds": "Few (1-2 oktas) 3000ft",
@@ -3641,8 +4102,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 07005KT 9000 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 07005KT 9000 FEW030"
             }
           ]
         }
@@ -3668,31 +4129,31 @@
         "parallel_active_idents": [
           "05"
         ],
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_spd_kt": 7,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_spd_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 6.4,
-        "crosswind_kt": 2.8,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "CALM",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 2.8,
+        "max_crosswind_kt": 0.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 0
+        "pop_percent": 1
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 81.0,
-        "pwat": 42.2,
-        "model_pop": 0,
+        "cape": 30.0,
+        "cin": 141.0,
+        "pwat": 43.5,
+        "model_pop": 1,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -3770,6 +4231,29 @@
           "crosswind_kt": 2.8,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 2.8
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUI 300100Z 00000KT 9999 FEW040 BKN085 24/21 Q1019 NOSIG",
+          "wind_dir": "CALM",
+          "wind_dir_str": "000",
+          "wind_speed_kt": 0,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 24,
+          "dewpoint_c": 21,
+          "qnh_hpa": 1019,
+          "active_runway": "05",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "CALM",
+          "max_crosswind_kt": 0.0
         }
       ],
       "taf_history": [
@@ -3811,6 +4295,15 @@
           "raw_text": "TAF VTUI 291100Z 2912/3012 07005KT 9000 FEW030",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 070/5KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUI 292300Z 3000/3024 07005KT 9000 FEW030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 070/5KT, Vis 9000m"
         }
       ]
     },
@@ -3844,22 +4337,23 @@
       "lat": 17.3839,
       "lon": 104.6419,
       "latest_metar": {
-        "raw_text": "METAR VTUW 291400Z 01002KT CAVOK 21/19 Q1020 NOSIG",
-        "timestamp_zulu": "291400Z",
-        "observation_utc": "2026-11-29T14:00:00+00:00",
+        "raw_text": "METAR VTUW 300100Z VRB01KT 9999 FEW040 BKN085 23/19 Q1020 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 10,
-        "wind_dir_str": "010",
-        "wind_speed_kt": 2,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_speed_kt": 1,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 21,
+        "temp_c": 23,
         "dewpoint_c": 19,
         "qnh_hpa": 1020,
         "clouds": [
-          "CAVOK"
+          "FEW040",
+          "BKN085"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -3872,20 +4366,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTUW 291100Z 2912/3012 06005KT 9000 FEW030",
+        "raw_text": "TAF VTUW 292300Z 3000/3024 07005KT 9000 FEW030",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTUW",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "060/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "070/5KT",
           "active_vis_m": 9000,
           "active_clouds": "Few (1-2 oktas) 3000ft",
           "has_rain": false,
@@ -3893,9 +4387,9 @@
           "rain_phenomena": null,
           "has_reduced_vis": false,
           "active_groups": [],
-          "active_summary": "Prevailing 060/5KT, Vis 9000m",
+          "active_summary": "Prevailing 070/5KT, Vis 9000m",
           "prevailing": {
-            "wind_str": "060/5KT",
+            "wind_str": "070/5KT",
             "vis_m": 9000,
             "wx": [],
             "clouds": [
@@ -3905,8 +4399,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 06005KT 9000 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 07005KT 9000 FEW030"
             }
           ]
         }
@@ -3922,28 +4416,28 @@
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9000,
         "active_groups": [],
-        "active_summary": "Prevailing 060/5KT, Vis 9000m"
+        "active_summary": "Prevailing 070/5KT, Vis 9000m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "15/33",
         "rwy_dimensions": "2,000m x 45m",
-        "active_runway_ident": "33",
-        "active_runway_heading": 325,
+        "active_runway_ident": "15",
+        "active_runway_heading": 145,
         "parallel_active_idents": [
-          "33"
+          "15"
         ],
-        "wind_dir": 10,
-        "wind_dir_str": "010",
-        "wind_spd_kt": 2,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_spd_kt": 1,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 1.4,
-        "crosswind_kt": 1.4,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 1.4,
+        "max_crosswind_kt": 1.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
@@ -3951,12 +4445,12 @@
         "pop_percent": 0
       },
       "model_sounding": {
-        "cape": 0.0,
-        "cin": 60.0,
-        "pwat": 42.4,
+        "cape": 40.0,
+        "cin": 113.0,
+        "pwat": 44.1,
         "model_pop": 0,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -4034,6 +4528,29 @@
           "crosswind_kt": 1.4,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 1.4
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTUW 300100Z VRB01KT 9999 FEW040 BKN085 23/19 Q1020 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 1,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 23,
+          "dewpoint_c": 19,
+          "qnh_hpa": 1020,
+          "active_runway": "15",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 1.0
         }
       ],
       "taf_history": [
@@ -4075,6 +4592,15 @@
           "raw_text": "TAF VTUW 291100Z 2912/3012 06005KT 9000 FEW030",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 060/5KT, Vis 9000m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTUW 292300Z 3000/3024 07005KT 9000 FEW030",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 070/5KT, Vis 9000m"
         }
       ]
     },
@@ -4108,20 +4634,20 @@
       "lat": 12.6361,
       "lon": 99.9517,
       "latest_metar": {
-        "raw_text": "METAR VTPH 291100Z 34004KT 290V030 9999 FEW030 28/20 Q1014 NOSIG",
-        "timestamp_zulu": "291100Z",
-        "observation_utc": "2026-11-29T11:00:00+00:00",
+        "raw_text": "METAR VTPH 300100Z 34006KT 290V050 9999 FEW030 26/20 Q1016 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
         "wind_dir": 340,
         "wind_dir_str": "340",
-        "wind_speed_kt": 4,
+        "wind_speed_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": 290,
-        "wind_var_to": 30,
+        "wind_var_to": 50,
         "visibility_m": 9999,
-        "temp_c": 28,
+        "temp_c": 26,
         "dewpoint_c": 20,
-        "qnh_hpa": 1014,
+        "qnh_hpa": 1016,
         "clouds": [
           "FEW030"
         ],
@@ -4136,19 +4662,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTPH 291100Z 2912/3012 33005KT 9999 FEW030 BECMG 3004/3006 03010KT",
+        "raw_text": "TAF VTPH 292300Z 3000/3024 33005KT 9999 FEW030 BECMG 3004/3006 03010KT BECMG 3012/3014 33005KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTPH",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "330/5KT",
           "active_vis_m": 9999,
           "active_clouds": "Few (1-2 oktas) 3000ft",
@@ -4169,13 +4695,18 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 33005KT 9999 FEW030"
+              "header": "3000/3024",
+              "text": "3000/3024 33005KT 9999 FEW030"
             },
             {
               "type": "BECMG",
               "header": "BECMG 3004/3006",
               "text": "BECMG 3004/3006 03010KT"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3012/3014",
+              "text": "BECMG 3012/3014 33005KT"
             }
           ]
         }
@@ -4203,29 +4734,29 @@
         ],
         "wind_dir": 340,
         "wind_dir_str": "340",
-        "wind_spd_kt": 4,
+        "wind_spd_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": 290,
-        "wind_var_to": 30,
-        "headwind_kt": 4.0,
+        "wind_var_to": 50,
+        "headwind_kt": 6.0,
         "crosswind_kt": 0.0,
         "crosswind_dir": "HEAD",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.1,
+        "max_crosswind_kt": 5.6,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 6
+        "pop_percent": 0
       },
       "model_sounding": {
-        "cape": 40.0,
-        "cin": 102.0,
-        "pwat": 50.5,
-        "model_pop": 6,
+        "cape": 0.0,
+        "cin": 37.0,
+        "pwat": 49.2,
+        "model_pop": 0,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -4303,6 +4834,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "HEAD",
           "max_crosswind_kt": 3.1
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTPH 300100Z 34006KT 290V050 9999 FEW030 26/20 Q1016 NOSIG",
+          "wind_dir": 340,
+          "wind_dir_str": "340",
+          "wind_speed_kt": 6,
+          "wind_gust_kt": 0,
+          "wind_var_from": 290,
+          "wind_var_to": 50,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 26,
+          "dewpoint_c": 20,
+          "qnh_hpa": 1016,
+          "active_runway": "34",
+          "headwind_kt": 6.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "HEAD",
+          "max_crosswind_kt": 5.6
         }
       ],
       "taf_history": [
@@ -4344,6 +4898,15 @@
           "raw_text": "TAF VTPH 291100Z 2912/3012 33005KT 9999 FEW030 BECMG 3004/3006 03010KT",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 330/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTPH 292300Z 3000/3024 33005KT 9999 FEW030 BECMG 3004/3006 03010KT BECMG 3012/3014 33005KT",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 330/5KT, Vis 9999m"
         }
       ]
     },
@@ -4377,18 +4940,18 @@
       "lat": 8.1132,
       "lon": 98.3169,
       "latest_metar": {
-        "raw_text": "METAR VTSP 291500Z 00000KT 9999 FEW020 26/25 Q1013 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTSP 300130Z 08007KT 050V110 9999 FEW020 27/25 Q1013 NOSIG",
+        "timestamp_zulu": "300130Z",
+        "observation_utc": "2026-11-30T01:30:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": "CALM",
-        "wind_dir_str": "000",
-        "wind_speed_kt": 0,
+        "wind_dir": 80,
+        "wind_dir_str": "080",
+        "wind_speed_kt": 7,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
+        "wind_var_from": 50,
+        "wind_var_to": 110,
         "visibility_m": 9999,
-        "temp_c": 26,
+        "temp_c": 27,
         "dewpoint_c": 25,
         "qnh_hpa": 1013,
         "clouds": [
@@ -4405,32 +4968,30 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSP 291100Z 2912/3018 08006KT 9999 SCT020 TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100 TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100",
+        "raw_text": "TAF VTSP 292300Z 3000/0106 08008KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSP",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3018",
-          "active_wind": "080/6KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/0106",
+          "active_wind": "080/8KT",
           "active_vis_m": 9999,
           "active_clouds": "Scattered (3-4 oktas) 2000ft",
-          "has_rain": true,
-          "has_ts": true,
-          "rain_phenomena": "-TSRA",
+          "has_rain": false,
+          "has_ts": false,
+          "rain_phenomena": null,
           "has_reduced_vis": false,
-          "active_groups": [
-            "TEMPO 2912/2916"
-          ],
-          "active_summary": "Prevailing 080/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916",
+          "active_groups": [],
+          "active_summary": "Prevailing 080/8KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "080/6KT",
+            "wind_str": "080/8KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
@@ -4440,18 +5001,13 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3018",
-              "text": "2912/3018 08006KT 9999 SCT020"
+              "header": "3000/0106",
+              "text": "3000/0106 08008KT 9999 SCT020"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2916",
-              "text": "TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100"
-            },
-            {
-              "type": "TEMPO",
-              "header": "TEMPO 3008/3012",
-              "text": "TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100"
+              "header": "TEMPO 3008/3014",
+              "text": "TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100"
             }
           ]
         }
@@ -4462,48 +5018,46 @@
         "rain_discrepancy": false,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
-        "taf_has_rain": true,
-        "taf_has_ts": true,
+        "taf_has_rain": false,
+        "taf_has_ts": false,
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
-        "active_groups": [
-          "TEMPO 2912/2916"
-        ],
-        "active_summary": "Prevailing 080/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916"
+        "active_groups": [],
+        "active_summary": "Prevailing 080/8KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "09/27",
         "rwy_dimensions": "3,000m x 45m",
-        "active_runway_ident": "27",
-        "active_runway_heading": 265,
+        "active_runway_ident": "09",
+        "active_runway_heading": 85,
         "parallel_active_idents": [
-          "27"
+          "09"
         ],
-        "wind_dir": "CALM",
-        "wind_dir_str": "000",
-        "wind_spd_kt": 0,
+        "wind_dir": 80,
+        "wind_dir_str": "080",
+        "wind_spd_kt": 7,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "headwind_kt": 0.0,
-        "crosswind_kt": 0.0,
-        "crosswind_dir": "CALM",
+        "wind_var_from": 50,
+        "wind_var_to": 110,
+        "headwind_kt": 7.0,
+        "crosswind_kt": 0.6,
+        "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 0.0,
+        "max_crosswind_kt": 4.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 75
+        "pop_percent": 55
       },
       "model_sounding": {
-        "cape": 1520.0,
-        "cin": 14.0,
-        "pwat": 62.9,
-        "model_pop": 75,
-        "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 2010.0,
+        "cin": 0.0,
+        "pwat": 61.1,
+        "model_pop": 55,
+        "model_precip_mm": 0.1,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -4583,6 +5137,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "CALM",
           "max_crosswind_kt": 0.0
+        },
+        {
+          "timestamp_zulu": "300130Z",
+          "observation_utc": "2026-11-30T01:30:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSP 300130Z 08007KT 050V110 9999 FEW020 27/25 Q1013 NOSIG",
+          "wind_dir": 80,
+          "wind_dir_str": "080",
+          "wind_speed_kt": 7,
+          "wind_gust_kt": 0,
+          "wind_var_from": 50,
+          "wind_var_to": 110,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 27,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1013,
+          "active_runway": "09",
+          "headwind_kt": 7.0,
+          "crosswind_kt": 0.6,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 4.0
         }
       ],
       "taf_history": [
@@ -4624,6 +5201,15 @@
           "raw_text": "TAF VTSP 291100Z 2912/3018 08006KT 9999 SCT020 TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100 TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100",
           "valid_str": "2912/3018",
           "active_summary": "Prevailing 080/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSP 292300Z 3000/0106 08008KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
+          "valid_str": "3000/0106",
+          "active_summary": "Prevailing 080/8KT, Vis 9999m"
         }
       ]
     },
@@ -4657,32 +5243,28 @@
       "lat": 8.0994,
       "lon": 98.9858,
       "latest_metar": {
-        "raw_text": "METAR VTSG 291500Z 35004KT 300V030 9000 -RA FEW020 BKN100 25/24 Q1014 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTSG 300100Z 02004KT 320V080 9999 FEW005 SCT011 25/25 Q1014 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 350,
-        "wind_dir_str": "350",
+        "wind_dir": 20,
+        "wind_dir_str": "020",
         "wind_speed_kt": 4,
         "wind_gust_kt": 0,
-        "wind_var_from": 300,
-        "wind_var_to": 30,
-        "visibility_m": 9000,
+        "wind_var_from": 320,
+        "wind_var_to": 80,
+        "visibility_m": 9999,
         "temp_c": 25,
-        "dewpoint_c": 24,
+        "dewpoint_c": 25,
         "qnh_hpa": 1014,
         "clouds": [
-          "FEW020",
-          "BKN100"
+          "FEW005",
+          "SCT011"
         ],
-        "weather_tokens": [
-          "-RA"
-        ],
-        "has_rain": true,
+        "weather_tokens": [],
+        "has_rain": false,
         "has_ts": false,
-        "rain_phenomena": [
-          "-RA"
-        ],
+        "rain_phenomena": [],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
         "mist_phenomena": [],
@@ -4690,30 +5272,28 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSG 291100Z 2912/3012 05006KT 9999 SCT020 TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100 TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100",
+        "raw_text": "TAF VTSG 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSG",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "050/6KT",
           "active_vis_m": 9999,
           "active_clouds": "Scattered (3-4 oktas) 2000ft",
-          "has_rain": true,
-          "has_ts": true,
-          "rain_phenomena": "-TSRA",
+          "has_rain": false,
+          "has_ts": false,
+          "rain_phenomena": null,
           "has_reduced_vis": false,
-          "active_groups": [
-            "TEMPO 2912/2916"
-          ],
-          "active_summary": "Prevailing 050/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916",
+          "active_groups": [],
+          "active_summary": "Prevailing 050/6KT, Vis 9999m",
           "prevailing": {
             "wind_str": "050/6KT",
             "vis_m": 9999,
@@ -4725,18 +5305,13 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 05006KT 9999 SCT020"
+              "header": "3000/3024",
+              "text": "3000/3024 05006KT 9999 SCT020"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2916",
-              "text": "TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100"
-            },
-            {
-              "type": "TEMPO",
-              "header": "TEMPO 3008/3012",
-              "text": "TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100"
+              "header": "TEMPO 3008/3014",
+              "text": "TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100"
             }
           ]
         }
@@ -4747,14 +5322,12 @@
         "rain_discrepancy": false,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
-        "taf_has_rain": true,
-        "taf_has_ts": true,
+        "taf_has_rain": false,
+        "taf_has_ts": false,
         "taf_has_low_vis": false,
         "taf_min_vis_m": 9999,
-        "active_groups": [
-          "TEMPO 2912/2916"
-        ],
-        "active_summary": "Prevailing 050/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916"
+        "active_groups": [],
+        "active_summary": "Prevailing 050/6KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "14/32",
@@ -4764,31 +5337,31 @@
         "parallel_active_idents": [
           "32"
         ],
-        "wind_dir": 350,
-        "wind_dir_str": "350",
+        "wind_dir": 20,
+        "wind_dir_str": "020",
         "wind_spd_kt": 4,
         "wind_gust_kt": 0,
-        "wind_var_from": 300,
-        "wind_var_to": 30,
-        "headwind_kt": 3.5,
-        "crosswind_kt": 1.9,
+        "wind_var_from": 320,
+        "wind_var_to": 80,
+        "headwind_kt": 2.1,
+        "crosswind_kt": 3.4,
         "crosswind_dir": "RIGHT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.7,
+        "max_crosswind_kt": 4.0,
         "max_gust_crosswind_kt": null,
-        "status": "ACTIVE_RAIN",
-        "condition_label": "Light Rain (-RA)",
-        "intensity": "Light Rain (-RA)",
-        "pop_percent": 65
+        "status": "VMC_CLEAR",
+        "condition_label": "NSW Clear",
+        "intensity": "NSW Clear",
+        "pop_percent": 49
       },
       "model_sounding": {
-        "cape": 1250.0,
-        "cin": 0.0,
-        "pwat": 62.5,
-        "model_pop": 65,
-        "model_precip_mm": 0.1,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 1190.0,
+        "cin": 15.0,
+        "pwat": 59.5,
+        "model_pop": 49,
+        "model_precip_mm": 0.0,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -4868,6 +5441,29 @@
           "crosswind_kt": 1.9,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 3.7
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSG 300100Z 02004KT 320V080 9999 FEW005 SCT011 25/25 Q1014 NOSIG",
+          "wind_dir": 20,
+          "wind_dir_str": "020",
+          "wind_speed_kt": 4,
+          "wind_gust_kt": 0,
+          "wind_var_from": 320,
+          "wind_var_to": 80,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 25,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1014,
+          "active_runway": "32",
+          "headwind_kt": 2.1,
+          "crosswind_kt": 3.4,
+          "crosswind_dir": "RIGHT",
+          "max_crosswind_kt": 4.0
         }
       ],
       "taf_history": [
@@ -4909,6 +5505,15 @@
           "raw_text": "TAF VTSG 291100Z 2912/3012 05006KT 9999 SCT020 TEMPO 2912/2916 -TSRA FEW018CB SCT020 BKN100 TEMPO 3008/3012 4000 TSRA FEW018CB SCT020 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 050/6KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2916"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSG 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 050/6KT, Vis 9999m"
         }
       ]
     },
@@ -4942,33 +5547,29 @@
       "lat": 6.9331,
       "lon": 100.3931,
       "latest_metar": {
-        "raw_text": "METAR VTSS 291500Z VRB02KT 9999 -RA FEW020 SCT028 BKN100 26/25 Q1013 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTSS 300130Z 27004KT 9999 FEW005 SCT020 BKN028 26/25 Q1014 NOSIG",
+        "timestamp_zulu": "300130Z",
+        "observation_utc": "2026-11-30T01:30:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": "VRB",
-        "wind_dir_str": "VRB",
-        "wind_speed_kt": 2,
+        "wind_dir": 270,
+        "wind_dir_str": "270",
+        "wind_speed_kt": 4,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
         "temp_c": 26,
         "dewpoint_c": 25,
-        "qnh_hpa": 1013,
+        "qnh_hpa": 1014,
         "clouds": [
-          "FEW020",
-          "SCT028",
-          "BKN100"
+          "FEW005",
+          "SCT020",
+          "BKN028"
         ],
-        "weather_tokens": [
-          "-RA"
-        ],
-        "has_rain": true,
+        "weather_tokens": [],
+        "has_rain": false,
         "has_ts": false,
-        "rain_phenomena": [
-          "-RA"
-        ],
+        "rain_phenomena": [],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
         "mist_phenomena": [],
@@ -4976,59 +5577,52 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSS 291100Z 2912/3012 33003KT 9999 FEW020 BKN100 TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3002/3004 05008KT TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSS 292300Z 3000/3024 05008KT 9999 SCT020 BKN100 TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3015/3017 30003KT",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSS",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "330/3KT",
-          "active_vis_m": 4000,
-          "active_clouds": "Few (1-2 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
-          "has_rain": true,
-          "has_ts": true,
-          "rain_phenomena": "TSRA",
-          "has_reduced_vis": true,
-          "active_groups": [
-            "TEMPO 2912/2920"
-          ],
-          "active_summary": "Prevailing 330/3KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2920",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "050/8KT",
+          "active_vis_m": 9999,
+          "active_clouds": "Scattered (3-4 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
+          "has_rain": false,
+          "has_ts": false,
+          "rain_phenomena": null,
+          "has_reduced_vis": false,
+          "active_groups": [],
+          "active_summary": "Prevailing 050/8KT, Vis 9999m",
           "prevailing": {
-            "wind_str": "330/3KT",
+            "wind_str": "050/8KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "FEW020",
+              "SCT020",
               "BKN100"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 33003KT 9999 FEW020 BKN100"
-            },
-            {
-              "type": "TEMPO",
-              "header": "TEMPO 2912/2920",
-              "text": "TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
-            },
-            {
-              "type": "BECMG",
-              "header": "BECMG 3002/3004",
-              "text": "BECMG 3002/3004 05008KT"
+              "header": "3000/3024",
+              "text": "3000/3024 05008KT 9999 SCT020 BKN100"
             },
             {
               "type": "TEMPO",
               "header": "TEMPO 3004/3012",
               "text": "TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+            },
+            {
+              "type": "BECMG",
+              "header": "BECMG 3015/3017",
+              "text": "BECMG 3015/3017 30003KT"
             }
           ]
         }
@@ -5039,14 +5633,12 @@
         "rain_discrepancy": false,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
-        "taf_has_rain": true,
-        "taf_has_ts": true,
-        "taf_has_low_vis": true,
-        "taf_min_vis_m": 4000,
-        "active_groups": [
-          "TEMPO 2912/2920"
-        ],
-        "active_summary": "Prevailing 330/3KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2920"
+        "taf_has_rain": false,
+        "taf_has_ts": false,
+        "taf_has_low_vis": false,
+        "taf_min_vis_m": 9999,
+        "active_groups": [],
+        "active_summary": "Prevailing 050/8KT, Vis 9999m"
       },
       "tactical_runway_vector": {
         "rwy_ident": "08/26",
@@ -5056,31 +5648,31 @@
         "parallel_active_idents": [
           "26"
         ],
-        "wind_dir": "VRB",
-        "wind_dir_str": "VRB",
-        "wind_spd_kt": 2,
+        "wind_dir": 270,
+        "wind_dir_str": "270",
+        "wind_spd_kt": 4,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 0.0,
-        "crosswind_kt": 0.0,
-        "crosswind_dir": "VRB",
+        "headwind_kt": 4.0,
+        "crosswind_kt": 0.6,
+        "crosswind_dir": "RIGHT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 2.0,
+        "max_crosswind_kt": 0.6,
         "max_gust_crosswind_kt": null,
-        "status": "ACTIVE_RAIN",
-        "condition_label": "Light Rain (-RA)",
-        "intensity": "Light Rain (-RA)",
-        "pop_percent": 78
+        "status": "VMC_CLEAR",
+        "condition_label": "NSW Clear",
+        "intensity": "NSW Clear",
+        "pop_percent": 56
       },
       "model_sounding": {
-        "cape": 1150.0,
-        "cin": 1.0,
-        "pwat": 65.7,
-        "model_pop": 78,
-        "model_precip_mm": 0.5,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 1050.0,
+        "cin": 0.0,
+        "pwat": 65.6,
+        "model_pop": 56,
+        "model_precip_mm": 0.1,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -5162,6 +5754,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "VRB",
           "max_crosswind_kt": 2.0
+        },
+        {
+          "timestamp_zulu": "300130Z",
+          "observation_utc": "2026-11-30T01:30:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSS 300130Z 27004KT 9999 FEW005 SCT020 BKN028 26/25 Q1014 NOSIG",
+          "wind_dir": 270,
+          "wind_dir_str": "270",
+          "wind_speed_kt": 4,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 26,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1014,
+          "active_runway": "26",
+          "headwind_kt": 4.0,
+          "crosswind_kt": 0.6,
+          "crosswind_dir": "RIGHT",
+          "max_crosswind_kt": 0.6
         }
       ],
       "taf_history": [
@@ -5203,6 +5818,15 @@
           "raw_text": "TAF VTSS 291100Z 2912/3012 33003KT 9999 FEW020 BKN100 TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3002/3004 05008KT TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 330/3KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2920"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSS 292300Z 3000/3024 05008KT 9999 SCT020 BKN100 TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3015/3017 30003KT",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 050/8KT, Vis 9999m"
         }
       ]
     },
@@ -5236,22 +5860,23 @@
       "lat": 9.1328,
       "lon": 99.1356,
       "latest_metar": {
-        "raw_text": "METAR VTSB 291500Z 35004KT 7000 -RA BKN020 25/24 Q1013 RETSRA NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTSB 300100Z 04005KT 010V070 6000 -RA SCT005 BKN018 25/25 Q1013 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 350,
-        "wind_dir_str": "350",
-        "wind_speed_kt": 4,
+        "wind_dir": 40,
+        "wind_dir_str": "040",
+        "wind_speed_kt": 5,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "visibility_m": 7000,
+        "wind_var_from": 10,
+        "wind_var_to": 70,
+        "visibility_m": 6000,
         "temp_c": 25,
-        "dewpoint_c": 24,
+        "dewpoint_c": 25,
         "qnh_hpa": 1013,
         "clouds": [
-          "BKN020"
+          "SCT005",
+          "BKN018"
         ],
         "weather_tokens": [
           "-RA"
@@ -5268,20 +5893,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSB 291100Z 2912/3012 04005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSB 292300Z 3000/3024 34003KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSB",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "040/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "340/3KT",
           "active_vis_m": 3000,
           "active_clouds": "Scattered (3-4 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
           "has_rain": true,
@@ -5289,11 +5914,11 @@
           "rain_phenomena": "TSRA",
           "has_reduced_vis": true,
           "active_groups": [
-            "TEMPO 2912/2924"
+            "TEMPO 3000/3006"
           ],
-          "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924",
+          "active_summary": "Prevailing 340/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006",
           "prevailing": {
-            "wind_str": "040/5KT",
+            "wind_str": "340/3KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
@@ -5304,18 +5929,18 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 04005KT 9999 SCT020 BKN100"
+              "header": "3000/3024",
+              "text": "3000/3024 34003KT 9999 SCT020 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2924",
-              "text": "TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3000/3006",
+              "text": "TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 3000/3012",
-              "text": "TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3006/3015",
+              "text": "TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
             }
           ]
         }
@@ -5331,9 +5956,9 @@
         "taf_has_low_vis": true,
         "taf_min_vis_m": 3000,
         "active_groups": [
-          "TEMPO 2912/2924"
+          "TEMPO 3000/3006"
         ],
-        "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        "active_summary": "Prevailing 340/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
       },
       "tactical_runway_vector": {
         "rwy_ident": "04/22",
@@ -5343,31 +5968,31 @@
         "parallel_active_idents": [
           "04"
         ],
-        "wind_dir": 350,
-        "wind_dir_str": "350",
-        "wind_spd_kt": 4,
+        "wind_dir": 40,
+        "wind_dir_str": "040",
+        "wind_spd_kt": 5,
         "wind_gust_kt": 0,
-        "wind_var_from": null,
-        "wind_var_to": null,
-        "headwind_kt": 2.4,
-        "crosswind_kt": 3.2,
+        "wind_var_from": 10,
+        "wind_var_to": 70,
+        "headwind_kt": 5.0,
+        "crosswind_kt": 0.3,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.2,
+        "max_crosswind_kt": 2.8,
         "max_gust_crosswind_kt": null,
         "status": "ACTIVE_RAIN",
         "condition_label": "Light Rain (-RA)",
         "intensity": "Light Rain (-RA)",
-        "pop_percent": 100
+        "pop_percent": 99
       },
       "model_sounding": {
-        "cape": 890.0,
-        "cin": 13.0,
-        "pwat": 65.1,
-        "model_pop": 100,
-        "model_precip_mm": 0.1,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 1170.0,
+        "cin": 1.0,
+        "pwat": 63.0,
+        "model_pop": 99,
+        "model_precip_mm": 0.4,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -5450,6 +6075,31 @@
           "crosswind_kt": 3.2,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 3.2
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSB 300100Z 04005KT 010V070 6000 -RA SCT005 BKN018 25/25 Q1013 NOSIG",
+          "wind_dir": 40,
+          "wind_dir_str": "040",
+          "wind_speed_kt": 5,
+          "wind_gust_kt": 0,
+          "wind_var_from": 10,
+          "wind_var_to": 70,
+          "visibility_m": 6000,
+          "weather_phenomena": [
+            "-RA"
+          ],
+          "temp_c": 25,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1013,
+          "active_runway": "04",
+          "headwind_kt": 5.0,
+          "crosswind_kt": 0.3,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 2.8
         }
       ],
       "taf_history": [
@@ -5491,6 +6141,15 @@
           "raw_text": "TAF VTSB 291100Z 2912/3012 04005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSB 292300Z 3000/3024 34003KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 340/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
         }
       ]
     },
@@ -5524,31 +6183,31 @@
       "lat": 9.5478,
       "lon": 100.0622,
       "latest_metar": {
-        "raw_text": "METAR VTSM 291500Z 12007KT 9999 -RA FEW018CB SCT020 27/25 Q1015 TEMPO FM1510 TL1550 4000 RA",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
-        "trend_str": "TEMPO FM1510 TL1550 4000 RA",
+        "raw_text": "METAR VTSM 300100Z 12006KT 9000 4000N -TSRA FEW016CB BKN018 25/24 Q1015 TEMPO TL0140 4000 TSRA",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
+        "trend_str": "TEMPO TL0140 4000 TSRA",
         "wind_dir": 120,
         "wind_dir_str": "120",
-        "wind_speed_kt": 7,
+        "wind_speed_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "visibility_m": 9999,
-        "temp_c": 27,
-        "dewpoint_c": 25,
+        "visibility_m": 9000,
+        "temp_c": 25,
+        "dewpoint_c": 24,
         "qnh_hpa": 1015,
         "clouds": [
-          "FEW018CB",
-          "SCT020"
+          "FEW016CB",
+          "BKN018"
         ],
         "weather_tokens": [
-          "-RA"
+          "-TSRA"
         ],
         "has_rain": true,
-        "has_ts": false,
+        "has_ts": true,
         "rain_phenomena": [
-          "-RA"
+          "-TSRA"
         ],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
@@ -5557,54 +6216,53 @@
         "reduced_vis_cause": null,
         "has_cb": true,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSM 291100Z 2912/3012 07005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSM 292300Z 3000/3024 10008KT 9999 SCT020 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSM",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "070/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "100/8KT",
           "active_vis_m": 3000,
-          "active_clouds": "Scattered (3-4 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
+          "active_clouds": "Scattered (3-4 oktas) 2000ft",
           "has_rain": true,
           "has_ts": true,
           "rain_phenomena": "TSRA",
           "has_reduced_vis": true,
           "active_groups": [
-            "TEMPO 2912/2924"
+            "TEMPO 3000/3006"
           ],
-          "active_summary": "Prevailing 070/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924",
+          "active_summary": "Prevailing 100/8KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006",
           "prevailing": {
-            "wind_str": "070/5KT",
+            "wind_str": "100/8KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
-              "SCT020",
-              "BKN100"
+              "SCT020"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 07005KT 9999 SCT020 BKN100"
+              "header": "3000/3024",
+              "text": "3000/3024 10008KT 9999 SCT020"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2924",
-              "text": "TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3000/3006",
+              "text": "TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 3000/3012",
-              "text": "TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3006/3015",
+              "text": "TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
             }
           ]
         }
@@ -5620,9 +6278,9 @@
         "taf_has_low_vis": true,
         "taf_min_vis_m": 3000,
         "active_groups": [
-          "TEMPO 2912/2924"
+          "TEMPO 3000/3006"
         ],
-        "active_summary": "Prevailing 070/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        "active_summary": "Prevailing 100/8KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
       },
       "tactical_runway_vector": {
         "rwy_ident": "17/35",
@@ -5634,29 +6292,29 @@
         ],
         "wind_dir": 120,
         "wind_dir_str": "120",
-        "wind_spd_kt": 7,
+        "wind_spd_kt": 6,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 4.1,
-        "crosswind_kt": 5.7,
+        "headwind_kt": 3.5,
+        "crosswind_kt": 4.9,
         "crosswind_dir": "LEFT",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 5.7,
+        "max_crosswind_kt": 4.9,
         "max_gust_crosswind_kt": null,
-        "status": "ACTIVE_RAIN",
-        "condition_label": "Light Rain (-RA)",
-        "intensity": "Light Rain (-RA)",
-        "pop_percent": 98
+        "status": "ACTIVE_THUNDERSTORM",
+        "condition_label": "TS (-TSRA)",
+        "intensity": "Thunderstorm (-TSRA)",
+        "pop_percent": 100
       },
       "model_sounding": {
-        "cape": 1220.0,
-        "cin": 2.0,
-        "pwat": 60.9,
-        "model_pop": 98,
+        "cape": 770.0,
+        "cin": 20.0,
+        "pwat": 60.4,
+        "model_pop": 100,
         "model_precip_mm": 0.4,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -5741,6 +6399,31 @@
           "crosswind_kt": 5.7,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 5.7
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSM 300100Z 12006KT 9000 4000N -TSRA FEW016CB BKN018 25/24 Q1015 TEMPO TL0140 4000 TSRA",
+          "wind_dir": 120,
+          "wind_dir_str": "120",
+          "wind_speed_kt": 6,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9000,
+          "weather_phenomena": [
+            "-TSRA"
+          ],
+          "temp_c": 25,
+          "dewpoint_c": 24,
+          "qnh_hpa": 1015,
+          "active_runway": "17",
+          "headwind_kt": 3.5,
+          "crosswind_kt": 4.9,
+          "crosswind_dir": "LEFT",
+          "max_crosswind_kt": 4.9
         }
       ],
       "taf_history": [
@@ -5782,6 +6465,15 @@
           "raw_text": "TAF VTSM 291100Z 2912/3012 07005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 070/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSM 292300Z 3000/3024 10008KT 9999 SCT020 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 100/8KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
         }
       ]
     },
@@ -5815,52 +6507,47 @@
       "lat": 7.5089,
       "lon": 99.6161,
       "latest_metar": {
-        "raw_text": "METAR VTST 291300Z 36007KT 330V030 7000 -RA FEW018CB BKN030 25/25 Q1013 RETS NOSIG",
-        "timestamp_zulu": "291300Z",
-        "observation_utc": "2026-11-29T13:00:00+00:00",
+        "raw_text": "METAR VTST 300100Z VRB02KT 9999 FEW025 26/26 Q1013 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 360,
-        "wind_dir_str": "360",
-        "wind_speed_kt": 7,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_speed_kt": 2,
         "wind_gust_kt": 0,
-        "wind_var_from": 330,
-        "wind_var_to": 30,
-        "visibility_m": 7000,
-        "temp_c": 25,
-        "dewpoint_c": 25,
+        "wind_var_from": null,
+        "wind_var_to": null,
+        "visibility_m": 9999,
+        "temp_c": 26,
+        "dewpoint_c": 26,
         "qnh_hpa": 1013,
         "clouds": [
-          "FEW018CB",
-          "BKN030"
+          "FEW025"
         ],
-        "weather_tokens": [
-          "-RA"
-        ],
-        "has_rain": true,
+        "weather_tokens": [],
+        "has_rain": false,
         "has_ts": false,
-        "rain_phenomena": [
-          "-RA"
-        ],
+        "rain_phenomena": [],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
         "mist_phenomena": [],
         "has_reduced_vis": false,
         "reduced_vis_cause": null,
-        "has_cb": true,
+        "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTST 291100Z 2912/3012 05006KT 9999 SCT020 TEMPO 3006/3012 4000 TSRA FEW018CB SCT020 BKN100",
+        "raw_text": "TAF VTST 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3006/3012 4000 TSRA FEW018CB SCT020 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTST",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "050/6KT",
           "active_vis_m": 9999,
           "active_clouds": "Scattered (3-4 oktas) 2000ft",
@@ -5881,8 +6568,8 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 05006KT 9999 SCT020"
+              "header": "3000/3024",
+              "text": "3000/3024 05006KT 9999 SCT020"
             },
             {
               "type": "TEMPO",
@@ -5893,9 +6580,9 @@
         }
       },
       "discrepancy": {
-        "is_alert": true,
-        "alert_type": "UNFORECAST_CONVECTIVE_RAIN",
-        "rain_discrepancy": true,
+        "is_alert": false,
+        "alert_type": "NORMAL",
+        "rain_discrepancy": false,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
         "taf_has_rain": false,
@@ -5908,36 +6595,36 @@
       "tactical_runway_vector": {
         "rwy_ident": "08/26",
         "rwy_dimensions": "2,320m x 45m",
-        "active_runway_ident": "08",
-        "active_runway_heading": 81,
+        "active_runway_ident": "26",
+        "active_runway_heading": 261,
         "parallel_active_idents": [
-          "08"
+          "26"
         ],
-        "wind_dir": 360,
-        "wind_dir_str": "360",
-        "wind_spd_kt": 7,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_spd_kt": 2,
         "wind_gust_kt": 0,
-        "wind_var_from": 330,
-        "wind_var_to": 30,
-        "headwind_kt": 1.1,
-        "crosswind_kt": 6.9,
-        "crosswind_dir": "LEFT",
+        "wind_var_from": null,
+        "wind_var_to": null,
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 7.0,
+        "max_crosswind_kt": 2.0,
         "max_gust_crosswind_kt": null,
-        "status": "ACTIVE_RAIN",
-        "condition_label": "Light Rain (-RA)",
-        "intensity": "Light Rain (-RA)",
-        "pop_percent": 37
+        "status": "VMC_CLEAR",
+        "condition_label": "NSW Clear",
+        "intensity": "NSW Clear",
+        "pop_percent": 42
       },
       "model_sounding": {
-        "cape": 1100.0,
-        "cin": 16.0,
-        "pwat": 63.3,
-        "model_pop": 37,
-        "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 1360.0,
+        "cin": 3.0,
+        "pwat": 64.8,
+        "model_pop": 42,
+        "model_precip_mm": 0.3,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -6019,6 +6706,29 @@
           "crosswind_kt": 6.9,
           "crosswind_dir": "LEFT",
           "max_crosswind_kt": 7.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTST 300100Z VRB02KT 9999 FEW025 26/26 Q1013 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 2,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 26,
+          "dewpoint_c": 26,
+          "qnh_hpa": 1013,
+          "active_runway": "26",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 2.0
         }
       ],
       "taf_history": [
@@ -6060,6 +6770,15 @@
           "raw_text": "TAF VTST 291100Z 2912/3012 05006KT 9999 SCT020 TEMPO 3006/3012 4000 TSRA FEW018CB SCT020 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 050/6KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTST 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3006/3012 4000 TSRA FEW018CB SCT020 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 050/6KT, Vis 9999m"
         }
       ]
     },
@@ -6093,31 +6812,28 @@
       "lat": 8.5406,
       "lon": 99.9439,
       "latest_metar": {
-        "raw_text": "METAR VTSF 291500Z 07003KT 020V090 9999 -RA BKN018 25/25 Q1014 NOSIG",
-        "timestamp_zulu": "291500Z",
-        "observation_utc": "2026-11-29T15:00:00+00:00",
+        "raw_text": "METAR VTSF 300100Z VRB02KT 9999 FEW018 BKN100 25/25 Q1014 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_speed_kt": 3,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_speed_kt": 2,
         "wind_gust_kt": 0,
-        "wind_var_from": 20,
-        "wind_var_to": 90,
+        "wind_var_from": null,
+        "wind_var_to": null,
         "visibility_m": 9999,
         "temp_c": 25,
         "dewpoint_c": 25,
         "qnh_hpa": 1014,
         "clouds": [
-          "BKN018"
+          "FEW018",
+          "BKN100"
         ],
-        "weather_tokens": [
-          "-RA"
-        ],
-        "has_rain": true,
+        "weather_tokens": [],
+        "has_rain": false,
         "has_ts": false,
-        "rain_phenomena": [
-          "-RA"
-        ],
+        "rain_phenomena": [],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
         "mist_phenomena": [],
@@ -6125,20 +6841,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSF 291100Z 2912/3012 08005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSF 292300Z 3000/3024 04005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSF",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "080/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "040/5KT",
           "active_vis_m": 3000,
           "active_clouds": "Scattered (3-4 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
           "has_rain": true,
@@ -6146,11 +6862,11 @@
           "rain_phenomena": "TSRA",
           "has_reduced_vis": true,
           "active_groups": [
-            "TEMPO 2912/2924"
+            "TEMPO 3000/3006"
           ],
-          "active_summary": "Prevailing 080/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924",
+          "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006",
           "prevailing": {
-            "wind_str": "080/5KT",
+            "wind_str": "040/5KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
@@ -6161,18 +6877,18 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 08005KT 9999 SCT020 BKN100"
+              "header": "3000/3024",
+              "text": "3000/3024 04005KT 9999 SCT020 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2924",
-              "text": "TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3000/3006",
+              "text": "TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 3000/3012",
-              "text": "TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3006/3015",
+              "text": "TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
             }
           ]
         }
@@ -6188,9 +6904,9 @@
         "taf_has_low_vis": true,
         "taf_min_vis_m": 3000,
         "active_groups": [
-          "TEMPO 2912/2924"
+          "TEMPO 3000/3006"
         ],
-        "active_summary": "Prevailing 080/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
       },
       "tactical_runway_vector": {
         "rwy_ident": "01/19",
@@ -6200,31 +6916,31 @@
         "parallel_active_idents": [
           "01"
         ],
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_spd_kt": 3,
+        "wind_dir": "VRB",
+        "wind_dir_str": "VRB",
+        "wind_spd_kt": 2,
         "wind_gust_kt": 0,
-        "wind_var_from": 20,
-        "wind_var_to": 90,
-        "headwind_kt": 1.3,
-        "crosswind_kt": 2.7,
-        "crosswind_dir": "RIGHT",
+        "wind_var_from": null,
+        "wind_var_to": null,
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.0,
+        "max_crosswind_kt": 2.0,
         "max_gust_crosswind_kt": null,
-        "status": "ACTIVE_RAIN",
-        "condition_label": "Light Rain (-RA)",
-        "intensity": "Light Rain (-RA)",
+        "status": "VMC_CLEAR",
+        "condition_label": "NSW Clear",
+        "intensity": "NSW Clear",
         "pop_percent": 100
       },
       "model_sounding": {
-        "cape": 1090.0,
+        "cape": 1110.0,
         "cin": 0.0,
-        "pwat": 63.5,
+        "pwat": 64.6,
         "model_pop": 100,
-        "model_precip_mm": 0.5,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "model_precip_mm": 1.4,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -6308,6 +7024,29 @@
           "crosswind_kt": 2.7,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 3.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSF 300100Z VRB02KT 9999 FEW018 BKN100 25/25 Q1014 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 2,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 25,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1014,
+          "active_runway": "01",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 2.0
         }
       ],
       "taf_history": [
@@ -6349,6 +7088,15 @@
           "raw_text": "TAF VTSF 291100Z 2912/3012 08005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 080/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSF 292300Z 3000/3024 04005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 040/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
         }
       ]
     },
@@ -6382,27 +7130,31 @@
       "lat": 9.7778,
       "lon": 98.5856,
       "latest_metar": {
-        "raw_text": "METAR VTSR 291100Z VRB03KT 9999 BKN020 27/25 Q1012 NOSIG",
-        "timestamp_zulu": "291100Z",
-        "observation_utc": "2026-11-29T11:00:00+00:00",
+        "raw_text": "METAR VTSR 300100Z VRB06G22KT 9999 -RA BKN020 26/25 Q1013 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
         "wind_dir": "VRB",
         "wind_dir_str": "VRB",
-        "wind_speed_kt": 3,
-        "wind_gust_kt": 0,
+        "wind_speed_kt": 6,
+        "wind_gust_kt": 22,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 27,
+        "temp_c": 26,
         "dewpoint_c": 25,
-        "qnh_hpa": 1012,
+        "qnh_hpa": 1013,
         "clouds": [
           "BKN020"
         ],
-        "weather_tokens": [],
-        "has_rain": false,
+        "weather_tokens": [
+          "-RA"
+        ],
+        "has_rain": true,
         "has_ts": false,
-        "rain_phenomena": [],
+        "rain_phenomena": [
+          "-RA"
+        ],
         "vicinity_phenomena": [],
         "has_mist_fog": false,
         "mist_phenomena": [],
@@ -6410,19 +7162,19 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSR 291100Z 2912/3012 07005KT 9999 SCT020 TEMPO 3002/3008 VRB15G25KT -TSRA FEW018CB SCT020 BKN100",
+        "raw_text": "TAF VTSR 292300Z 3000/3024 07005KT 9999 SCT020 TEMPO 3002/3008 -TSRA FEW018CB SCT020 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSR",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "070/5KT",
           "active_vis_m": 9999,
           "active_clouds": "Scattered (3-4 oktas) 2000ft",
@@ -6443,21 +7195,21 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 07005KT 9999 SCT020"
+              "header": "3000/3024",
+              "text": "3000/3024 07005KT 9999 SCT020"
             },
             {
               "type": "TEMPO",
               "header": "TEMPO 3002/3008",
-              "text": "TEMPO 3002/3008 VRB15G25KT -TSRA FEW018CB SCT020 BKN100"
+              "text": "TEMPO 3002/3008 -TSRA FEW018CB SCT020 BKN100"
             }
           ]
         }
       },
       "discrepancy": {
-        "is_alert": false,
-        "alert_type": "NORMAL",
-        "rain_discrepancy": false,
+        "is_alert": true,
+        "alert_type": "UNFORECAST_CONVECTIVE_RAIN",
+        "rain_discrepancy": true,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
         "taf_has_rain": false,
@@ -6477,8 +7229,8 @@
         ],
         "wind_dir": "VRB",
         "wind_dir_str": "VRB",
-        "wind_spd_kt": 3,
-        "wind_gust_kt": 0,
+        "wind_spd_kt": 6,
+        "wind_gust_kt": 22,
         "wind_var_from": null,
         "wind_var_to": null,
         "headwind_kt": 0.0,
@@ -6486,20 +7238,20 @@
         "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 3.0,
-        "max_gust_crosswind_kt": null,
-        "status": "VMC_CLEAR",
-        "condition_label": "NSW Clear",
-        "intensity": "NSW Clear",
-        "pop_percent": 98
+        "max_crosswind_kt": 6.0,
+        "max_gust_crosswind_kt": 22.0,
+        "status": "ACTIVE_RAIN",
+        "condition_label": "Light Rain (-RA)",
+        "intensity": "Light Rain (-RA)",
+        "pop_percent": 99
       },
       "model_sounding": {
-        "cape": 760.0,
-        "cin": 39.0,
-        "pwat": 61.4,
-        "model_pop": 98,
+        "cape": 830.0,
+        "cin": 50.0,
+        "pwat": 56.8,
+        "model_pop": 99,
         "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -6577,6 +7329,31 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "VRB",
           "max_crosswind_kt": 3.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSR 300100Z VRB06G22KT 9999 -RA BKN020 26/25 Q1013 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 6,
+          "wind_gust_kt": 22,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [
+            "-RA"
+          ],
+          "temp_c": 26,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1013,
+          "active_runway": "20",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 6.0
         }
       ],
       "taf_history": [
@@ -6618,6 +7395,15 @@
           "raw_text": "TAF VTSR 291100Z 2912/3012 07005KT 9999 SCT020 TEMPO 3002/3008 VRB15G25KT -TSRA FEW018CB SCT020 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 070/5KT, Vis 9999m"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSR 292300Z 3000/3024 07005KT 9999 SCT020 TEMPO 3002/3008 -TSRA FEW018CB SCT020 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 070/5KT, Vis 9999m"
         }
       ]
     },
@@ -6651,23 +7437,23 @@
       "lat": 10.7117,
       "lon": 99.3619,
       "latest_metar": {
-        "raw_text": "METAR VTSE 291200Z VRB06KT 9000 FEW020 SCT100 28/24 Q1013 NOSIG",
-        "timestamp_zulu": "291200Z",
-        "observation_utc": "2026-11-29T12:00:00+00:00",
+        "raw_text": "METAR VTSE 300100Z VRB02KT 8000 SCT020 BKN080 25/25 Q1014 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
         "wind_dir": "VRB",
         "wind_dir_str": "VRB",
-        "wind_speed_kt": 6,
+        "wind_speed_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "visibility_m": 9000,
-        "temp_c": 28,
-        "dewpoint_c": 24,
-        "qnh_hpa": 1013,
+        "visibility_m": 8000,
+        "temp_c": 25,
+        "dewpoint_c": 25,
+        "qnh_hpa": 1014,
         "clouds": [
-          "FEW020",
-          "SCT100"
+          "SCT020",
+          "BKN080"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -6680,20 +7466,20 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSE 291100Z 2912/3012 05005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSE 292300Z 3000/3024 03005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSE",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
-          "active_wind": "050/5KT",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
+          "active_wind": "030/5KT",
           "active_vis_m": 3000,
           "active_clouds": "Scattered (3-4 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
           "has_rain": true,
@@ -6701,11 +7487,11 @@
           "rain_phenomena": "TSRA",
           "has_reduced_vis": true,
           "active_groups": [
-            "TEMPO 2912/2924"
+            "TEMPO 3000/3006"
           ],
-          "active_summary": "Prevailing 050/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924",
+          "active_summary": "Prevailing 030/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006",
           "prevailing": {
-            "wind_str": "050/5KT",
+            "wind_str": "030/5KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
@@ -6716,18 +7502,18 @@
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 05005KT 9999 SCT020 BKN100"
+              "header": "3000/3024",
+              "text": "3000/3024 03005KT 9999 SCT020 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2924",
-              "text": "TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3000/3006",
+              "text": "TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 3000/3012",
-              "text": "TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3006/3015",
+              "text": "TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
             }
           ]
         }
@@ -6743,9 +7529,9 @@
         "taf_has_low_vis": true,
         "taf_min_vis_m": 3000,
         "active_groups": [
-          "TEMPO 2912/2924"
+          "TEMPO 3000/3006"
         ],
-        "active_summary": "Prevailing 050/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        "active_summary": "Prevailing 030/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
       },
       "tactical_runway_vector": {
         "rwy_ident": "06/24",
@@ -6757,7 +7543,7 @@
         ],
         "wind_dir": "VRB",
         "wind_dir_str": "VRB",
-        "wind_spd_kt": 6,
+        "wind_spd_kt": 2,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
@@ -6766,20 +7552,20 @@
         "crosswind_dir": "VRB",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 6.0,
+        "max_crosswind_kt": 2.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 75
+        "pop_percent": 90
       },
       "model_sounding": {
-        "cape": 950.0,
-        "cin": 11.0,
-        "pwat": 61.3,
-        "model_pop": 75,
-        "model_precip_mm": 0.0,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 1410.0,
+        "cin": 3.0,
+        "pwat": 56.9,
+        "model_pop": 90,
+        "model_precip_mm": 0.2,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -6857,6 +7643,29 @@
           "crosswind_kt": 0.0,
           "crosswind_dir": "VRB",
           "max_crosswind_kt": 6.0
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSE 300100Z VRB02KT 8000 SCT020 BKN080 25/25 Q1014 NOSIG",
+          "wind_dir": "VRB",
+          "wind_dir_str": "VRB",
+          "wind_speed_kt": 2,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 8000,
+          "weather_phenomena": [],
+          "temp_c": 25,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1014,
+          "active_runway": "24",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "VRB",
+          "max_crosswind_kt": 2.0
         }
       ],
       "taf_history": [
@@ -6898,6 +7707,15 @@
           "raw_text": "TAF VTSE 291100Z 2912/3012 05005KT 9999 SCT020 BKN100 TEMPO 2912/2924 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3000/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 050/5KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2924"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSE 292300Z 3000/3024 03005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 030/5KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3006"
         }
       ]
     },
@@ -6931,22 +7749,24 @@
       "lat": 6.5197,
       "lon": 101.7431,
       "latest_metar": {
-        "raw_text": "METAR VTSC 291100Z 07006KT 9999 FEW016 28/26 Q1012 NOSIG",
-        "timestamp_zulu": "291100Z",
-        "observation_utc": "2026-11-29T11:00:00+00:00",
+        "raw_text": "METAR VTSC 300100Z 00000KT 9999 FEW005 SCT020 BKN100 25/25 Q1014 NOSIG",
+        "timestamp_zulu": "300100Z",
+        "observation_utc": "2026-11-30T01:00:00+00:00",
         "trend_str": "NOSIG",
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_speed_kt": 6,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_speed_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
         "visibility_m": 9999,
-        "temp_c": 28,
-        "dewpoint_c": 26,
-        "qnh_hpa": 1012,
+        "temp_c": 25,
+        "dewpoint_c": 25,
+        "qnh_hpa": 1014,
         "clouds": [
-          "FEW016"
+          "FEW005",
+          "SCT020",
+          "BKN100"
         ],
         "weather_tokens": [],
         "has_rain": false,
@@ -6959,59 +7779,59 @@
         "reduced_vis_cause": null,
         "has_cb": false,
         "is_live": true,
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
         "source": "NOAA Aviation Weather Center Fleet Stream"
       },
       "active_taf": {
-        "raw_text": "TAF VTSC 291100Z 2912/3012 21003KT 9999 FEW020 BKN100 TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3003/3005 07008KT TEMPO 3005/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+        "raw_text": "TAF VTSC 292300Z 3000/3024 21003KT 9999 FEW020 SCT100 TEMPO 3000/3004 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3004/3006 03008KT TEMPO 3006/3012 VRB15G25KT -TSRA FEW016CB SCT018 BKN100",
         "is_live": true,
         "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
-        "fetched_at_utc": "2026-11-29T15:34:06.590781+00:00",
-        "issue_utc": "2026-11-29T11:00:00+00:00",
+        "fetched_at_utc": "2026-11-30T01:48:21.285890+00:00",
+        "issue_utc": "2026-11-29T23:00:00+00:00",
         "decoded": {
           "icao": "VTSC",
-          "issue_zulu": "1100Z",
-          "valid_str": "2912/3012",
+          "issue_zulu": "2300Z",
+          "valid_str": "3000/3024",
           "active_wind": "210/3KT",
           "active_vis_m": 4000,
-          "active_clouds": "Few (1-2 oktas) 2000ft, Broken Ceiling (5-7 oktas) 10000ft",
+          "active_clouds": "Few (1-2 oktas) 2000ft, Scattered (3-4 oktas) 10000ft",
           "has_rain": true,
           "has_ts": true,
           "rain_phenomena": "TSRA",
           "has_reduced_vis": true,
           "active_groups": [
-            "TEMPO 2912/2920"
+            "TEMPO 3000/3004"
           ],
-          "active_summary": "Prevailing 210/3KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2920",
+          "active_summary": "Prevailing 210/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3004",
           "prevailing": {
             "wind_str": "210/3KT",
             "vis_m": 9999,
             "wx": [],
             "clouds": [
               "FEW020",
-              "BKN100"
+              "SCT100"
             ]
           },
           "all_groups": [
             {
               "type": "BASE",
-              "header": "2912/3012",
-              "text": "2912/3012 21003KT 9999 FEW020 BKN100"
+              "header": "3000/3024",
+              "text": "3000/3024 21003KT 9999 FEW020 SCT100"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 2912/2920",
-              "text": "TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3000/3004",
+              "text": "TEMPO 3000/3004 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
             },
             {
               "type": "BECMG",
-              "header": "BECMG 3003/3005",
-              "text": "BECMG 3003/3005 07008KT"
+              "header": "BECMG 3004/3006",
+              "text": "BECMG 3004/3006 03008KT"
             },
             {
               "type": "TEMPO",
-              "header": "TEMPO 3005/3012",
-              "text": "TEMPO 3005/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100"
+              "header": "TEMPO 3006/3012",
+              "text": "TEMPO 3006/3012 VRB15G25KT -TSRA FEW016CB SCT018 BKN100"
             }
           ]
         }
@@ -7022,46 +7842,48 @@
         "rain_discrepancy": false,
         "ts_discrepancy": false,
         "vis_discrepancy": false,
-        "taf_has_rain": false,
-        "taf_has_ts": false,
-        "taf_has_low_vis": false,
-        "taf_min_vis_m": 9999,
-        "active_groups": [],
-        "active_summary": "Prevailing 210/3KT, Vis 9999m"
+        "taf_has_rain": true,
+        "taf_has_ts": true,
+        "taf_has_low_vis": true,
+        "taf_min_vis_m": 4000,
+        "active_groups": [
+          "TEMPO 3000/3004"
+        ],
+        "active_summary": "Prevailing 210/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3004"
       },
       "tactical_runway_vector": {
         "rwy_ident": "02/20",
         "rwy_dimensions": "2,500m x 45m",
-        "active_runway_ident": "02",
-        "active_runway_heading": 23,
+        "active_runway_ident": "20",
+        "active_runway_heading": 203,
         "parallel_active_idents": [
-          "02"
+          "20"
         ],
-        "wind_dir": 70,
-        "wind_dir_str": "070",
-        "wind_spd_kt": 6,
+        "wind_dir": "CALM",
+        "wind_dir_str": "000",
+        "wind_spd_kt": 0,
         "wind_gust_kt": 0,
         "wind_var_from": null,
         "wind_var_to": null,
-        "headwind_kt": 4.1,
-        "crosswind_kt": 4.4,
-        "crosswind_dir": "RIGHT",
+        "headwind_kt": 0.0,
+        "crosswind_kt": 0.0,
+        "crosswind_dir": "CALM",
         "gust_headwind_kt": null,
         "gust_crosswind_kt": null,
-        "max_crosswind_kt": 4.4,
+        "max_crosswind_kt": 0.0,
         "max_gust_crosswind_kt": null,
         "status": "VMC_CLEAR",
         "condition_label": "NSW Clear",
         "intensity": "NSW Clear",
-        "pop_percent": 88
+        "pop_percent": 90
       },
       "model_sounding": {
-        "cape": 1010.0,
-        "cin": 7.0,
-        "pwat": 63.4,
-        "model_pop": 88,
-        "model_precip_mm": 0.1,
-        "valid_time_utc": "2026-11-29T15:00:00+00:00",
+        "cape": 960.0,
+        "cin": 2.0,
+        "pwat": 66.1,
+        "model_pop": 90,
+        "model_precip_mm": 0.5,
+        "valid_time_utc": "2026-11-30T01:00:00+00:00",
         "source": "Open-Meteo NWP",
         "is_live": true
       },
@@ -7141,6 +7963,29 @@
           "crosswind_kt": 4.4,
           "crosswind_dir": "RIGHT",
           "max_crosswind_kt": 4.4
+        },
+        {
+          "timestamp_zulu": "300100Z",
+          "observation_utc": "2026-11-30T01:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "METAR VTSC 300100Z 00000KT 9999 FEW005 SCT020 BKN100 25/25 Q1014 NOSIG",
+          "wind_dir": "CALM",
+          "wind_dir_str": "000",
+          "wind_speed_kt": 0,
+          "wind_gust_kt": 0,
+          "wind_var_from": null,
+          "wind_var_to": null,
+          "visibility_m": 9999,
+          "weather_phenomena": [],
+          "temp_c": 25,
+          "dewpoint_c": 25,
+          "qnh_hpa": 1014,
+          "active_runway": "20",
+          "headwind_kt": 0.0,
+          "crosswind_kt": 0.0,
+          "crosswind_dir": "CALM",
+          "max_crosswind_kt": 0.0
         }
       ],
       "taf_history": [
@@ -7182,22 +8027,31 @@
           "raw_text": "TAF VTSC 291100Z 2912/3012 21003KT 9999 FEW020 BKN100 TEMPO 2912/2920 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3003/3005 07008KT TEMPO 3005/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
           "valid_str": "2912/3012",
           "active_summary": "Prevailing 210/3KT, Vis 9999m. Active Fluctuations: TEMPO 2912/2920"
+        },
+        {
+          "issue_zulu": "2300Z",
+          "issue_utc": "2026-11-29T23:00:00+00:00",
+          "fetched_at_utc": "2026-11-30T01:44:50.361592+00:00",
+          "is_live": true,
+          "raw_text": "TAF VTSC 292300Z 3000/3024 21003KT 9999 FEW020 SCT100 TEMPO 3000/3004 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3004/3006 03008KT TEMPO 3006/3012 VRB15G25KT -TSRA FEW016CB SCT018 BKN100",
+          "valid_str": "3000/3024",
+          "active_summary": "Prevailing 210/3KT, Vis 9999m. Active Fluctuations: TEMPO 3000/3004"
         }
       ]
     }
   },
   "current_verification": {
-    "cycle_zulu": "2026-11-29 1534Z",
-    "timestamp_utc": "2026-11-29T15:34:06.590781+00:00",
+    "cycle_zulu": "2026-11-30 0148Z",
+    "timestamp_utc": "2026-11-30T01:48:21.285890+00:00",
     "methodology": "OFFICIAL_TAF_VS_METAR",
     "sample_size": 26,
-    "hits": 5,
+    "hits": 2,
     "misses": 1,
-    "false_alarms": 2,
-    "correct_negatives": 18,
-    "pod_percent": 83.3,
-    "far_percent": 28.6,
-    "csi_percent": 62.5,
+    "false_alarms": 3,
+    "correct_negatives": 20,
+    "pod_percent": 66.7,
+    "far_percent": 60.0,
+    "csi_percent": 33.3,
     "taf_deficits": 1
   },
   "verification_history": [
@@ -7213,6 +8067,48 @@
       "pod_percent": 83.3,
       "far_percent": 28.6,
       "csi_percent": 62.5,
+      "taf_deficits": 1
+    },
+    {
+      "cycle_zulu": "2026-11-30 0144Z",
+      "timestamp_utc": "2026-11-30T01:44:50.361592+00:00",
+      "methodology": "OFFICIAL_TAF_VS_METAR",
+      "sample_size": 26,
+      "hits": 2,
+      "misses": 1,
+      "false_alarms": 3,
+      "correct_negatives": 20,
+      "pod_percent": 66.7,
+      "far_percent": 60.0,
+      "csi_percent": 33.3,
+      "taf_deficits": 1
+    },
+    {
+      "cycle_zulu": "2026-11-30 0145Z",
+      "timestamp_utc": "2026-11-30T01:45:14.120442+00:00",
+      "methodology": "OFFICIAL_TAF_VS_METAR",
+      "sample_size": 26,
+      "hits": 2,
+      "misses": 1,
+      "false_alarms": 3,
+      "correct_negatives": 20,
+      "pod_percent": 66.7,
+      "far_percent": 60.0,
+      "csi_percent": 33.3,
+      "taf_deficits": 1
+    },
+    {
+      "cycle_zulu": "2026-11-30 0148Z",
+      "timestamp_utc": "2026-11-30T01:48:21.285890+00:00",
+      "methodology": "OFFICIAL_TAF_VS_METAR",
+      "sample_size": 26,
+      "hits": 2,
+      "misses": 1,
+      "false_alarms": 3,
+      "correct_negatives": 20,
+      "pod_percent": 66.7,
+      "far_percent": 60.0,
+      "csi_percent": 33.3,
       "taf_deficits": 1
     }
   ],
@@ -8655,6 +9551,406 @@
           "status": "VMC_CLEAR",
           "vis_m": 9999,
           "taf_has_rain": false,
+          "rain_alert": false
+        }
+      }
+    },
+    {
+      "cycle_zulu": "2026-11-30 0140Z",
+      "timestamp_utc": "2026-11-30T01:48:21.285890+00:00",
+      "is_live": true,
+      "total_airports": 26,
+      "rain_alerts": 1,
+      "vis_alerts": 0,
+      "observations": {
+        "VTBD": {
+          "metar_zulu": "300130Z",
+          "metar_raw": "METAR VTBD 300130Z 01007KT 9999 FEW030 BKN090 27/19 Q1017 NOSIG",
+          "taf_raw": "TAF VTBD 292300Z 3000/0106 01008KT 9999 FEW030 BKN100",
+          "active_rwy": "03L",
+          "hw_kt": 6.6,
+          "xw_kt": 2.3,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 4,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTBS": {
+          "metar_zulu": "300130Z",
+          "metar_raw": "METAR VTBS 300130Z 02009KT 9999 FEW030 BKN080 27/20 Q1017 NOSIG",
+          "taf_raw": "TAF VTBS 292300Z 3000/0106 05008KT 9999 FEW030 SCT100",
+          "active_rwy": "01",
+          "hw_kt": 9.0,
+          "xw_kt": 0.9,
+          "xw_dir": "RIGHT",
+          "gust_kt": 0,
+          "pop": 0,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTCC": {
+          "metar_zulu": "300130Z",
+          "metar_raw": "METAR VTCC 300130Z 31004KT 250V010 9999 FEW035 21/16 Q1022 NOSIG",
+          "taf_raw": "TAF VTCC 292300Z 3000/0106 36005KT 9999 FEW035 BECMG 3003/3005 17005KT BECMG 3010/3012 27005KT BECMG 3014/3016 36005KT BECMG 0102/0104 18005KT",
+          "active_rwy": "36",
+          "hw_kt": 2.6,
+          "xw_kt": 3.1,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 0,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTCT": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTCT 300100Z VRB02KT 9999 SCT045 17/15 Q1022 NOSIG",
+          "taf_raw": "TAF VTCT 292300Z 3000/0106 02005KT 9999 FEW030 BECMG 3010/3012 28005KT BECMG 3018/3020 01005KT",
+          "active_rwy": "21",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 0,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTCN": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTCN 300100Z 02003KT 340V060 9999 SCT045 21/20 Q1020 NOSIG",
+          "taf_raw": "TAF VTCN 292300Z 3000/3024 00000KT 1000 BR FEW035 BECMG 3001/3003 36005KT 9999 NSW BECMG 3005/3007 18005KT BECMG 3009/3011 36005KT",
+          "active_rwy": "02",
+          "hw_kt": 3.0,
+          "xw_kt": 0.0,
+          "xw_dir": "HEAD",
+          "gust_kt": 0,
+          "pop": 4,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTCL": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTCL 300100Z 00000KT CAVOK 20/19 Q1021 NOSIG",
+          "taf_raw": "TAF VTCL 292300Z 3000/3024 01005KT 9999 SCT030 BECMG 3006/3008 16005KT BECMG 3010/3012 36005KT",
+          "active_rwy": "18",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "CALM",
+          "gust_kt": 0,
+          "pop": 2,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTPP": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTPP 300100Z 01003KT 320V050 CAVOK 26/21 Q1018 NOSIG",
+          "taf_raw": "TAF VTPP 292300Z 3000/3024 34005KT 9999 SCT030 BECMG 3006/3008 28005KT BECMG 3012/3014 35005KT",
+          "active_rwy": "32",
+          "hw_kt": 2.1,
+          "xw_kt": 2.2,
+          "xw_dir": "RIGHT",
+          "gust_kt": 0,
+          "pop": 2,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUK": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUK 300100Z 01005KT 340V040 9999 FEW030 BKN080 23/18 Q1020 NOSIG",
+          "taf_raw": "TAF VTUK 292300Z 3000/3024 06005KT 9000 FEW030",
+          "active_rwy": "03",
+          "hw_kt": 4.6,
+          "xw_kt": 2.0,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 15,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUD": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUD 300100Z VRB02KT 9999 BKN045 24/17 Q1020 NOSIG",
+          "taf_raw": "TAF VTUD 292300Z 3000/3024 07005KT 9000 FEW030",
+          "active_rwy": "12",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 10,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUU": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUU 300100Z 04008KT 020V080 CAVOK 24/19 Q1018 NOSIG",
+          "taf_raw": "TAF VTUU 292300Z 3000/3024 03008KT 9999 FEW035",
+          "active_rwy": "05",
+          "hw_kt": 7.8,
+          "xw_kt": 1.7,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 14,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUV": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUV 300100Z 08006KT CAVOK 24/18 Q1019 NOSIG",
+          "taf_raw": "TAF VTUV 292300Z 3000/3024 06008KT 9999 FEW035",
+          "active_rwy": "36",
+          "hw_kt": 1.3,
+          "xw_kt": 5.8,
+          "xw_dir": "RIGHT",
+          "gust_kt": 0,
+          "pop": 20,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUO": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUO 300100Z 03006KT 7000 FEW030 BKN080 23/18 Q1019 NOSIG",
+          "taf_raw": "TAF VTUO 292300Z 3000/3024 04008KT 9000 SCT030",
+          "active_rwy": "04",
+          "hw_kt": 6.0,
+          "xw_kt": 0.5,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 24,
+          "status": "VMC_CLEAR",
+          "vis_m": 7000,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUL": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUL 300100Z 00000KT 9999 BKN030 23/21 Q1021 NOSIG",
+          "taf_raw": "TAF VTUL 292300Z 3000/3024 04005KT 9000 FEW030",
+          "active_rwy": "01",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "CALM",
+          "gust_kt": 0,
+          "pop": 2,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUI": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUI 300100Z 00000KT 9999 FEW040 BKN085 24/21 Q1019 NOSIG",
+          "taf_raw": "TAF VTUI 292300Z 3000/3024 07005KT 9000 FEW030",
+          "active_rwy": "05",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "CALM",
+          "gust_kt": 0,
+          "pop": 1,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTUW": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTUW 300100Z VRB01KT 9999 FEW040 BKN085 23/19 Q1020 NOSIG",
+          "taf_raw": "TAF VTUW 292300Z 3000/3024 07005KT 9000 FEW030",
+          "active_rwy": "15",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 0,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTPH": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTPH 300100Z 34006KT 290V050 9999 FEW030 26/20 Q1016 NOSIG",
+          "taf_raw": "TAF VTPH 292300Z 3000/3024 33005KT 9999 FEW030 BECMG 3004/3006 03010KT BECMG 3012/3014 33005KT",
+          "active_rwy": "34",
+          "hw_kt": 6.0,
+          "xw_kt": 0.0,
+          "xw_dir": "HEAD",
+          "gust_kt": 0,
+          "pop": 0,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTSP": {
+          "metar_zulu": "300130Z",
+          "metar_raw": "METAR VTSP 300130Z 08007KT 050V110 9999 FEW020 27/25 Q1013 NOSIG",
+          "taf_raw": "TAF VTSP 292300Z 3000/0106 08008KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
+          "active_rwy": "09",
+          "hw_kt": 7.0,
+          "xw_kt": 0.6,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 55,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTSG": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSG 300100Z 02004KT 320V080 9999 FEW005 SCT011 25/25 Q1014 NOSIG",
+          "taf_raw": "TAF VTSG 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3008/3014 4000 TSRA FEW018CB SCT020 BKN100",
+          "active_rwy": "32",
+          "hw_kt": 2.1,
+          "xw_kt": 3.4,
+          "xw_dir": "RIGHT",
+          "gust_kt": 0,
+          "pop": 49,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTSS": {
+          "metar_zulu": "300130Z",
+          "metar_raw": "METAR VTSS 300130Z 27004KT 9999 FEW005 SCT020 BKN028 26/25 Q1014 NOSIG",
+          "taf_raw": "TAF VTSS 292300Z 3000/3024 05008KT 9999 SCT020 BKN100 TEMPO 3004/3012 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3015/3017 30003KT",
+          "active_rwy": "26",
+          "hw_kt": 4.0,
+          "xw_kt": 0.6,
+          "xw_dir": "RIGHT",
+          "gust_kt": 0,
+          "pop": 56,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTSB": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSB 300100Z 04005KT 010V070 6000 -RA SCT005 BKN018 25/25 Q1013 NOSIG",
+          "taf_raw": "TAF VTSB 292300Z 3000/3024 34003KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "active_rwy": "04",
+          "hw_kt": 5.0,
+          "xw_kt": 0.3,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 99,
+          "status": "ACTIVE_RAIN",
+          "vis_m": 6000,
+          "taf_has_rain": true,
+          "rain_alert": false
+        },
+        "VTSM": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSM 300100Z 12006KT 9000 4000N -TSRA FEW016CB BKN018 25/24 Q1015 TEMPO TL0140 4000 TSRA",
+          "taf_raw": "TAF VTSM 292300Z 3000/3024 10008KT 9999 SCT020 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "active_rwy": "17",
+          "hw_kt": 3.5,
+          "xw_kt": 4.9,
+          "xw_dir": "LEFT",
+          "gust_kt": 0,
+          "pop": 100,
+          "status": "ACTIVE_THUNDERSTORM",
+          "vis_m": 9000,
+          "taf_has_rain": true,
+          "rain_alert": false
+        },
+        "VTST": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTST 300100Z VRB02KT 9999 FEW025 26/26 Q1013 NOSIG",
+          "taf_raw": "TAF VTST 292300Z 3000/3024 05006KT 9999 SCT020 TEMPO 3006/3012 4000 TSRA FEW018CB SCT020 BKN100",
+          "active_rwy": "26",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 42,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": false
+        },
+        "VTSF": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSF 300100Z VRB02KT 9999 FEW018 BKN100 25/25 Q1014 NOSIG",
+          "taf_raw": "TAF VTSF 292300Z 3000/3024 04005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "active_rwy": "01",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 100,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": true,
+          "rain_alert": false
+        },
+        "VTSR": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSR 300100Z VRB06G22KT 9999 -RA BKN020 26/25 Q1013 NOSIG",
+          "taf_raw": "TAF VTSR 292300Z 3000/3024 07005KT 9999 SCT020 TEMPO 3002/3008 -TSRA FEW018CB SCT020 BKN100",
+          "active_rwy": "20",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 22,
+          "pop": 99,
+          "status": "ACTIVE_RAIN",
+          "vis_m": 9999,
+          "taf_has_rain": false,
+          "rain_alert": true
+        },
+        "VTSE": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSE 300100Z VRB02KT 8000 SCT020 BKN080 25/25 Q1014 NOSIG",
+          "taf_raw": "TAF VTSE 292300Z 3000/3024 03005KT 9999 SCT020 BKN100 TEMPO 3000/3006 VRB15G25KT 3000 TSRA FEW016CB SCT018 BKN100 TEMPO 3006/3015 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100",
+          "active_rwy": "24",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "VRB",
+          "gust_kt": 0,
+          "pop": 90,
+          "status": "VMC_CLEAR",
+          "vis_m": 8000,
+          "taf_has_rain": true,
+          "rain_alert": false
+        },
+        "VTSC": {
+          "metar_zulu": "300100Z",
+          "metar_raw": "METAR VTSC 300100Z 00000KT 9999 FEW005 SCT020 BKN100 25/25 Q1014 NOSIG",
+          "taf_raw": "TAF VTSC 292300Z 3000/3024 21003KT 9999 FEW020 SCT100 TEMPO 3000/3004 VRB15G25KT 4000 TSRA FEW016CB SCT018 BKN100 BECMG 3004/3006 03008KT TEMPO 3006/3012 VRB15G25KT -TSRA FEW016CB SCT018 BKN100",
+          "active_rwy": "20",
+          "hw_kt": 0.0,
+          "xw_kt": 0.0,
+          "xw_dir": "CALM",
+          "gust_kt": 0,
+          "pop": 90,
+          "status": "VMC_CLEAR",
+          "vis_m": 9999,
+          "taf_has_rain": true,
           "rain_alert": false
         }
       }
