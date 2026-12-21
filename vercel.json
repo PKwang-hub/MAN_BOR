@@ -4,8 +4,11 @@
     { "src": "app.py", "use": "@vercel/python" },
     { "src": "index.html", "use": "@vercel/static" },
     { "src": "verification.html", "use": "@vercel/static" },
+    { "src": "briefing.html", "use": "@vercel/static" },
+    { "src": "international.html", "use": "@vercel/static" },
     { "src": "app.css", "use": "@vercel/static" },
     { "src": "shared.js", "use": "@vercel/static" },
+    { "src": "briefing.js", "use": "@vercel/static" },
     { "src": "manifest.json", "use": "@vercel/static" },
     { "src": "logo.png", "use": "@vercel/static" },
     { "src": "favicon.png", "use": "@vercel/static" }
@@ -22,6 +25,16 @@
       "headers": { "Cache-Control": "public, max-age=86400" }
     },
     {
+      "src": "/api/intl/snapshot",
+      "dest": "/app.py",
+      "headers": { "Cache-Control": "no-cache" }
+    },
+    {
+      "src": "/api/intl/airports",
+      "dest": "/app.py",
+      "headers": { "Cache-Control": "public, max-age=86400" }
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/app.py",
       "headers": { "Cache-Control": "no-store, no-cache, must-revalidate" }
@@ -32,12 +45,22 @@
       "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "src": "/(index\\.html|verification\\.html)",
+      "src": "/briefing",
+      "dest": "/briefing.html",
+      "headers": { "Cache-Control": "no-cache" }
+    },
+    {
+      "src": "/international",
+      "dest": "/international.html",
+      "headers": { "Cache-Control": "no-cache" }
+    },
+    {
+      "src": "/(index\\.html|verification\\.html|briefing\\.html|international\\.html)",
       "dest": "/$1",
       "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "src": "/(app\\.css|shared\\.js|logo\\.png|favicon\\.png|manifest\\.json)",
+      "src": "/(app\\.css|shared\\.js|briefing\\.js|logo\\.png|favicon\\.png|manifest\\.json)",
       "dest": "/$1",
       "headers": { "Cache-Control": "public, max-age=86400" }
     },

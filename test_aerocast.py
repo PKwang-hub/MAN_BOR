@@ -87,6 +87,7 @@ def _build_synthetic_upstream_responder(now_utc: datetime, dry_all: bool = False
     t_issue_old = (now_utc - timedelta(hours=7)).strftime("%d%H00Z")
 
     icaos = [a["icao"] for a in database.AIRPORTS_CONFIG]
+    intl_icaos = [a["icao"] for a in database.INTERNATIONAL_AIRPORTS_CONFIG]
     metar_lines = []
     taf_lines = []
 
@@ -118,23 +119,50 @@ def _build_synthetic_upstream_responder(now_utc: datetime, dry_all: bool = False
             metar_lines.append(f"METAR {icao} {z_new} 07006KT 9999 FEW025 29/23 Q1013 NOSIG")
             taf_lines.append(f"TAF {icao} {t_issue} {v_start}/{v_end} 07008KT 9999 FEW025")
 
+    # International stations: omit VDTI to simulate awaiting live NOAA AWC feed.
+    for icao in intl_icaos:
+        if icao == "VDTI":
+            continue
+        if icao == "WMKK" and not dry_all:
+            metar_lines.append(f"METAR WMKK {z_old} 14008KT 9999 FEW020 29/24 Q1010 NOSIG")
+            metar_lines.append(f"METAR WMKK {z_new} 14612G20KT 4500 -TSRA FEW018CB SCT025 27/25 Q1009 NOSIG")
+            taf_lines.append(
+                f"TAF WMKK {t_issue} {v_start}/{v_end} 14008KT 9999 SCT020 "
+                f"TEMPO {v_start}/{v_end} 3500 TSRA FEW018CB"
+            )
+        elif icao == "WMKP":
+            metar_lines.append(f"METAR WMKP {z_new} 04109KT 9999 SCT022 29/24 Q1011 NOSIG")
+            taf_lines.append(f"TAF WMKP {t_issue} {v_start}/{v_end} 04010KT 9999 SCT020")
+        elif icao == "VDSA":
+            metar_lines.append(f"METAR VDSA {z_new} 05107KT 9999 FEW025 30/23 Q1012 NOSIG")
+            taf_lines.append(f"TAF VDSA {t_issue} {v_start}/{v_end} 05008KT 9999 FEW025")
+        else:
+            metar_lines.append(f"METAR {icao} {z_new} 09008KT 9999 FEW025 28/22 Q1013 NOSIG")
+            taf_lines.append(f"TAF {icao} {t_issue} {v_start}/{v_end} 09008KT 9999 FEW025")
+
     hour_str = now_utc.strftime("%Y-%m-%dT%H:00")
-    open_meteo_payload = [
-        {
-            "latitude": apt["lat"],
-            "longitude": apt["lon"],
-            "current": {"time": hour_str, "precipitation": 0.4 if apt["icao"] in ("VTBD", "VTSP") else 0.0},
+    all_apts = list(database.AIRPORTS_CONFIG) + list(database.INTERNATIONAL_AIRPORTS_CONFIG)
+
+    def _build_om_entry(lat_val: float, lon_val: float):
+        matched_icao = None
+        for apt in all_apts:
+            if abs(apt["lat"] - lat_val) < 0.01 and abs(apt["lon"] - lon_val) < 0.01:
+                matched_icao = apt["icao"]
+                break
+        is_stormy = matched_icao in ("VTBD", "VTSP", "WMKK") and not dry_all
+        return {
+            "latitude": lat_val,
+            "longitude": lon_val,
+            "current": {"time": hour_str, "precipitation": 0.4 if is_stormy else 0.0},
             "hourly": {
                 "time": [hour_str],
-                "cape": [1450.0 if apt["icao"] in ("VTBD", "VTSP") else 320.0],
+                "cape": [1450.0 if is_stormy else 320.0],
                 "convective_inhibition": [12.0],
                 "total_column_integrated_water_vapour": [52.4],
-                "precipitation_probability": [70 if apt["icao"] in ("VTBD", "VTSP") else 10],
-                "precipitation": [0.4 if apt["icao"] in ("VTBD", "VTSP") else 0.0],
+                "precipitation_probability": [70 if is_stormy else 10],
+                "precipitation": [0.4 if is_stormy else 0.0],
             },
         }
-        for apt in database.AIRPORTS_CONFIG
-    ]
 
     def fake_urlopen(req, *args, **kwargs):
         url = req.full_url if hasattr(req, "full_url") else str(req)
@@ -142,7 +170,10 @@ def _build_synthetic_upstream_responder(now_utc: datetime, dry_all: bool = False
         qs = urllib.parse.parse_qs(parsed.query)
 
         if "api.open-meteo.com" in parsed.netloc:
-            return _FakeHTTPResponse(json.dumps(open_meteo_payload))
+            lats = [float(x) for x in qs.get("latitude", [""])[0].split(",") if x.strip()]
+            lons = [float(x) for x in qs.get("longitude", [""])[0].split(",") if x.strip()]
+            om_out = [_build_om_entry(la, lo) for la, lo in zip(lats, lons)]
+            return _FakeHTTPResponse(json.dumps(om_out))
 
         req_ids = [x.strip().upper() for x in qs.get("ids", [""])[0].split(",") if x.strip()]
 
@@ -173,17 +204,20 @@ def _build_synthetic_upstream_responder(now_utc: datetime, dry_all: bool = False
 
 
 class _IsolatedPersistenceMixin:
-    """Redirects DB_FILE, ARCHIVE_CSV_FILE, and _FALLBACK_DIR to an isolated temp directory."""
+    """Redirects DB_FILE, INTL_DB_FILE, ARCHIVE_CSV_FILE, and _FALLBACK_DIR to an isolated temp directory."""
 
     def setUp(self):
         super().setUp()
         self._tmpdir = tempfile.TemporaryDirectory()
         self._orig_db_file = database.DB_FILE
+        self._orig_intl_db_file = database.INTL_DB_FILE
         self._orig_csv_file = database.ARCHIVE_CSV_FILE
         self._orig_fallback_dir = database._FALLBACK_DIR
         self._orig_last_slot = server.last_ingested_slot
+        self._orig_last_intl_slot = server.last_intl_ingested_slot
 
         database.DB_FILE = os.path.join(self._tmpdir.name, "aerocast_db.json")
+        database.INTL_DB_FILE = os.path.join(self._tmpdir.name, "aerocast_intl_db.json")
         database.ARCHIVE_CSV_FILE = os.path.join(self._tmpdir.name, "observations_archive.csv")
         database._FALLBACK_DIR = os.path.join(self._tmpdir.name, "fallback")
         database._IN_MEMORY_FALLBACK.clear()
@@ -192,10 +226,15 @@ class _IsolatedPersistenceMixin:
             server.taf_cache.clear()
             server.metar_cache.clear()
             server.sounding_cache.clear()
+            server.intl_taf_cache.clear()
+            server.intl_metar_cache.clear()
+            server.intl_sounding_cache.clear()
         server.last_ingested_slot = None
+        server.last_intl_ingested_slot = None
 
     def tearDown(self):
         database.DB_FILE = self._orig_db_file
+        database.INTL_DB_FILE = self._orig_intl_db_file
         database.ARCHIVE_CSV_FILE = self._orig_csv_file
         database._FALLBACK_DIR = self._orig_fallback_dir
         database._IN_MEMORY_FALLBACK.clear()
@@ -204,7 +243,11 @@ class _IsolatedPersistenceMixin:
             server.taf_cache.clear()
             server.metar_cache.clear()
             server.sounding_cache.clear()
+            server.intl_taf_cache.clear()
+            server.intl_metar_cache.clear()
+            server.intl_sounding_cache.clear()
         server.last_ingested_slot = self._orig_last_slot
+        server.last_intl_ingested_slot = self._orig_last_intl_slot
         self._tmpdir.cleanup()
         super().tearDown()
 
@@ -483,30 +526,24 @@ class TestWsgiAndHttpRoutes(_IsolatedPersistenceMixin, unittest.TestCase):
         thread.start()
 
         def http_request(method: str, path_with_query: str, extra_headers: dict | None = None):
-            url = f"http://127.0.0.1:{port}{path_with_query}"
-            hdrs_in = dict(extra_headers or {})
-            req = urllib.request.Request(url, method=method, headers=hdrs_in, data=(b"" if method == "POST" else None))
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
             try:
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    hdrs = {k.lower(): v for k, v in resp.headers.items()}
-                    raw = resp.read()
-                    if hdrs.get("content-encoding") == "gzip" and raw:
-                        raw = gzip.decompress(raw)
-                    return resp.status, hdrs, raw
-            except urllib.error.HTTPError as err:
-                hdrs = {k.lower(): v for k, v in err.headers.items()}
-                return err.code, hdrs, err.read()
-
-        real_urlopen = urllib.request.urlopen
-
-        def selective_urlopen(req, *args, **kwargs):
-            url = req.full_url if hasattr(req, "full_url") else str(req)
-            if url.startswith(f"http://127.0.0.1:{port}"):
-                return real_urlopen(req, *args, **kwargs)
-            return responder(req, *args, **kwargs)
+                hdrs_in = dict(extra_headers or {})
+                body_in = b"" if method == "POST" else None
+                if body_in is not None and "Content-Length" not in hdrs_in:
+                    hdrs_in["Content-Length"] = "0"
+                conn.request(method, path_with_query, body=body_in, headers=hdrs_in)
+                resp = conn.getresponse()
+                hdrs = {k.lower(): v for k, v in resp.getheaders()}
+                raw = resp.read()
+                if hdrs.get("content-encoding") == "gzip" and raw:
+                    raw = gzip.decompress(raw)
+                return resp.status, hdrs, raw
+            finally:
+                conn.close()
 
         try:
-            with mock.patch("urllib.request.urlopen", side_effect=selective_urlopen):
+            with mock.patch("urllib.request.urlopen", side_effect=responder):
                 self._assert_all_route_contracts(http_request, "HTTP")
 
                 # Verify HTTP/1.1 persistent keep-alive connection reuse across sequential requests
@@ -937,6 +974,313 @@ class TestLiveUpstreamAndServer(_IsolatedPersistenceMixin, unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
             thread.join(timeout=2)
+
+    def test_live_international_noaa_open_meteo_and_isolation(self):
+        httpd = server.ThreadingAeroCastServer(("127.0.0.1", 0), server.AeroCastHandler)
+        port = httpd.server_address[1]
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/intl/snapshot?force=1",
+                headers={"Accept-Encoding": "gzip"},
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
+                snap = json.loads(gzip.decompress(resp.read()).decode("utf-8"))
+
+            self.assertTrue(snap["is_live"])
+            self.assertTrue(snap["metar_live"])
+            self.assertTrue(snap["sounding_live"])
+            self.assertEqual(len(snap["airports"]), 16)
+            self.assertNotIn("VTBD", snap["airports"])
+
+            # Verify VDSA (Siem Reap-Angkor) is live on NOAA AWC
+            vdsa = snap["airports"]["VDSA"]
+            self.assertNotIn("NIL", vdsa["latest_metar"]["raw_text"])
+            self.assertNotIn("NIL", vdsa["active_taf"]["raw_text"])
+            self.assertEqual(vdsa["model_sounding"]["source"], "Open-Meteo NWP")
+
+            # Verify WMKK and WSSS live sounding + METAR
+            for hub in ("WMKK", "WSSS"):
+                self.assertNotIn("NIL", snap["airports"][hub]["latest_metar"]["raw_text"])
+                self.assertIsNotNone(snap["airports"][hub]["model_sounding"]["cape"])
+
+            # VDTI gracefully handles missing feed without fabricating weather
+            vdti = snap["airports"]["VDTI"]
+            self.assertIn("VDTI", vdti["latest_metar"]["raw_text"])
+
+            # Alias routes resolve cleanly against live NOAA AWC
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/taf?icao=MWKP", timeout=20) as tresp:
+                t_mwkp = json.loads(tresp.read().decode("utf-8"))
+            self.assertEqual(t_mwkp["icao"], "WMKP")
+            self.assertTrue(t_mwkp["is_live"])
+
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/metar_history?icao=VDSR&hours=24", timeout=20) as mresp:
+                m_vdsr = json.loads(mresp.read().decode("utf-8"))
+            self.assertEqual(m_vdsr["icao"], "VDSA")
+            self.assertGreaterEqual(m_vdsr["count"], 1)
+
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/taf?icao=VDPP", timeout=20) as presp:
+                t_vdpp = json.loads(presp.read().decode("utf-8"))
+            self.assertEqual(t_vdpp["icao"], "VDTI")
+
+            # Isolation check: domestic DB & CSV must not be created by international ingest
+            self.assertTrue(os.path.isfile(database.INTL_DB_FILE))
+            self.assertFalse(os.path.exists(database.DB_FILE))
+            self.assertFalse(os.path.exists(database.ARCHIVE_CSV_FILE))
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            thread.join(timeout=2)
+
+
+class TestInternationalAirportsAndIsolation(_IsolatedPersistenceMixin, unittest.TestCase):
+    EXPECTED_INTL_ICAOS = {
+        "VYYY", "WMKK", "WMKP", "ZGHA", "ZUCK", "VVNB", "VVDN", "VDSA",
+        "VLVT", "VVPQ", "VVTS", "VVCR", "VDTI", "WSSS", "WMKJ", "VMMC",
+    }
+
+    def test_config_integrity_aliases_and_parallel_runway_vectors(self):
+        dom_icaos = {a["icao"] for a in database.AIRPORTS_CONFIG}
+        intl_icaos = {a["icao"] for a in database.INTERNATIONAL_AIRPORTS_CONFIG}
+        self.assertEqual(len(dom_icaos), 26)
+        self.assertEqual(len(intl_icaos), 16)
+        self.assertEqual(intl_icaos, self.EXPECTED_INTL_ICAOS)
+        self.assertTrue(dom_icaos.isdisjoint(intl_icaos))
+        self.assertIn("VTPP", dom_icaos)
+        self.assertFalse(database.is_international_icao("VTPP"))
+        self.assertEqual(
+            database.INTERNATIONAL_ALIASES,
+            {"MWKP": "WMKP", "VDPP": "VDTI", "VDSI": "VDTI", "VDSR": "VDSA"},
+        )
+
+        # Parallel runway vectors for 3-runway international hubs (WMKK, WSSS, ZUCK)
+        m_wmkk = database.parse_metar("METAR WMKK 210200Z 14612KT 9999 FEW025 29/24 Q1010")
+        v_wmkk = database.compute_tactical_vector("WMKK", m_wmkk)
+        self.assertEqual(v_wmkk["parallel_active_idents"], ["14L", "14R", "15"])
+
+        m_wsss = database.parse_metar("METAR WSSS 210200Z 02310KT 9999 FEW025 29/24 Q1010")
+        v_wsss = database.compute_tactical_vector("WSSS", m_wsss)
+        self.assertEqual(v_wsss["parallel_active_idents"], ["02L", "02C", "02R"])
+
+        m_zuck = database.parse_metar("METAR ZUCK 210200Z 02208KT 9999 FEW030 20/14 Q1018")
+        v_zuck = database.compute_tactical_vector("ZUCK", m_zuck)
+        self.assertEqual(len(v_zuck["parallel_active_idents"]), 3)
+
+        # Alias vectors resolve to canonical station
+        m_mwkp = database.parse_metar("METAR WMKP 210200Z 04109KT 9999 SCT022 29/24 Q1011")
+        self.assertEqual(database.compute_tactical_vector("MWKP", m_mwkp)["active_runway_ident"], "04")
+        m_vdpp = database.parse_metar("METAR VDTI 210200Z 05107KT 9999 FEW025 30/23 Q1012")
+        self.assertEqual(database.compute_tactical_vector("VDPP", m_vdpp)["active_runway_ident"], "05")
+        self.assertEqual(database.compute_tactical_vector("VDSI", m_vdpp)["active_runway_ident"], "05")
+        m_vdsr = database.parse_metar("METAR VDSA 210200Z 05408KT 9999 FEW025 30/23 Q1012")
+        self.assertEqual(database.compute_tactical_vector("VDSR", m_vdsr)["active_runway_ident"], "05")
+
+        # vercel.json routes cover /international and /api/intl/*
+        with open(os.path.join(AEROCAST_DIR, "vercel.json"), "r", encoding="utf-8") as vf:
+            vj = json.load(vf)
+        build_srcs = {b["src"] for b in vj["builds"]}
+        route_srcs = [r["src"] for r in vj["routes"]]
+        self.assertIn("international.html", build_srcs)
+        self.assertIn("/international", route_srcs)
+        self.assertIn("/api/intl/snapshot", route_srcs)
+        self.assertIn("/api/intl/airports", route_srcs)
+
+    def _assert_intl_route_contracts(self, request_fn, label: str):
+        # Static /international & /international.html + nav pills on existing pages
+        for path in ("/international", "/international.html"):
+            code, hdrs, body = request_fn("GET", path, {"Accept-Encoding": "gzip"})
+            self.assertEqual(code, 200, f"{label} GET {path}")
+            self.assertIn("text/html", hdrs.get("content-type", ""))
+            self.assertEqual(hdrs.get("cache-control"), "no-cache")
+            self.assertEqual(hdrs.get("content-encoding"), "gzip")
+            self.assertIn("etag", hdrs)
+            html_intl = body.decode("utf-8", errors="replace")
+            self.assertIn("INTL OPS", html_intl)
+            self.assertIn("aerocast_last_intl_snap", html_intl)
+            self.assertNotIn("tmd.go.th", html_intl)
+            code_304, _, _ = request_fn("GET", path, {"If-None-Match": hdrs["etag"]})
+            self.assertEqual(code_304, 304)
+
+        for existing_page in ("/", "/verification", "/briefing"):
+            code, _, body = request_fn("GET", existing_page, {"Accept-Encoding": "gzip"})
+            self.assertEqual(code, 200, f"{label} GET {existing_page}")
+            self.assertIn("international.html", body.decode("utf-8", errors="replace"))
+
+        # GET /api/intl/airports
+        code, hdrs, body = request_fn("GET", "/api/intl/airports", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code, 200)
+        self.assertEqual(hdrs.get("cache-control"), "public, max-age=86400")
+        self.assertEqual(hdrs.get("content-encoding"), "gzip")
+        self.assertIn("etag", hdrs)
+        intl_airports = json.loads(body)
+        self.assertEqual(len(intl_airports), 16)
+        self.assertEqual({a["icao"] for a in intl_airports}, self.EXPECTED_INTL_ICAOS)
+        by_icao = {a["icao"]: a for a in intl_airports}
+        self.assertEqual(by_icao["VDSA"]["name"], "Siem Reap-Angkor (SAI)")
+        self.assertEqual(by_icao["VDTI"]["name"], "Phnom Penh Techo (KTI)")
+        self.assertEqual(by_icao["WMKP"]["name"], "Penang (PEN)")
+        self.assertNotIn("aliases", by_icao["WMKP"])
+        self.assertNotIn("aliases", by_icao["VDTI"])
+        code_a304, _, _ = request_fn("GET", "/api/intl/airports", {"If-None-Match": hdrs["etag"]})
+        self.assertEqual(code_a304, 304)
+
+        # GET /api/intl/snapshot (lean, ETag/304, ?force=1, ?full=1) + VDTI graceful NIL handling
+        code, hdrs, body = request_fn("GET", "/api/intl/snapshot", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code, 200)
+        self.assertEqual(hdrs.get("cache-control"), "no-cache")
+        self.assertEqual(hdrs.get("content-encoding"), "gzip")
+        self.assertIn("etag", hdrs)
+        snap = json.loads(body)
+        self.assertTrue(snap["is_live"])
+        self.assertTrue(snap["sounding_live"])
+        self.assertEqual(set(snap["airports"].keys()), self.EXPECTED_INTL_ICAOS)
+        self.assertNotIn("VTBD", snap["airports"])
+        self.assertNotIn("metar_taf_archive", snap)
+        self.assertNotIn("metar_history", snap["airports"]["WMKK"])
+        self.assertEqual(snap["airports"]["WMKK"]["model_sounding"]["cape"], 1450.0)
+        self.assertNotIn("NIL", snap["airports"]["VDSA"]["latest_metar"]["raw_text"])
+        self.assertEqual(snap["airports"]["VDTI"]["latest_metar"]["raw_text"], "METAR VDTI NIL")
+        self.assertEqual(snap["airports"]["VDTI"]["active_taf"]["raw_text"], "TAF VDTI NIL")
+        self.assertFalse(snap["airports"]["VDTI"]["latest_metar"]["is_live"])
+        self.assertEqual(snap["current_verification"]["sample_size"], 15)
+
+        code_s304, _, _ = request_fn("GET", "/api/intl/snapshot", {"If-None-Match": hdrs["etag"]})
+        self.assertEqual(code_s304, 304)
+
+        code_f, _, body_f = request_fn("GET", "/api/intl/snapshot?force=1", {"If-None-Match": hdrs["etag"], "Accept-Encoding": "gzip"})
+        self.assertEqual(code_f, 200)
+        self.assertTrue(json.loads(body_f)["is_live"])
+
+        code_full, _, body_full = request_fn("GET", "/api/intl/snapshot?full=1", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code_full, 200)
+        snap_full = json.loads(body_full)
+        self.assertIn("metar_taf_archive", snap_full)
+        self.assertIn("metar_history", snap_full["airports"]["WMKK"])
+
+        # POST /api/intl/sync & GET blocked
+        code, hdrs, body = request_fn("POST", "/api/intl/sync", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code, 200)
+        self.assertIn("no-store", hdrs.get("cache-control", ""))
+        self.assertEqual(len(json.loads(body)["airports"]), 16)
+        code_get_sync, _, _ = request_fn("GET", "/api/intl/sync")
+        self.assertEqual(code_get_sync, 404)
+
+        # GET /api/intl/export_csv
+        code, hdrs, body = request_fn("GET", "/api/intl/export_csv", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code, 200)
+        self.assertIn("text/csv", hdrs.get("content-type", ""))
+        self.assertIn("aerocast_intl_fleet_status.csv", hdrs.get("content-disposition", ""))
+        self.assertIn("no-store", hdrs.get("cache-control", ""))
+        csv_rows = list(csv.reader(io.StringIO(body.decode("utf-8"))))
+        self.assertEqual(len(csv_rows), 17)
+
+        # Alias lookups resolve cleanly for /api/taf and /api/metar_history
+        for alias, canonical, expect_live_hist in (
+            ("MWKP", "WMKP", True),
+            ("VDSR", "VDSA", True),
+            ("VDPP", "VDTI", False),
+            ("VDSI", "VDTI", False),
+        ):
+            code, _, body = request_fn("GET", f"/api/taf/{alias}")
+            self.assertEqual(code, 200)
+            self.assertEqual(json.loads(body)["icao"], canonical)
+            code, _, body = request_fn("GET", f"/api/taf?icao={alias}")
+            self.assertEqual(code, 200)
+            self.assertEqual(json.loads(body)["icao"], canonical)
+            code, _, body = request_fn("GET", f"/api/metar_history?icao={alias}&hours=24")
+            self.assertEqual(code, 200)
+            mh = json.loads(body)
+            self.assertEqual(mh["icao"], canonical)
+            if expect_live_hist:
+                self.assertGreaterEqual(mh["count"], 1)
+            else:
+                self.assertEqual(mh["count"], 0)
+
+        # Block direct access to aerocast_intl_db.json
+        code, _, _ = request_fn("GET", "/aerocast_intl_db.json")
+        self.assertEqual(code, 404)
+
+        # Isolation check: international ops must NOT touch domestic DB or observations CSV
+        self.assertTrue(os.path.isfile(database.INTL_DB_FILE))
+        self.assertFalse(os.path.exists(database.DB_FILE))
+        self.assertFalse(os.path.exists(database.ARCHIVE_CSV_FILE))
+
+        # Domestic /api/snapshot must still return only the 26 Thai stations
+        code, _, dom_body = request_fn("GET", "/api/snapshot", {"Accept-Encoding": "gzip"})
+        self.assertEqual(code, 200)
+        dom_snap = json.loads(dom_body)
+        self.assertEqual(len(dom_snap["airports"]), 26)
+        self.assertNotIn("WMKK", dom_snap["airports"])
+        self.assertNotIn("VDSA", dom_snap["airports"])
+
+    def test_wsgi_international_routes_and_isolation(self):
+        now_utc = datetime.now(timezone.utc)
+        responder = _build_synthetic_upstream_responder(now_utc)
+        with mock.patch("urllib.request.urlopen", side_effect=responder):
+            self._assert_intl_route_contracts(_invoke_wsgi, "WSGI")
+
+    def test_http_international_routes_and_isolation(self):
+        now_utc = datetime.now(timezone.utc)
+        responder = _build_synthetic_upstream_responder(now_utc)
+        try:
+            httpd = server.ThreadingAeroCastServer(("127.0.0.1", 0), server.AeroCastHandler)
+        except PermissionError as exc:
+            self.skipTest(f"Loopback TCP bind blocked by sandbox policy: {exc}")
+        port = httpd.server_address[1]
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+
+        def http_request(method: str, path_with_query: str, extra_headers: dict | None = None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                hdrs_in = dict(extra_headers or {})
+                body_in = b"" if method == "POST" else None
+                if body_in is not None and "Content-Length" not in hdrs_in:
+                    hdrs_in["Content-Length"] = "0"
+                conn.request(method, path_with_query, body=body_in, headers=hdrs_in)
+                resp = conn.getresponse()
+                hdrs = {k.lower(): v for k, v in resp.getheaders()}
+                raw = resp.read()
+                if hdrs.get("content-encoding") == "gzip" and raw:
+                    raw = gzip.decompress(raw)
+                return resp.status, hdrs, raw
+            finally:
+                conn.close()
+
+        try:
+            with mock.patch("urllib.request.urlopen", side_effect=responder):
+                self._assert_intl_route_contracts(http_request, "HTTP")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            thread.join(timeout=2)
+
+    def test_intl_read_only_fs_fallback(self):
+        now_utc = datetime.now(timezone.utc)
+        responder = _build_synthetic_upstream_responder(now_utc)
+        database.INTL_DB_FILE = os.path.join(self._tmpdir.name, "ro_intl", "aerocast_intl_db.json")
+        orig_atomic = database._atomic_write_json
+
+        def block_ro_intl(target_path, data):
+            if "ro_intl" in os.path.abspath(target_path):
+                raise OSError(30, "Read-only file system", target_path)
+            return orig_atomic(target_path, data)
+
+        with mock.patch("urllib.request.urlopen", side_effect=responder), \
+             mock.patch.object(database, "_atomic_write_json", side_effect=block_ro_intl):
+            snap = server.perform_intl_ingest_cycle(force=True)
+            self.assertEqual(len(snap["airports"]), 16)
+            self.assertTrue(os.path.isfile(database._get_fallback_intl_db_path()))
+            self.assertEqual(database.load_intl_database()["last_updated_utc"], snap["last_updated_utc"])
+
+        with mock.patch("urllib.request.urlopen", side_effect=responder), \
+             mock.patch.object(database, "_atomic_write_json", side_effect=OSError(30, "Read-only FS")):
+            snap_mem = server.perform_intl_ingest_cycle(force=True)
+            self.assertEqual(len(snap_mem["airports"]), 16)
+            self.assertEqual(database.load_intl_database()["last_updated_utc"], snap_mem["last_updated_utc"])
 
 
 if __name__ == "__main__":

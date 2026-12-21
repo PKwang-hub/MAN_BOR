@@ -124,20 +124,24 @@ def load_cached_station_history(icao: str) -> List[str]:
     sorted newest-first. Never drops real 12005KT winds.
     """
     icao = icao.upper()
-    aliases = getattr(database, "AIRPORTS_ALIASES", {})
+    aliases = getattr(database, "ALL_ALIASES", getattr(database, "AIRPORTS_ALIASES", {}))
     canonical = aliases.get(icao, icao)
+    is_intl = database.is_international_icao(canonical) if hasattr(database, "is_international_icao") else False
     now_utc = datetime.now(timezone.utc)
     min_dt = datetime.min.replace(tzinfo=timezone.utc)
 
-    d = database.load_database() if hasattr(database, "load_database") else None
-    if not d:
-        db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "aerocast_db.json")
-        if os.path.exists(db_path):
-            try:
-                with open(db_path, "r", encoding="utf-8") as f:
-                    d = json.load(f)
-            except Exception:
-                d = None
+    if is_intl:
+        d = database.load_intl_database() if hasattr(database, "load_intl_database") else None
+    else:
+        d = database.load_database() if hasattr(database, "load_database") else None
+        if not d:
+            db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "aerocast_db.json")
+            if os.path.exists(db_path):
+                try:
+                    with open(db_path, "r", encoding="utf-8") as f:
+                        d = json.load(f)
+                except Exception:
+                    d = None
 
     candidates: Dict[str, Tuple[datetime, str]] = {}
     if d and isinstance(d, dict):
@@ -169,7 +173,7 @@ def load_cached_station_history(icao: str) -> List[str]:
     records = [item[1] for item in ordered]
 
     if not records and hasattr(database, "get_latest_metar_from_archive"):
-        archived = database.get_latest_metar_from_archive(canonical)
+        archived = database.get_latest_metar_from_archive(canonical, is_intl=is_intl)
         if archived and not is_nil_report(archived):
             records.append(archived)
 
@@ -182,6 +186,7 @@ def _parse_metar_observation(
     now_utc: Optional[datetime] = None,
     existing_db: Optional[Dict[str, Any]] = None,
     extra_tafs: Optional[List[str]] = None,
+    is_intl: Optional[bool] = None,
 ) -> dict:
     ref_now = now_utc or datetime.now(timezone.utc)
     parsed = database.parse_metar(raw, now_utc=ref_now)
@@ -201,7 +206,7 @@ def _parse_metar_observation(
 
     matched_taf = (
         database.verify_observation_against_history(
-            icao, parsed, now_utc=ref_now, existing_db=existing_db, extra_tafs=extra_tafs
+            icao, parsed, now_utc=ref_now, existing_db=existing_db, extra_tafs=extra_tafs, is_intl=is_intl
         )
         if icao
         else None
@@ -232,9 +237,17 @@ def fetch_station_metar_history(
         now_utc = datetime.now(timezone.utc)
 
     icao = icao.upper()
-    aliases = getattr(database, "AIRPORTS_ALIASES", {})
+    aliases = getattr(database, "ALL_ALIASES", getattr(database, "AIRPORTS_ALIASES", {}))
     canonical = aliases.get(icao, icao)
-    query_icaos = [icao] if canonical == icao else [icao, canonical]
+    is_intl = database.is_international_icao(canonical) if hasattr(database, "is_international_icao") else False
+    out_icao = canonical if is_intl else icao
+    query_icaos = [canonical]
+    if not is_intl:
+        if icao != canonical:
+            query_icaos.append(icao)
+        for a_code, a_canon in aliases.items():
+            if a_canon == canonical and a_code not in query_icaos:
+                query_icaos.append(a_code)
     ctx = database.get_ssl_context()
 
     raw_candidates: List[str] = []
@@ -248,8 +261,8 @@ def fetch_station_metar_history(
                 continue
             st = match_metar_station(line)
             if st in query_icaos:
-                if st != icao:
-                    line = re.sub(rf'\b{re.escape(st)}\b', icao, line, count=1)
+                if st != out_icao:
+                    line = re.sub(rf'\b{re.escape(st)}\b', out_icao, line, count=1)
                 raw_candidates.append(line)
 
     # 1. Primary: historical raw feed from aviationweather.gov
@@ -309,10 +322,14 @@ def fetch_station_metar_history(
     else:
         records = load_cached_station_history(icao)
 
-    existing_db = database.load_database() if hasattr(database, "load_database") else None
+    existing_db = (
+        (database.load_intl_database() if hasattr(database, "load_intl_database") else None)
+        if is_intl
+        else (database.load_database() if hasattr(database, "load_database") else None)
+    )
     parsed_obs = [
         _parse_metar_observation(
-            raw, icao=canonical, now_utc=now_utc, existing_db=existing_db, extra_tafs=extra_tafs
+            raw, icao=canonical, now_utc=now_utc, existing_db=existing_db, extra_tafs=extra_tafs, is_intl=is_intl
         )
         for raw in records
     ]
@@ -333,7 +350,7 @@ def fetch_station_metar_history(
     }
 
     payload = {
-        "icao": icao,
+        "icao": out_icao,
         "is_live": is_live,
         "source": "NOAA Aviation Weather Center Live GTS Stream" if is_live else "Local Station Observation Log",
         "count": len(parsed_obs),

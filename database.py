@@ -26,6 +26,7 @@ except ImportError:
 
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(DIRECTORY, "aerocast_db.json")
+INTL_DB_FILE = os.path.join(DIRECTORY, "aerocast_intl_db.json")
 ARCHIVE_CSV_FILE = os.path.join(DIRECTORY, "observations_archive.csv")
 
 DB_LOCK = threading.RLock()
@@ -353,11 +354,242 @@ AIRPORTS_ALIASES = {
     "VTSN": "VTSC"
 }
 
+INTERNATIONAL_AIRPORTS_CONFIG = [
+    # CLMV (Cambodia / Laos / Myanmar / Vietnam)
+    {
+        "icao": "VYYY", "name": "Yangon (RGN)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 214, "rwy_ident": "03/21", "rwy_dimensions": "3,414m x 61m",
+        "rwy_ends": [{"ident": "21", "heading": 214}, {"ident": "03", "heading": 34}],
+        "runways": [{"ident": "03/21", "dimensions": "3,414m x 61m", "ends": [{"ident": "21", "heading": 214}, {"ident": "03", "heading": 34}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,16.9073,96.1332,8",
+        "is_neighbor_radar": False,
+        "lat": 16.9073, "lon": 96.1332,
+    },
+    {
+        "icao": "VVNB", "name": "Hanoi Noi Bai (HAN)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 109, "rwy_ident": "11L/29R & 11R/29L", "rwy_dimensions": "3,200m / 3,800m x 45m",
+        "rwy_ends": [{"ident": "11L", "heading": 109}, {"ident": "29R", "heading": 289}],
+        "runways": [
+            {"ident": "11L/29R", "dimensions": "3,200m x 45m", "ends": [{"ident": "11L", "heading": 109}, {"ident": "29R", "heading": 289}]},
+            {"ident": "11R/29L", "dimensions": "3,800m x 45m", "ends": [{"ident": "11R", "heading": 109}, {"ident": "29L", "heading": 289}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,21.2212,105.8072,8",
+        "is_neighbor_radar": False,
+        "lat": 21.2212, "lon": 105.8072,
+    },
+    {
+        "icao": "VVDN", "name": "Da Nang (DAD)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 172, "rwy_ident": "17L/35R & 17R/35L", "rwy_dimensions": "3,048m / 3,500m x 45m",
+        "rwy_ends": [{"ident": "17L", "heading": 172}, {"ident": "35R", "heading": 352}],
+        "runways": [
+            {"ident": "17L/35R", "dimensions": "3,048m x 45m", "ends": [{"ident": "17L", "heading": 172}, {"ident": "35R", "heading": 352}]},
+            {"ident": "17R/35L", "dimensions": "3,500m x 45m", "ends": [{"ident": "17R", "heading": 172}, {"ident": "35L", "heading": 352}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,16.0439,108.1994,8",
+        "is_neighbor_radar": False,
+        "lat": 16.0439, "lon": 108.1994,
+    },
+    {
+        "icao": "VDSA", "name": "Siem Reap-Angkor (SAI)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 54, "rwy_ident": "05/23", "rwy_dimensions": "3,600m x 45m",
+        "rwy_ends": [{"ident": "05", "heading": 54}, {"ident": "23", "heading": 234}],
+        "runways": [{"ident": "05/23", "dimensions": "3,600m x 45m", "ends": [{"ident": "05", "heading": 54}, {"ident": "23", "heading": 234}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,13.3622,104.2231,8",
+        "is_neighbor_radar": False,
+        "lat": 13.3622, "lon": 104.2231,
+    },
+    {
+        "icao": "VLVT", "name": "Vientiane Wattay (VTE)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 130, "rwy_ident": "13/31", "rwy_dimensions": "3,000m x 45m",
+        "rwy_ends": [{"ident": "13", "heading": 130}, {"ident": "31", "heading": 310}],
+        "runways": [{"ident": "13/31", "dimensions": "3,000m x 45m", "ends": [{"ident": "13", "heading": 130}, {"ident": "31", "heading": 310}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,17.9883,102.5633,8",
+        "is_neighbor_radar": False,
+        "lat": 17.9883, "lon": 102.5633,
+    },
+    {
+        "icao": "VVPQ", "name": "Phu Quoc (PQC)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 100, "rwy_ident": "10/28", "rwy_dimensions": "3,000m x 45m",
+        "rwy_ends": [{"ident": "10", "heading": 100}, {"ident": "28", "heading": 280}],
+        "runways": [{"ident": "10/28", "dimensions": "3,000m x 45m", "ends": [{"ident": "10", "heading": 100}, {"ident": "28", "heading": 280}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,10.1698,103.9931,8",
+        "is_neighbor_radar": False,
+        "lat": 10.1698, "lon": 103.9931,
+    },
+    {
+        "icao": "VVTS", "name": "Ho Chi Minh Tan Son Nhat (SGN)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 69, "rwy_ident": "07L/25R & 07R/25L", "rwy_dimensions": "3,048m / 3,800m x 45m",
+        "rwy_ends": [{"ident": "07L", "heading": 69}, {"ident": "25R", "heading": 249}],
+        "runways": [
+            {"ident": "07L/25R", "dimensions": "3,048m x 45m", "ends": [{"ident": "07L", "heading": 69}, {"ident": "25R", "heading": 249}]},
+            {"ident": "07R/25L", "dimensions": "3,800m x 45m", "ends": [{"ident": "07R", "heading": 69}, {"ident": "25L", "heading": 249}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,10.8188,106.6519,8",
+        "is_neighbor_radar": False,
+        "lat": 10.8188, "lon": 106.6519,
+    },
+    {
+        "icao": "VVCR", "name": "Cam Ranh / Nha Trang (CXR)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 20, "rwy_ident": "02L/20R & 02R/20L", "rwy_dimensions": "3,048m x 45m",
+        "rwy_ends": [{"ident": "02L", "heading": 20}, {"ident": "20R", "heading": 200}],
+        "runways": [
+            {"ident": "02L/20R", "dimensions": "3,048m x 45m", "ends": [{"ident": "02L", "heading": 20}, {"ident": "20R", "heading": 200}]},
+            {"ident": "02R/20L", "dimensions": "3,048m x 45m", "ends": [{"ident": "02R", "heading": 20}, {"ident": "20L", "heading": 200}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,11.9982,109.2194,8",
+        "is_neighbor_radar": False,
+        "lat": 11.9982, "lon": 109.2194,
+    },
+    {
+        "icao": "VDTI", "name": "Phnom Penh Techo (KTI)", "region": "CLMV (Cambodia / Laos / Myanmar / Vietnam)",
+        "rwy": 51, "rwy_ident": "05/23", "rwy_dimensions": "4,000m x 60m",
+        "rwy_ends": [{"ident": "05", "heading": 51}, {"ident": "23", "heading": 231}],
+        "runways": [{"ident": "05/23", "dimensions": "4,000m x 60m", "ends": [{"ident": "05", "heading": 51}, {"ident": "23", "heading": 231}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,11.3542,104.9222,8",
+        "is_neighbor_radar": False,
+        "lat": 11.3542, "lon": 104.9222,
+    },
+    # Malaysia & Singapore
+    {
+        "icao": "WMKK", "name": "Kuala Lumpur (KUL)", "region": "Malaysia & Singapore",
+        "rwy": 146, "rwy_ident": "14L/32R, 14R/32L & 15/33", "rwy_dimensions": "4,056m x 60m",
+        "rwy_ends": [{"ident": "14L", "heading": 146}, {"ident": "32R", "heading": 326}],
+        "runways": [
+            {"ident": "14L/32R", "dimensions": "4,056m x 60m", "ends": [{"ident": "14L", "heading": 146}, {"ident": "32R", "heading": 326}]},
+            {"ident": "14R/32L", "dimensions": "4,056m x 60m", "ends": [{"ident": "14R", "heading": 146}, {"ident": "32L", "heading": 326}]},
+            {"ident": "15/33", "dimensions": "3,960m x 60m", "ends": [{"ident": "15", "heading": 146}, {"ident": "33", "heading": 326}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,2.7456,101.7099,8",
+        "is_neighbor_radar": False,
+        "lat": 2.7456, "lon": 101.7099,
+    },
+    {
+        "icao": "WMKP", "name": "Penang (PEN)", "region": "Malaysia & Singapore",
+        "rwy": 41, "rwy_ident": "04/22", "rwy_dimensions": "3,352m x 45m",
+        "rwy_ends": [{"ident": "04", "heading": 41}, {"ident": "22", "heading": 221}],
+        "runways": [{"ident": "04/22", "dimensions": "3,352m x 45m", "ends": [{"ident": "04", "heading": 41}, {"ident": "22", "heading": 221}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,5.2971,100.2769,8",
+        "is_neighbor_radar": False,
+        "lat": 5.2971, "lon": 100.2769,
+    },
+    {
+        "icao": "WSSS", "name": "Singapore Changi (SIN)", "region": "Malaysia & Singapore",
+        "rwy": 23, "rwy_ident": "02L/20R, 02C/20C & 02R/20L", "rwy_dimensions": "4,000m x 60m",
+        "rwy_ends": [{"ident": "02L", "heading": 23}, {"ident": "20R", "heading": 203}],
+        "runways": [
+            {"ident": "02L/20R", "dimensions": "4,000m x 60m", "ends": [{"ident": "02L", "heading": 23}, {"ident": "20R", "heading": 203}]},
+            {"ident": "02C/20C", "dimensions": "4,000m x 60m", "ends": [{"ident": "02C", "heading": 23}, {"ident": "20C", "heading": 203}]},
+            {"ident": "02R/20L", "dimensions": "4,000m x 60m", "ends": [{"ident": "02R", "heading": 23}, {"ident": "20L", "heading": 203}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,1.3502,103.9940,8",
+        "is_neighbor_radar": False,
+        "lat": 1.3502, "lon": 103.9940,
+    },
+    {
+        "icao": "WMKJ", "name": "Johor Bahru Senai (JHB)", "region": "Malaysia & Singapore",
+        "rwy": 161, "rwy_ident": "16/34", "rwy_dimensions": "3,800m x 45m",
+        "rwy_ends": [{"ident": "16", "heading": 161}, {"ident": "34", "heading": 341}],
+        "runways": [{"ident": "16/34", "dimensions": "3,800m x 45m", "ends": [{"ident": "16", "heading": 161}, {"ident": "34", "heading": 341}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,1.6413,103.6696,8",
+        "is_neighbor_radar": False,
+        "lat": 1.6413, "lon": 103.6696,
+    },
+    # Greater China & Macau
+    {
+        "icao": "ZGHA", "name": "Changsha Huanghua (CSX)", "region": "Greater China & Macau",
+        "rwy": 181, "rwy_ident": "18L/36R & 18R/36L", "rwy_dimensions": "3,200m x 45m / 3,800m x 60m",
+        "rwy_ends": [{"ident": "18L", "heading": 181}, {"ident": "36R", "heading": 1}],
+        "runways": [
+            {"ident": "18L/36R", "dimensions": "3,200m x 45m", "ends": [{"ident": "18L", "heading": 181}, {"ident": "36R", "heading": 1}]},
+            {"ident": "18R/36L", "dimensions": "3,800m x 60m", "ends": [{"ident": "18R", "heading": 181}, {"ident": "36L", "heading": 1}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,28.1892,113.2200,8",
+        "is_neighbor_radar": False,
+        "lat": 28.1892, "lon": 113.2200,
+    },
+    {
+        "icao": "ZUCK", "name": "Chongqing Jiangbei (CKG)", "region": "Greater China & Macau",
+        "rwy": 22, "rwy_ident": "02L/20R, 02R/20L & 03/21", "rwy_dimensions": "3,200m-3,800m",
+        "rwy_ends": [{"ident": "02L", "heading": 22}, {"ident": "20R", "heading": 202}],
+        "runways": [
+            {"ident": "02L/20R", "dimensions": "3,200m x 45m", "ends": [{"ident": "02L", "heading": 22}, {"ident": "20R", "heading": 202}]},
+            {"ident": "02R/20L", "dimensions": "3,600m x 45m", "ends": [{"ident": "02R", "heading": 22}, {"ident": "20L", "heading": 202}]},
+            {"ident": "03/21", "dimensions": "3,800m x 60m", "ends": [{"ident": "03", "heading": 22}, {"ident": "21", "heading": 202}]},
+        ],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,29.7192,106.6417,8",
+        "is_neighbor_radar": False,
+        "lat": 29.7192, "lon": 106.6417,
+    },
+    {
+        "icao": "VMMC", "name": "Macau (MFM)", "region": "Greater China & Macau",
+        "rwy": 164, "rwy_ident": "16/34", "rwy_dimensions": "3,360m x 45m",
+        "rwy_ends": [{"ident": "16", "heading": 164}, {"ident": "34", "heading": 344}],
+        "runways": [{"ident": "16/34", "dimensions": "3,360m x 45m", "ends": [{"ident": "16", "heading": 164}, {"ident": "34", "heading": 344}]}],
+        "radar": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_name": "Global Radar: Windy.com Live Satellite/Radar",
+        "radar_url": "https://www.windy.com/?radar,22.1496,113.5915,8",
+        "is_neighbor_radar": False,
+        "lat": 22.1496, "lon": 113.5915,
+    },
+]
+
+INTERNATIONAL_ALIASES = {
+    "MWKP": "WMKP",
+    "VDPP": "VDTI",
+    "VDSI": "VDTI",
+    "VDSR": "VDSA",
+}
+
+ALL_ALIASES = {**AIRPORTS_ALIASES, **INTERNATIONAL_ALIASES}
+
+INTERNATIONAL_BY_ICAO = {a["icao"]: a for a in INTERNATIONAL_AIRPORTS_CONFIG}
+for alias, target in INTERNATIONAL_ALIASES.items():
+    if target in INTERNATIONAL_BY_ICAO:
+        INTERNATIONAL_BY_ICAO[alias] = INTERNATIONAL_BY_ICAO[target]
+
 AIRPORTS_BY_ICAO = {a["icao"]: a for a in AIRPORTS_CONFIG}
+for a in INTERNATIONAL_AIRPORTS_CONFIG:
+    AIRPORTS_BY_ICAO[a["icao"]] = a
 # Also support aliases in lookup
-for alias, target in AIRPORTS_ALIASES.items():
+for alias, target in ALL_ALIASES.items():
     if target in AIRPORTS_BY_ICAO:
         AIRPORTS_BY_ICAO[alias] = AIRPORTS_BY_ICAO[target]
+
+
+def is_international_icao(icao: str) -> bool:
+    code = (icao or "").strip().upper()
+    canonical = INTERNATIONAL_ALIASES.get(code, code)
+    return canonical in INTERNATIONAL_BY_ICAO
 
 RAIN_REGEX = re.compile(r'\b(-|\+)?(TS|SH|FZ|BL)?(RA|DZ|GR|GS|SG|PL|UP|SN)\b|\b(-|\+)?TS\b|\bSQ\b', re.IGNORECASE)
 
@@ -422,6 +654,9 @@ def _resolve_zulu_datetime(text_or_zulu: Optional[str], ref_utc: Optional[dateti
 
 def _get_fallback_db_path() -> str:
     return os.path.join(_FALLBACK_DIR, os.path.basename(DB_FILE) or "aerocast_db.json")
+
+def _get_fallback_intl_db_path() -> str:
+    return os.path.join(_FALLBACK_DIR, os.path.basename(INTL_DB_FILE) or "aerocast_intl_db.json")
 
 def _get_fallback_csv_path() -> str:
     return os.path.join(_FALLBACK_DIR, os.path.basename(ARCHIVE_CSV_FILE) or "observations_archive.csv")
@@ -740,7 +975,8 @@ def compute_tactical_vector(
     sounding: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Generates honest runway wind vector & METAR condition state without fabricated radar cells."""
-    canonical_icao = AIRPORTS_ALIASES.get(icao, icao)
+    upper_icao = (icao or "").upper()
+    canonical_icao = ALL_ALIASES.get(upper_icao, upper_icao)
     apt_conf = AIRPORTS_BY_ICAO.get(
         canonical_icao,
         {"rwy": 210, "name": icao, "rwy_ident": "21/03", "rwy_ends": [{"ident": "21", "heading": 210}]},
@@ -1011,48 +1247,57 @@ def _build_archive_index(
     now_utc: datetime,
     max_age_hours: int = 48,
     existing_db: Optional[Dict[str, Any]] = None,
+    airports_config: Optional[List[Dict[str, Any]]] = None,
+    aliases: Optional[Dict[str, str]] = None,
+    is_intl: bool = False,
 ) -> Tuple[Dict[str, str], Dict[str, str]]:
     """Single-pass archive reader returning newest fresh METAR and TAF per canonical ICAO."""
     metar_cands: Dict[str, List[Tuple[datetime, datetime, int, str]]] = {}
     taf_cands: Dict[str, List[Tuple[datetime, datetime, int, str]]] = {}
+    cfg = airports_config if airports_config is not None else (INTERNATIONAL_AIRPORTS_CONFIG if is_intl else AIRPORTS_CONFIG)
+    eff_aliases = aliases if aliases is not None else (INTERNATIONAL_ALIASES if is_intl else AIRPORTS_ALIASES)
+    valid_icaos = {a["icao"] for a in cfg}
 
     with DB_LOCK:
-        for csv_path in _candidate_csv_paths():
-            try:
-                with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
-                    reader = csv.reader(f)
-                    next(reader, None)
-                    for row in reader:
-                        if len(row) < 6:
-                            continue
-                        code = row[2].strip().upper()
-                        canon = AIRPORTS_ALIASES.get(code, code)
-                        if canon not in AIRPORTS_BY_ICAO:
-                            continue
-                        fetch_dt = _parse_iso_utc(row[0])
-                        m_raw = row[5].strip()
-                        if not _is_nil_report(m_raw):
-                            obs_dt = _resolve_zulu_datetime(m_raw or row[4], fetch_dt or now_utc)
-                            if _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
-                                eff_dt = obs_dt or fetch_dt
-                                metar_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, m_raw))
-                        if len(row) >= 7:
-                            t_raw = row[6].strip()
-                            if not _is_nil_report(t_raw):
-                                issue_dt = _resolve_zulu_datetime(t_raw, fetch_dt or now_utc)
-                                if _is_fresh_enough(issue_dt, fetch_dt, now_utc, max_age_hours):
-                                    eff_dt = issue_dt or fetch_dt
-                                    taf_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, t_raw))
-            except Exception:
-                continue
+        if not is_intl:
+            for csv_path in _candidate_csv_paths():
+                try:
+                    with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+                        reader = csv.reader(f)
+                        next(reader, None)
+                        for row in reader:
+                            if len(row) < 6:
+                                continue
+                            code = row[2].strip().upper()
+                            canon = eff_aliases.get(code, code)
+                            if canon not in valid_icaos:
+                                continue
+                            fetch_dt = _parse_iso_utc(row[0])
+                            m_raw = row[5].strip()
+                            if not _is_nil_report(m_raw):
+                                obs_dt = _resolve_zulu_datetime(m_raw or row[4], fetch_dt or now_utc)
+                                if _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                                    eff_dt = obs_dt or fetch_dt
+                                    metar_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, m_raw))
+                            if len(row) >= 7:
+                                t_raw = row[6].strip()
+                                if not _is_nil_report(t_raw):
+                                    issue_dt = _resolve_zulu_datetime(t_raw, fetch_dt or now_utc)
+                                    if _is_fresh_enough(issue_dt, fetch_dt, now_utc, max_age_hours):
+                                        eff_dt = issue_dt or fetch_dt
+                                        taf_cands.setdefault(canon, []).append((eff_dt, fetch_dt or eff_dt, 0, t_raw))
+                except Exception:
+                    continue
 
-        d = existing_db if existing_db is not None else load_database()
+        d = existing_db if existing_db is not None else (load_intl_database() if is_intl else load_database())
         if d:
             db_ref = _parse_iso_utc(d.get("last_live_ingest_utc") or d.get("last_updated_utc")) or now_utc
             for code, apt in (d.get("airports") or {}).items():
                 if not isinstance(apt, dict):
                     continue
-                canon = AIRPORTS_ALIASES.get(code.upper(), code.upper())
+                canon = eff_aliases.get(code.upper(), code.upper())
+                if canon not in valid_icaos:
+                    continue
                 m_obj = apt.get("latest_metar", {})
                 for item in ([m_obj] if isinstance(m_obj, dict) else []) + list(apt.get("metar_history", [])):
                     if not isinstance(item, dict):
@@ -1132,9 +1377,19 @@ def build_database_snapshot(
     existing_db: Optional[Dict[str, Any]] = None,
     ingest_meta: Optional[Dict[str, Any]] = None,
     sounding_by_icao: Optional[Dict[str, Dict[str, Any]]] = None,
+    airports_config: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Generates the full database JSON object containing all 26 airports, real NWP sounding, alerts, and history."""
+    """Generates a full database JSON snapshot for the given airports_config (default: 26 domestic airports)."""
     now_utc = _ensure_utc(now_utc)
+    if airports_config is None:
+        eff_config = AIRPORTS_CONFIG
+        is_intl = False
+    else:
+        eff_config = airports_config
+        is_intl = (eff_config is INTERNATIONAL_AIRPORTS_CONFIG) or (
+            bool(eff_config) and all(a["icao"] in INTERNATIONAL_BY_ICAO for a in eff_config)
+        )
+    eff_aliases = INTERNATIONAL_ALIASES if is_intl else AIRPORTS_ALIASES
 
     cadence = get_cadence_status(now_utc)
     airports_data = {}
@@ -1143,9 +1398,9 @@ def build_database_snapshot(
     observed_rain_airports = []
 
     if existing_db is None:
-        existing_db = load_database()
+        existing_db = load_intl_database() if is_intl else load_database()
 
-    all_icaos = [apt["icao"] for apt in AIRPORTS_CONFIG]
+    all_icaos = [apt["icao"] for apt in eff_config]
     if ingest_meta is None:
         live_metar_icaos = {
             icao for icao in all_icaos
@@ -1174,13 +1429,20 @@ def build_database_snapshot(
     prev_db_updated = _parse_iso_utc(
         (existing_db.get("last_live_ingest_utc") or existing_db.get("last_updated_utc")) if existing_db else None
     )
-    arch_metars_by_icao, arch_tafs_by_icao = _build_archive_index(now_utc, max_age_hours=48, existing_db=existing_db)
+    arch_metars_by_icao, arch_tafs_by_icao = _build_archive_index(
+        now_utc,
+        max_age_hours=48,
+        existing_db=existing_db,
+        airports_config=eff_config,
+        aliases=eff_aliases,
+        is_intl=is_intl,
+    )
     sounding_live = any(
         isinstance(v, dict) and v.get("is_live") is True
         for v in (sounding_by_icao or {}).values()
     ) or bool(sounding_by_icao)
 
-    for apt in AIRPORTS_CONFIG:
+    for apt in eff_config:
         icao = apt["icao"]
         existing_airport = existing_db.get("airports", {}).get(icao, {}) if existing_db else {}
 
@@ -1403,13 +1665,14 @@ def build_database_snapshot(
             pair[1] for pair in sorted(t_dedup.values(), key=lambda x: x[0])
         ][-50:]
 
+        live_taf_src = "ICAO GTS Network (NOAA AWC)" if is_intl else "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
         t_source = (
-            "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
+            live_taf_src
             if t_is_live
             else ("Unavailable (NIL)" if _is_nil_report(raw_t) else "Local Station TAF Archive")
         )
 
-        airports_data[icao] = {
+        apt_entry = {
             "icao": icao,
             "name": apt["name"],
             "region": apt["region"],
@@ -1438,6 +1701,9 @@ def build_database_snapshot(
             "metar_history": existing_m_hist,
             "taf_history": existing_t_hist
         }
+        if apt.get("aliases"):
+            apt_entry["aliases"] = list(apt["aliases"])
+        airports_data[icao] = apt_entry
 
     total_alerts = len(rain_alert_airports) + len(vis_alert_airports)
 
@@ -1695,11 +1961,12 @@ def _candidate_csv_paths() -> List[str]:
             paths.append(ap)
     return paths
 
-def _target_icaos_for_lookup(icao: str) -> set:
+def _target_icaos_for_lookup(icao: str, aliases: Optional[Dict[str, str]] = None) -> set:
     code = (icao or "").upper()
-    canonical = AIRPORTS_ALIASES.get(code, code)
+    eff_aliases = aliases if aliases is not None else ALL_ALIASES
+    canonical = eff_aliases.get(code, code)
     targets = {code, canonical}
-    for alias, target in AIRPORTS_ALIASES.items():
+    for alias, target in eff_aliases.items():
         if target == canonical:
             targets.add(alias)
     return targets
@@ -1710,9 +1977,12 @@ def _collect_archive_candidates(
     max_age_hours: Optional[int],
     now_utc: datetime,
     existing_db: Optional[Dict[str, Any]] = None,
+    is_intl: Optional[bool] = None,
 ) -> List[Tuple[datetime, datetime, int, str]]:
     """Shared collector for archived METAR ('metar') or TAF ('taf') candidates within max_age_hours."""
-    targets = _target_icaos_for_lookup(icao)
+    eff_intl = is_international_icao(icao) if is_intl is None else bool(is_intl)
+    eff_aliases = INTERNATIONAL_ALIASES if eff_intl else AIRPORTS_ALIASES
+    targets = _target_icaos_for_lookup(icao, aliases=eff_aliases)
     candidates: List[Tuple[datetime, datetime, int, str]] = []
     csv_col = 5 if kind == "metar" else 6
     obj_key = "latest_metar" if kind == "metar" else "active_taf"
@@ -1720,27 +1990,28 @@ def _collect_archive_candidates(
     dt_field = "observation_utc" if kind == "metar" else "issue_utc"
 
     with DB_LOCK:
-        for csv_path in _candidate_csv_paths():
-            try:
-                with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
-                    reader = csv.reader(f)
-                    next(reader, None)
-                    for row in reader:
-                        if len(row) > csv_col and row[2].strip().upper() in targets:
-                            raw = row[csv_col].strip()
-                            if _is_nil_report(raw):
-                                continue
-                            fetch_dt = _parse_iso_utc(row[0])
-                            hint = (raw or row[4]) if kind == "metar" else raw
-                            obs_dt = _resolve_zulu_datetime(hint, fetch_dt or now_utc)
-                            if not _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
-                                continue
-                            eff_dt = obs_dt or fetch_dt
-                            candidates.append((eff_dt, fetch_dt or eff_dt, 0, raw))
-            except Exception:
-                pass
+        if not eff_intl:
+            for csv_path in _candidate_csv_paths():
+                try:
+                    with open(csv_path, "r", encoding="utf-8", errors="replace") as f:
+                        reader = csv.reader(f)
+                        next(reader, None)
+                        for row in reader:
+                            if len(row) > csv_col and row[2].strip().upper() in targets:
+                                raw = row[csv_col].strip()
+                                if _is_nil_report(raw):
+                                    continue
+                                fetch_dt = _parse_iso_utc(row[0])
+                                hint = (raw or row[4]) if kind == "metar" else raw
+                                obs_dt = _resolve_zulu_datetime(hint, fetch_dt or now_utc)
+                                if not _is_fresh_enough(obs_dt, fetch_dt, now_utc, max_age_hours):
+                                    continue
+                                eff_dt = obs_dt or fetch_dt
+                                candidates.append((eff_dt, fetch_dt or eff_dt, 0, raw))
+                except Exception:
+                    pass
 
-        d = existing_db if existing_db is not None else load_database()
+        d = existing_db if existing_db is not None else (load_intl_database() if eff_intl else load_database())
         if d:
             db_ref = _parse_iso_utc(d.get("last_live_ingest_utc") or d.get("last_updated_utc")) or now_utc
             for code in targets:
@@ -1767,9 +2038,13 @@ def get_latest_metar_from_archive(
     icao: str,
     max_age_hours: Optional[int] = 48,
     now_utc: Optional[datetime] = None,
+    existing_db: Optional[Dict[str, Any]] = None,
+    is_intl: Optional[bool] = None,
 ) -> Optional[str]:
     """Retrieves the most recent genuine actual METAR on record for this airport within max_age_hours."""
-    candidates = _collect_archive_candidates(icao, "metar", max_age_hours, _ensure_utc(now_utc))
+    candidates = _collect_archive_candidates(
+        icao, "metar", max_age_hours, _ensure_utc(now_utc), existing_db=existing_db, is_intl=is_intl
+    )
     if not candidates:
         return None
     return max(candidates, key=lambda item: (item[0], item[1], item[2]))[3]
@@ -1779,9 +2054,13 @@ def get_latest_taf_from_archive(
     icao: str,
     max_age_hours: Optional[int] = 48,
     now_utc: Optional[datetime] = None,
+    existing_db: Optional[Dict[str, Any]] = None,
+    is_intl: Optional[bool] = None,
 ) -> Optional[str]:
     """Retrieves the most recent published TAF on record for this airport within max_age_hours."""
-    candidates = _collect_archive_candidates(icao, "taf", max_age_hours, _ensure_utc(now_utc))
+    candidates = _collect_archive_candidates(
+        icao, "taf", max_age_hours, _ensure_utc(now_utc), existing_db=existing_db, is_intl=is_intl
+    )
     if not candidates:
         return None
     return max(candidates, key=lambda item: (item[0], item[1], item[2]))[3]
@@ -1792,13 +2071,16 @@ def match_taf_for_observation(
     obs_dt: datetime,
     existing_db: Optional[Dict[str, Any]] = None,
     extra_tafs: Optional[List[str]] = None,
+    is_intl: Optional[bool] = None,
 ) -> Optional[Tuple[str, str, str]]:
     """
     Finds the newest stored/live TAF for `icao` whose valid period covers `obs_dt`
     and was issued at or before `obs_dt` (+30m tolerance). Returns (raw_taf, issue_zulu, valid_str).
     """
     obs_dt = _ensure_utc(obs_dt)
-    candidates = _collect_archive_candidates(icao, "taf", max_age_hours=72, now_utc=obs_dt, existing_db=existing_db)
+    candidates = _collect_archive_candidates(
+        icao, "taf", max_age_hours=72, now_utc=obs_dt, existing_db=existing_db, is_intl=is_intl
+    )
     raw_by_text: Dict[str, datetime] = {}
     for eff_dt, _, _, raw in candidates:
         clean = " ".join(raw.split())
@@ -1846,6 +2128,7 @@ def verify_observation_against_history(
     now_utc: Optional[datetime] = None,
     existing_db: Optional[Dict[str, Any]] = None,
     extra_tafs: Optional[List[str]] = None,
+    is_intl: Optional[bool] = None,
 ) -> Optional[Dict[str, Any]]:
     """Evaluates a single METAR observation against the time-matched TAF valid at its observation_utc."""
     ref_now = _ensure_utc(now_utc)
@@ -1853,7 +2136,7 @@ def verify_observation_against_history(
     if _is_nil_report(raw_m):
         return None
     obs_dt = _parse_iso_utc(parsed_metar.get("observation_utc")) or _resolve_zulu_datetime(raw_m, ref_now) or ref_now
-    matched = match_taf_for_observation(icao, obs_dt, existing_db=existing_db, extra_tafs=extra_tafs)
+    matched = match_taf_for_observation(icao, obs_dt, existing_db=existing_db, extra_tafs=extra_tafs, is_intl=is_intl)
     if not matched:
         return None
     raw_t, issue_zulu, valid_str = matched
@@ -1914,12 +2197,11 @@ def export_archive_csv() -> str:
     return "fetch_timestamp_utc,cycle_zulu,icao,airport_name,metar_time_zulu,metar_raw,taf_raw,wind_dir,wind_spd_kt,vis_m,weather_phenomena,active_runway,headwind_kt,crosswind_kt,crosswind_dir,discrepancy_alert\n"
 
 
-def save_database(data: Dict[str, Any]) -> None:
-    """Atomically writes snapshot to aerocast_db.json (or /tmp fallback on read-only FS) and updates cache + CSV."""
+def _save_db_to_paths(primary_path: str, fallback_path: str, data: Dict[str, Any], append_csv: bool = False) -> None:
     with DB_LOCK:
-        db_key = os.path.abspath(DB_FILE)
+        db_key = os.path.abspath(primary_path)
         saved_to_disk = False
-        for candidate_path in (DB_FILE, _get_fallback_db_path()):
+        for candidate_path in (primary_path, fallback_path):
             try:
                 _atomic_write_json(candidate_path, data)
                 ap = os.path.abspath(candidate_path)
@@ -1936,19 +2218,19 @@ def save_database(data: Dict[str, Any]) -> None:
             _IN_MEMORY_FALLBACK[db_key] = data
             print("Warning: Read-only/unwritable filesystem; snapshot cached in memory only.")
 
-        try:
-            now_utc = _parse_iso_utc(data.get("last_updated_utc")) or datetime.now(timezone.utc)
-            append_to_csv_archive(data.get("airports", {}), now_utc)
-        except Exception as e:
-            print(f"Warning: Failed to append to CSV archive: {e}")
+        if append_csv:
+            try:
+                now_utc = _parse_iso_utc(data.get("last_updated_utc")) or datetime.now(timezone.utc)
+                append_to_csv_archive(data.get("airports", {}), now_utc)
+            except Exception as e:
+                print(f"Warning: Failed to append to CSV archive: {e}")
 
 
-def load_database() -> Optional[Dict[str, Any]]:
-    """Reads the newest valid snapshot using (path, mtime_ns, size) cache under DB_LOCK."""
+def _load_db_from_paths(primary_path: str, fallback_path: str) -> Optional[Dict[str, Any]]:
     with DB_LOCK:
         candidates: List[Tuple[datetime, int, Dict[str, Any]]] = []
         seen_paths = set()
-        for candidate_path in (DB_FILE, _get_fallback_db_path()):
+        for candidate_path in (primary_path, fallback_path):
             ap = os.path.abspath(candidate_path)
             if ap in seen_paths or not os.path.isfile(ap):
                 continue
@@ -1970,7 +2252,7 @@ def load_database() -> Optional[Dict[str, Any]]:
             except Exception:
                 continue
 
-        db_key = os.path.abspath(DB_FILE)
+        db_key = os.path.abspath(primary_path)
         mem_obj = _IN_MEMORY_FALLBACK.get(db_key)
         if isinstance(mem_obj, dict) and "airports" in mem_obj:
             dt = _parse_iso_utc(mem_obj.get("last_updated_utc")) or datetime.min.replace(tzinfo=timezone.utc)
@@ -1981,6 +2263,26 @@ def load_database() -> Optional[Dict[str, Any]]:
             return None
         candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
         return candidates[0][2]
+
+
+def save_database(data: Dict[str, Any]) -> None:
+    """Atomically writes snapshot to aerocast_db.json (or /tmp fallback on read-only FS) and updates cache + CSV."""
+    _save_db_to_paths(DB_FILE, _get_fallback_db_path(), data, append_csv=True)
+
+
+def load_database() -> Optional[Dict[str, Any]]:
+    """Reads the newest valid domestic snapshot using (path, mtime_ns, size) cache under DB_LOCK."""
+    return _load_db_from_paths(DB_FILE, _get_fallback_db_path())
+
+
+def save_intl_database(data: Dict[str, Any]) -> None:
+    """Atomically writes international snapshot to aerocast_intl_db.json (or /tmp fallback) without polluting domestic CSV."""
+    _save_db_to_paths(INTL_DB_FILE, _get_fallback_intl_db_path(), data, append_csv=False)
+
+
+def load_intl_database() -> Optional[Dict[str, Any]]:
+    """Reads the newest valid international snapshot using (path, mtime_ns, size) cache under DB_LOCK."""
+    return _load_db_from_paths(INTL_DB_FILE, _get_fallback_intl_db_path())
 
 
 def export_fleet_csv(db_snapshot: Dict[str, Any]) -> str:

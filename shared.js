@@ -14,6 +14,7 @@
   };
 
   const QUICK_BASES = ['VTBD', 'VTBS', 'VTCC', 'VTSP', 'VTSS', 'VTSM'];
+  const INTL_QUICK_BASES = ['WMKK', 'WSSS', 'VVTS', 'VVNB', 'VMMC', 'ZGHA', 'ZUCK', 'VYYY'];
 
   const REGION_BY_ICAO = {
     VTBD: 'Bangkok Metropolitan', VTBS: 'Bangkok Metropolitan',
@@ -27,6 +28,12 @@
   };
 
   const ALIASES = { VTSK: 'VTSF', VTSN: 'VTSC' };
+  const INTL_ALIASES = { MWKP: 'WMKP', VDPP: 'VDTI', VDSI: 'VDTI', VDSR: 'VDSA' };
+
+  function normalizeIntlIcao(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    return INTL_ALIASES[clean] || clean;
+  }
 
   const API_BASE = (global.location && global.location.protocol === 'file:') ? 'http://localhost:8080' : '';
 
@@ -560,15 +567,20 @@
     return { capeLabel: capeLabel, capeColor: capeColor, cinLabel: cinLabel, cinColor: cinColor };
   }
 
-  async function hydrateAirportsFromApi() {
-    const resp = await fetch(apiUrl('/api/airports'));
+  async function hydrateAirportsFromApi(endpoint, opts) {
+    const o = opts || {};
+    const url = endpoint || '/api/airports';
+    const aliasMap = o.aliases || ALIASES;
+    const defaultRadarName = o.defaultRadarName || 'TMD Radar Network';
+    const defaultRadarUrl = o.defaultRadarUrl || 'https://weather.tmd.go.th/THA_loop.php';
+    const resp = await fetch(apiUrl(url));
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const list = await resp.json();
     const map = {};
     list.forEach(function (a) {
       map[a.icao] = Object.assign({}, a, {
-        radarName: a.radar_name || a.radar || 'TMD Radar Network',
-        radarUrl: a.radar_url || 'https://weather.tmd.go.th/THA_loop.php',
+        radarName: a.radar_name || a.radar || defaultRadarName,
+        radarUrl: a.radar_url || defaultRadarUrl,
         actualTaf: '',
         latestMetar: '',
         latestMetarData: null,
@@ -580,17 +592,19 @@
         metarSource: ''
       });
     });
-    Object.keys(ALIASES).forEach(function (alias) {
-      if (map[ALIASES[alias]]) map[alias] = map[ALIASES[alias]];
+    Object.keys(aliasMap).forEach(function (alias) {
+      if (map[aliasMap[alias]]) map[alias] = map[aliasMap[alias]];
     });
     return { list: list, map: map };
   }
 
-  function populateAirportSelect(selectEl, list, selectedIcao) {
+  function populateAirportSelect(selectEl, list, selectedIcao, opts) {
     if (!selectEl || !Array.isArray(list) || !list.length) return;
+    const o = opts || {};
+    const defaultRegion = o.defaultRegion || 'Thailand Airports';
     const grouped = new Map();
     list.forEach(function (a) {
-      const reg = a.region || REGION_BY_ICAO[a.icao] || 'Thailand Airports';
+      const reg = a.region || REGION_BY_ICAO[a.icao] || defaultRegion;
       if (!grouped.has(reg)) grouped.set(reg, []);
       grouped.get(reg).push(a);
     });
@@ -601,7 +615,10 @@
       items.forEach(function (a) {
         const opt = document.createElement('option');
         opt.value = a.icao;
-        opt.textContent = a.icao + ' | ' + a.name;
+        const aliasSuffix = (o.showAliases && Array.isArray(a.aliases) && a.aliases.length)
+          ? ' [' + a.aliases.join(', ') + ']'
+          : '';
+        opt.textContent = a.icao + ' | ' + a.name + aliasSuffix;
         if (a.icao === selectedIcao) opt.selected = true;
         og.appendChild(opt);
       });
@@ -614,7 +631,10 @@
     apiUrl: apiUrl,
     SVGS: SVGS,
     QUICK_BASES: QUICK_BASES,
+    INTL_QUICK_BASES: INTL_QUICK_BASES,
     ALIASES: ALIASES,
+    INTL_ALIASES: INTL_ALIASES,
+    normalizeIntlIcao: normalizeIntlIcao,
     pad2: pad2,
     escapeHtml: escapeHtml,
     formatRelativeAge: formatRelativeAge,

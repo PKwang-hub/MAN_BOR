@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 import email.utils
 import gzip
 import hashlib
+import hmac
 import http.server
 import json
 import os
@@ -38,6 +39,13 @@ try:
     import metar_history as metar_mod
 except ImportError:
     import aerocast_web.metar_history as metar_mod
+
+try:
+    import duty_briefing
+    import line_notifier
+except ImportError:
+    import aerocast_web.duty_briefing as duty_briefing
+    import aerocast_web.line_notifier as line_notifier
 
 
 PORT = int(os.environ.get("PORT", 8080))
@@ -74,7 +82,14 @@ cache_lock = threading.Lock()
 ingest_lock = threading.Lock()
 last_ingested_slot: Optional[str] = None
 
+intl_taf_cache: Dict[str, Dict[str, Any]] = {}
+intl_metar_cache: Dict[str, Dict[str, Any]] = {}
+intl_sounding_cache: Dict[str, Any] = {}
+intl_ingest_lock = threading.Lock()
+last_intl_ingested_slot: Optional[str] = None
+
 _airports_cache: Optional[Tuple[int, bytes, str]] = None
+_intl_airports_cache: Optional[Tuple[int, bytes, str]] = None
 
 
 def _current_operational_slot(now_utc: datetime) -> Tuple[str, datetime]:
@@ -98,17 +113,24 @@ def _current_operational_slot(now_utc: datetime) -> Tuple[str, datetime]:
     return slot_dt.strftime("%Y-%m-%d_%H_%M"), slot_dt
 
 
+def _resolve_intl_alias(icao: str) -> str:
+    code = (icao or "").strip().upper()
+    return getattr(database, "INTERNATIONAL_ALIASES", {}).get(code, code)
+
+
 def fetch_live_taf(icao: str, force_refresh: bool = False) -> dict:
     """
     Fetches live TAF for a single station (with 60s cache ONLY for live responses).
     Never fabricates synthetic TAFs on upstream errors.
     """
     now = datetime.now(timezone.utc)
-    icao = icao.upper()
+    icao = _resolve_intl_alias(icao)
+    is_intl = database.is_international_icao(icao) if hasattr(database, "is_international_icao") else False
+    target_cache = intl_taf_cache if is_intl else taf_cache
 
     if not force_refresh:
         with cache_lock:
-            cache_entry = taf_cache.get(icao)
+            cache_entry = target_cache.get(icao)
             if (
                 cache_entry
                 and cache_entry["data"].get("is_live") is True
@@ -119,19 +141,26 @@ def fetch_live_taf(icao: str, force_refresh: bool = False) -> dict:
     result = taf_mod.fetch_single_taf(icao, now_utc=now)
     if result.get("is_live") is True:
         with cache_lock:
-            taf_cache[icao] = {"time": now, "data": result}
+            target_cache[icao] = {"time": now, "data": result}
     return result
 
 
-def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
+def _fetch_tafs_for_config(
+    airports_cfg: List[Dict[str, Any]],
+    aliases: Dict[str, str],
+    target_cache: Dict[str, Dict[str, Any]],
+    cache_key: str,
+    is_intl: bool = False,
+    force_refresh: bool = False,
+) -> dict:
     """
-    Fetches latest official TAFs for all 26 Thai airports in a single batch HTTP request,
+    Fetches latest official TAFs for the configured airports in a single batch HTTP request,
     with a single batch secondary fallback for any missing stations. Never fabricates TAFs.
     """
     now = datetime.now(timezone.utc)
     if not force_refresh:
         with cache_lock:
-            cache_entry = taf_cache.get("ALL_FLEET")
+            cache_entry = target_cache.get(cache_key)
             if (
                 cache_entry
                 and cache_entry["data"].get("is_live") is True
@@ -139,11 +168,11 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
             ):
                 return cache_entry["data"]
 
-    all_icaos = [a["icao"] for a in database.AIRPORTS_CONFIG]
-    aliases = getattr(database, "AIRPORTS_ALIASES", {})
+    all_icaos = [a["icao"] for a in airports_cfg]
     query_ids = sorted(set(all_icaos + list(aliases.keys())))
     ids_str = ",".join(query_ids)
     ctx = database.get_ssl_context()
+    live_source = "ICAO GTS Network (NOAA AWC)" if is_intl else "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
 
     best_by_station: Dict[str, str] = {}
     fetch_error = None
@@ -157,7 +186,7 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
                 best_by_station.update(taf_mod.select_best_tafs_by_icao(content, now_utc=now))
     except Exception as e:
         fetch_error = str(e)
-        print(f"Warning: Batch TAF fetch failed: {e}", file=sys.stderr)
+        print(f"Warning: Batch TAF fetch failed (intl={is_intl}): {e}", file=sys.stderr)
 
     taf_map: Dict[str, str] = {}
     live_icaos = set()
@@ -194,11 +223,11 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
                             live_icaos.add(canon)
         except Exception as e:
             fetch_error = fetch_error or str(e)
-            print(f"Warning: Secondary batch TAF fetch failed: {e}", file=sys.stderr)
+            print(f"Warning: Secondary batch TAF fetch failed (intl={is_intl}): {e}", file=sys.stderr)
 
     for code in all_icaos:
         if code not in taf_map:
-            archived = database.get_latest_taf_from_archive(code)
+            archived = database.get_latest_taf_from_archive(code, is_intl=is_intl)
             taf_map[code] = archived if archived else f"TAF {code} NIL"
 
     is_live = bool(live_icaos)
@@ -206,7 +235,7 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
         "is_live": is_live,
         "count": len(taf_map),
         "live_icaos": sorted(live_icaos),
-        "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)" if is_live else "Local Station TAF Archive",
+        "source": live_source if is_live else "Local Station TAF Archive",
         "tafs": taf_map,
     }
     if fetch_error and not is_live:
@@ -214,17 +243,17 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
 
     if is_live:
         with cache_lock:
-            taf_cache["ALL_FLEET"] = {"time": now, "data": payload}
+            target_cache[cache_key] = {"time": now, "data": payload}
             for code in live_icaos:
                 raw_t = taf_map[code]
                 meta = taf_mod.compute_cycle_metadata(raw_t, is_live=True, now_utc=now)
-                taf_cache[code] = {
+                target_cache[code] = {
                     "time": now,
                     "data": {
                         "icao": code,
                         "raw_taf": raw_t,
                         "is_live": True,
-                        "source": "ICAO GTS Network (NOAA AWC / TMD Aeromet)",
+                        "source": live_source,
                         "timestamp_utc": now.isoformat(),
                         "decoded": taf_mod.decode_taf_payload(raw_t, now_utc=now),
                         **meta,
@@ -234,15 +263,46 @@ def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
     return payload
 
 
-def fetch_fleet_metars(force_refresh: bool = False) -> dict:
+def fetch_fleet_tafs(force_refresh: bool = False) -> dict:
+    """Fetches latest official TAFs for all 26 Thai airports in a single batch HTTP request."""
+    return _fetch_tafs_for_config(
+        database.AIRPORTS_CONFIG,
+        getattr(database, "AIRPORTS_ALIASES", {}),
+        taf_cache,
+        "ALL_FLEET",
+        is_intl=False,
+        force_refresh=force_refresh,
+    )
+
+
+def fetch_intl_tafs(force_refresh: bool = False) -> dict:
+    """Fetches latest official TAFs for all 16 Thai AirAsia international airports."""
+    return _fetch_tafs_for_config(
+        database.INTERNATIONAL_AIRPORTS_CONFIG,
+        {},
+        intl_taf_cache,
+        "ALL_INTL",
+        is_intl=True,
+        force_refresh=force_refresh,
+    )
+
+
+def _fetch_metars_for_config(
+    airports_cfg: List[Dict[str, Any]],
+    aliases: Dict[str, str],
+    target_cache: Dict[str, Dict[str, Any]],
+    cache_key: str,
+    is_intl: bool = False,
+    force_refresh: bool = False,
+) -> dict:
     """
-    Fetches the newest non-NIL official METAR for all 26 Thai airports in a single batch request.
+    Fetches the newest non-NIL official METAR for the configured airports in a single batch request.
     Never caches offline fallbacks for 60s and never drops valid 12005KT / COR reports.
     """
     now = datetime.now(timezone.utc)
     if not force_refresh:
         with cache_lock:
-            cache_entry = metar_cache.get("ALL")
+            cache_entry = target_cache.get(cache_key)
             if (
                 cache_entry
                 and cache_entry["data"].get("is_live") is True
@@ -250,8 +310,7 @@ def fetch_fleet_metars(force_refresh: bool = False) -> dict:
             ):
                 return cache_entry["data"]
 
-    all_icaos = [a["icao"] for a in database.AIRPORTS_CONFIG]
-    aliases = getattr(database, "AIRPORTS_ALIASES", {})
+    all_icaos = [a["icao"] for a in airports_cfg]
     query_ids = sorted(set(all_icaos + list(aliases.keys())))
     ids_str = ",".join(query_ids)
     ctx = database.get_ssl_context()
@@ -271,13 +330,13 @@ def fetch_fleet_metars(force_refresh: bool = False) -> dict:
                 )
     except Exception as e:
         fetch_error = str(e)
-        print(f"Warning: Fleet METAR fetch failed: {e}", file=sys.stderr)
+        print(f"Warning: Fleet METAR fetch failed (intl={is_intl}): {e}", file=sys.stderr)
 
     is_live = bool(live_icaos)
 
     for code in all_icaos:
         if code not in metar_map or metar_mod.is_nil_report(metar_map[code]):
-            last_real = database.get_latest_metar_from_archive(code)
+            last_real = database.get_latest_metar_from_archive(code, is_intl=is_intl)
             if last_real and not metar_mod.is_nil_report(last_real):
                 metar_map[code] = last_real
             elif code not in metar_map:
@@ -295,9 +354,33 @@ def fetch_fleet_metars(force_refresh: bool = False) -> dict:
 
     if is_live:
         with cache_lock:
-            metar_cache["ALL"] = {"time": now, "data": payload}
+            target_cache[cache_key] = {"time": now, "data": payload}
 
     return payload
+
+
+def fetch_fleet_metars(force_refresh: bool = False) -> dict:
+    """Fetches the newest non-NIL official METAR for all 26 Thai airports."""
+    return _fetch_metars_for_config(
+        database.AIRPORTS_CONFIG,
+        getattr(database, "AIRPORTS_ALIASES", {}),
+        metar_cache,
+        "ALL",
+        is_intl=False,
+        force_refresh=force_refresh,
+    )
+
+
+def fetch_intl_metars(force_refresh: bool = False) -> dict:
+    """Fetches the newest non-NIL official METAR for all 16 Thai AirAsia international airports."""
+    return _fetch_metars_for_config(
+        database.INTERNATIONAL_AIRPORTS_CONFIG,
+        {},
+        intl_metar_cache,
+        "ALL_INTL",
+        is_intl=True,
+        force_refresh=force_refresh,
+    )
 
 
 def _coerce_num(val: Any, digits: int = 1, as_int: bool = False) -> Optional[Any]:
@@ -317,9 +400,13 @@ def _hourly_num(hourly: Dict[str, Any], key: str, idx: int, digits: int = 1, as_
     return None
 
 
-def fetch_fleet_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any]]:
+def _fetch_sounding_for_config(
+    airports_cfg: List[Dict[str, Any]],
+    target_cache: Dict[str, Any],
+    force_refresh: bool = False,
+) -> Dict[str, Dict[str, Any]]:
     """
-    Fetches live NWP sounding & precipitation probability for all 26 Thai airports
+    Fetches live NWP sounding & precipitation probability for the configured airports
     in a single batch Open-Meteo GET request (30-min cache ONLY on live success).
     Returns {} cleanly on offline errors without caching failures.
     """
@@ -327,13 +414,12 @@ def fetch_fleet_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any
     if not force_refresh:
         with cache_lock:
             if (
-                sounding_cache
-                and sounding_cache.get("is_live") is True
-                and (now - sounding_cache["time"]).total_seconds() < SOUNDING_CACHE_TTL_SEC
+                target_cache
+                and target_cache.get("is_live") is True
+                and (now - target_cache["time"]).total_seconds() < SOUNDING_CACHE_TTL_SEC
             ):
-                return sounding_cache["data"]
+                return target_cache["data"]
 
-    airports_cfg = database.AIRPORTS_CONFIG
     lats = ",".join(str(a["lat"]) for a in airports_cfg)
     lons = ",".join(str(a["lon"]) for a in airports_cfg)
     url = (
@@ -352,7 +438,7 @@ def fetch_fleet_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any
                 return {}
             parsed = json.loads(raw)
     except Exception as e:
-        print(f"Warning: Open-Meteo fleet sounding fetch failed: {e}", file=sys.stderr)
+        print(f"Warning: Open-Meteo sounding fetch failed: {e}", file=sys.stderr)
         return {}
 
     entries = parsed if isinstance(parsed, list) else ([parsed] if isinstance(parsed, dict) else [])
@@ -413,10 +499,20 @@ def fetch_fleet_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any
         return {}
 
     with cache_lock:
-        sounding_cache.clear()
-        sounding_cache.update({"time": now, "is_live": True, "data": sounding_by_icao})
+        target_cache.clear()
+        target_cache.update({"time": now, "is_live": True, "data": sounding_by_icao})
 
     return sounding_by_icao
+
+
+def fetch_fleet_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any]]:
+    """Fetches live NWP sounding & precipitation probability for all 26 Thai airports."""
+    return _fetch_sounding_for_config(database.AIRPORTS_CONFIG, sounding_cache, force_refresh=force_refresh)
+
+
+def fetch_intl_sounding(force_refresh: bool = False) -> Dict[str, Dict[str, Any]]:
+    """Fetches live NWP sounding & precipitation probability for all 16 Thai AirAsia international airports."""
+    return _fetch_sounding_for_config(database.INTERNATIONAL_AIRPORTS_CONFIG, intl_sounding_cache, force_refresh=force_refresh)
 
 
 def is_snapshot_stale(snap: Optional[dict], max_age_seconds: int = 1500) -> bool:
@@ -527,6 +623,83 @@ def perform_ingest_cycle(force: bool = False) -> dict:
         return snapshot
 
 
+def perform_intl_ingest_cycle(force: bool = False) -> dict:
+    """
+    Executes an isolated serialized parallel ingestion (METAR, TAF, Open-Meteo sounding)
+    for the 16 Thai AirAsia international destinations into aerocast_intl_db.json.
+    """
+    global last_intl_ingested_slot
+
+    with intl_ingest_lock:
+        now_utc = datetime.now(timezone.utc)
+        slot_key, _ = _current_operational_slot(now_utc)
+        existing = database.load_intl_database()
+
+        if not force and existing and not is_snapshot_stale(existing, max_age_seconds=1500):
+            if slot_key == last_intl_ingested_slot or last_intl_ingested_slot is None:
+                return existing
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            fut_metar = pool.submit(fetch_intl_metars, force)
+            fut_taf = pool.submit(fetch_intl_tafs, force)
+            fut_sound = pool.submit(fetch_intl_sounding, force)
+            fleet_metar_resp = fut_metar.result()
+            fleet_taf_resp = fut_taf.result()
+            sounding_by_icao = fut_sound.result()
+
+        fleet_metars = fleet_metar_resp.get("metars", {})
+        fleet_tafs = fleet_taf_resp.get("tafs", {})
+
+        metar_live = bool(fleet_metar_resp.get("is_live"))
+        live_metar_icaos = list(fleet_metar_resp.get("live_icaos", []))
+        live_taf_icaos = list(fleet_taf_resp.get("live_icaos", []))
+        sounding_live = bool(sounding_by_icao)
+        overall_live = metar_live or bool(live_taf_icaos)
+        error_msg = fleet_metar_resp.get("error") or fleet_taf_resp.get("error")
+
+        ingest_meta = {
+            "is_live": overall_live,
+            "metar_live": metar_live,
+            "sounding_live": sounding_live,
+            "live_metar_icaos": live_metar_icaos,
+            "live_taf_icaos": live_taf_icaos,
+            "error": error_msg,
+        }
+
+        snapshot = database.build_database_snapshot(
+            fleet_metars=fleet_metars,
+            fleet_tafs=fleet_tafs,
+            now_utc=now_utc,
+            existing_db=existing,
+            ingest_meta=ingest_meta,
+            sounding_by_icao=sounding_by_icao,
+            airports_config=database.INTERNATIONAL_AIRPORTS_CONFIG,
+        )
+
+        snapshot["is_live"] = overall_live
+        snapshot["sounding_live"] = sounding_live
+        if overall_live:
+            if not snapshot.get("last_live_ingest_utc"):
+                snapshot["last_live_ingest_utc"] = now_utc.isoformat()
+        else:
+            if existing and existing.get("last_live_ingest_utc"):
+                snapshot["last_live_ingest_utc"] = existing["last_live_ingest_utc"]
+            else:
+                snapshot.pop("last_live_ingest_utc", None)
+            if error_msg and not snapshot.get("ingest_error"):
+                snapshot["ingest_error"] = error_msg
+
+        try:
+            database.save_intl_database(snapshot)
+        except Exception as e:
+            print(f"Warning: Failed to save international database snapshot: {e}", file=sys.stderr)
+
+        if overall_live:
+            last_intl_ingested_slot = slot_key
+
+        return snapshot
+
+
 def background_cadence_worker():
     """Background daemon to perform ingestion on :10Z and :40Z schedule within operational hours."""
     while True:
@@ -560,7 +733,9 @@ def _extract_taf_icao(clean_path: str, query: str) -> str:
             cand = parts[-1].upper()
             if re.match(r"^[A-Z0-9]{4}$", cand):
                 icao = cand
-    return icao if len(icao) == 4 else "VTBD"
+    if len(icao) != 4:
+        return "VTBD"
+    return _resolve_intl_alias(icao)
 
 
 def _lean_snapshot(snap: dict) -> dict:
@@ -583,14 +758,17 @@ def _lean_snapshot(snap: dict) -> dict:
 
 
 def _collect_station_extra_tafs(icao: str, force: bool = False) -> Optional[List[str]]:
-    canonical = getattr(database, "AIRPORTS_ALIASES", {}).get(icao, icao)
+    all_aliases = getattr(database, "ALL_ALIASES", getattr(database, "AIRPORTS_ALIASES", {}))
+    canonical = all_aliases.get((icao or "").upper(), (icao or "").upper())
+    is_intl = database.is_international_icao(canonical) if hasattr(database, "is_international_icao") else False
+    target_cache = intl_taf_cache if is_intl else taf_cache
     extra: List[str] = []
     with cache_lock:
-        entry = taf_cache.get(canonical) or taf_cache.get(icao)
+        entry = target_cache.get(canonical) or target_cache.get(icao)
         if entry and entry.get("data", {}).get("raw_taf"):
             extra.append(entry["data"]["raw_taf"])
     if not extra or force:
-        snap = database.load_database()
+        snap = database.load_intl_database() if is_intl else database.load_database()
         apt_tafs = (snap or {}).get("airports", {}).get(canonical, {}).get("taf_history", [])
         if force or not apt_tafs:
             live_t = fetch_live_taf(canonical, force_refresh=force)
@@ -612,6 +790,16 @@ def _get_airports_bytes_and_etag() -> Tuple[bytes, str]:
         etag = f'"{hashlib.sha1(raw).hexdigest()[:16]}"'
         _airports_cache = (id(cfg), raw, etag)
     return _airports_cache[1], _airports_cache[2]
+
+
+def _get_intl_airports_bytes_and_etag() -> Tuple[bytes, str]:
+    global _intl_airports_cache
+    cfg = database.INTERNATIONAL_AIRPORTS_CONFIG
+    if _intl_airports_cache is None or _intl_airports_cache[0] != id(cfg):
+        raw = _json_bytes(cfg)
+        etag = f'"{hashlib.sha1(raw).hexdigest()[:16]}"'
+        _intl_airports_cache = (id(cfg), raw, etag)
+    return _intl_airports_cache[1], _intl_airports_cache[2]
 
 
 def _normalize_etag(tag: str) -> str:
@@ -659,7 +847,7 @@ def _api_headers(
         ("Content-Type", content_type),
         ("Access-Control-Allow-Origin", "*"),
         ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
-        ("Access-Control-Allow-Headers", "Content-Type, If-None-Match"),
+        ("Access-Control-Allow-Headers", "Content-Type, If-None-Match, X-Briefing-Token, X-Line-Signature"),
         ("Cache-Control", cache_control),
     ]
     if "no-store" in cache_control:
@@ -698,11 +886,45 @@ def _finalize_response(
     return status_line, out_headers, body
 
 
+MAX_REQUEST_BODY_BYTES = 2 * 1024 * 1024
+
+
+def _check_briefing_auth(req_headers: Optional[Dict[str, str]], query: str) -> bool:
+    secret = os.environ.get("BRIEFING_SECRET", "").strip()
+    if not secret:
+        return True
+    hdr_token = ((req_headers or {}).get("x-briefing-token") or "").strip()
+    qs_token = urllib.parse.parse_qs(query or "").get("token", [""])[0].strip()
+    candidate = hdr_token or qs_token
+    return bool(candidate) and hmac.compare_digest(candidate, secret)
+
+
+def _derive_public_base_url(req_headers: Optional[Dict[str, str]]) -> str:
+    env_base = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if env_base:
+        return env_base
+    hdrs = req_headers or {}
+    host = (hdrs.get("x-forwarded-host") or hdrs.get("host") or "").strip()
+    if not host:
+        return ""
+    proto = (hdrs.get("x-forwarded-proto") or "").strip() or ("http" if ("127.0.0.1" in host or "localhost" in host) else "https")
+    return f"{proto}://{host}"
+
+
+def _parse_json_body(body_bytes: bytes) -> Dict[str, Any]:
+    if not body_bytes:
+        return {}
+    obj = json.loads(body_bytes.decode("utf-8", errors="replace"))
+    return obj if isinstance(obj, dict) else {}
+
+
 def _dispatch_api_request(
     method: str,
     clean_path: str,
     query: str,
     if_none_match: Optional[str] = None,
+    body_bytes: bytes = b"",
+    req_headers: Optional[Dict[str, str]] = None,
 ) -> Optional[Tuple[str, List[Tuple[str, str]], bytes]]:
     """
     Unified API router shared between AeroCastHandler and wsgi_app.
@@ -739,6 +961,42 @@ def _dispatch_api_request(
         if _etag_matches(if_none_match, etag):
             return "304 Not Modified", _api_headers("application/json; charset=utf-8", cache_control="public, max-age=86400", extra=extra), b""
         return "200 OK", _api_headers("application/json; charset=utf-8", cache_control="public, max-age=86400", extra=extra), body
+
+    if clean_path == "/api/intl/airports":
+        body, etag = _get_intl_airports_bytes_and_etag()
+        extra = [("ETag", etag)]
+        if _etag_matches(if_none_match, etag):
+            return "304 Not Modified", _api_headers("application/json; charset=utf-8", cache_control="public, max-age=86400", extra=extra), b""
+        return "200 OK", _api_headers("application/json; charset=utf-8", cache_control="public, max-age=86400", extra=extra), body
+
+    if clean_path == "/api/intl/sync" and method == "POST":
+        snap = perform_intl_ingest_cycle(force=True)
+        out_snap = snap if _parse_bool_flag(query, "full") else _lean_snapshot(snap)
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(out_snap)
+
+    if clean_path == "/api/intl/snapshot":
+        force = _parse_bool_flag(query, "force")
+        full_mode = _parse_bool_flag(query, "full")
+        snap = database.load_intl_database()
+        if not snap or force or is_snapshot_stale(snap, max_age_seconds=1500):
+            snap = perform_intl_ingest_cycle(force=True)
+
+        etag_raw = f'{snap.get("last_updated_utc", "0")}-intl-{"full" if full_mode else "lean"}'
+        etag = f'W/"{etag_raw}"'
+        extra = [("ETag", etag)]
+        if not force and _etag_matches(if_none_match, etag):
+            return "304 Not Modified", _api_headers("application/json; charset=utf-8", cache_control="no-cache", extra=extra), b""
+
+        out_snap = snap if full_mode else _lean_snapshot(snap)
+        return "200 OK", _api_headers("application/json; charset=utf-8", cache_control="no-cache", extra=extra), _json_bytes(out_snap)
+
+    if clean_path == "/api/intl/export_csv":
+        snap = database.load_intl_database()
+        if not snap or is_snapshot_stale(snap, max_age_seconds=1500):
+            snap = perform_intl_ingest_cycle(force=True)
+        body = database.export_fleet_csv(snap).encode("utf-8")
+        extra = [("Content-Disposition", 'attachment; filename="aerocast_intl_fleet_status.csv"')]
+        return "200 OK", _api_headers("text/csv; charset=utf-8", extra=extra), body
 
     if clean_path == "/api/cadence":
         cadence = database.get_cadence_status(datetime.now(timezone.utc))
@@ -815,10 +1073,166 @@ def _dispatch_api_request(
         if icao == "ALL":
             data = fetch_fleet_metars(force_refresh=force)
         else:
+            icao = _resolve_intl_alias(icao)
             extra_tafs = _collect_station_extra_tafs(icao, force=force)
             data = metar_mod.fetch_station_metar_history(icao, hours=hours, extra_tafs=extra_tafs)
 
         return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(data)
+
+    if clean_path == "/api/briefing":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        qs = urllib.parse.parse_qs(query or "")
+        target_date = (qs.get("date", [""])[0] or "").strip() or None
+        force = _parse_bool_flag(query, "force")
+        sync_local = _parse_bool_flag(query, "sync_local")
+        manual_sectors = (qs.get("sectors", [""])[0] or "").strip() or None
+        manual_tail = (qs.get("tail", [""])[0] or "").strip() or None
+
+        sync_warning = None
+        if sync_local:
+            eff_date = target_date or duty_briefing.default_tomorrow_bkk_date()
+            ok, _, err = duty_briefing.sync_from_local_gcalendar(eff_date)
+            if not ok:
+                sync_warning = err
+
+        payload = duty_briefing.assemble_briefing(
+            target_date_str=target_date,
+            manual_sectors_spec=manual_sectors,
+            manual_tail=manual_tail,
+            force_refresh=force,
+        )
+        if sync_warning:
+            payload["sync_warning"] = sync_warning
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(payload)
+
+    if clean_path == "/api/briefing/ingest" and method == "POST":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        try:
+            data = _parse_json_body(body_bytes)
+        except json.JSONDecodeError as exc:
+            return "400 Bad Request", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": f"Invalid JSON: {exc}"})
+
+        target_date = (data.get("target_date") or "").strip() or duty_briefing.default_tomorrow_bkk_date()
+        events = data.get("events")
+        if not isinstance(events, list):
+            return "400 Bad Request", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "events must be a list"})
+        source_label = (data.get("source") or "External Ingest").strip()
+        duty_briefing.save_schedule_events(target_date, events, source=source_label)
+
+        briefing = duty_briefing.assemble_briefing(
+            target_date_str=target_date,
+            events=events,
+            schedule_source=source_label,
+            force_refresh=bool(data.get("force")),
+        )
+        line_result = None
+        if data.get("notify_line"):
+            ch_token = (data.get("line_channel_token") or os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "")).strip()
+            to_uid = (data.get("line_user_id") or os.environ.get("LINE_USER_ID", "")).strip()
+            line_result = line_notifier.push_line_briefing(
+                briefing,
+                channel_token=ch_token,
+                to_user_id=to_uid,
+                public_base_url=_derive_public_base_url(req_headers),
+            )
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes({"briefing": briefing, "line_result": line_result})
+
+    if clean_path == "/api/briefing/sync_local_calendar" and method == "POST":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        qs = urllib.parse.parse_qs(query or "")
+        try:
+            data = _parse_json_body(body_bytes)
+        except json.JSONDecodeError:
+            data = {}
+        target_date = (data.get("target_date") or qs.get("date", [""])[0] or "").strip() or duty_briefing.default_tomorrow_bkk_date()
+        ok, _, err = duty_briefing.sync_from_local_gcalendar(target_date)
+        briefing = duty_briefing.assemble_briefing(target_date_str=target_date, force_refresh=bool(data.get("force")))
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes({"sync_ok": ok, "sync_error": err, "briefing": briefing})
+
+    if clean_path == "/api/mel_status":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        qs = urllib.parse.parse_qs(query or "")
+        tail = (qs.get("tail", [""])[0] or "").strip().upper() or None
+        store = duty_briefing.load_briefing_store()
+        if tail:
+            payload = duty_briefing.build_aircraft_status(tail, None, store)
+        else:
+            payload = {
+                "mel_updated_utc": store.get("mel_updated_utc"),
+                "mel_source": store.get("mel_source"),
+                "tails_count": len(store.get("mel_by_tail") or {}),
+                "mel_by_tail": store.get("mel_by_tail") or {},
+            }
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(payload)
+
+    if clean_path == "/api/mel_sync" and method == "POST":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        raw_text = ""
+        source_label = "Looker Studio Export"
+        try:
+            parsed_json = _parse_json_body(body_bytes)
+            if "raw_text" in parsed_json:
+                raw_text = str(parsed_json.get("raw_text") or "")
+                source_label = str(parsed_json.get("source") or source_label)
+        except json.JSONDecodeError:
+            raw_text = body_bytes.decode("utf-8", errors="replace")
+        res = duty_briefing.save_mel_import(raw_text, source_label=source_label)
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(res)
+
+    if clean_path == "/api/briefing/test_line" and method == "POST":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        try:
+            data = _parse_json_body(body_bytes)
+        except json.JSONDecodeError:
+            data = {}
+        target_date = (data.get("target_date") or "").strip() or None
+        briefing = duty_briefing.assemble_briefing(
+            target_date_str=target_date,
+            manual_sectors_spec=(data.get("sectors") or "").strip() or None,
+            manual_tail=(data.get("tail") or "").strip() or None,
+        )
+        ch_token = (data.get("line_channel_token") or os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "")).strip()
+        to_uid = (data.get("line_user_id") or os.environ.get("LINE_USER_ID", "")).strip()
+        res = line_notifier.push_line_briefing(
+            briefing,
+            channel_token=ch_token,
+            to_user_id=to_uid,
+            public_base_url=_derive_public_base_url(req_headers),
+        )
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(res)
+
+    if clean_path == "/api/briefing/gas_script":
+        if not _check_briefing_auth(req_headers, query):
+            return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
+        qs = urllib.parse.parse_qs(query or "")
+        mode = (qs.get("mode", ["ingest"])[0] or "ingest").strip().lower()
+        base_url = _derive_public_base_url(req_headers)
+        script_txt = line_notifier.generate_google_apps_script(base_url, mode=mode)
+        return "200 OK", _api_headers("text/plain; charset=utf-8"), script_txt.encode("utf-8")
+
+    if clean_path == "/api/line_webhook" and method == "POST":
+        ch_secret = os.environ.get("LINE_CHANNEL_SECRET", "").strip()
+        if ch_secret:
+            sig = ((req_headers or {}).get("x-line-signature") or "").strip()
+            if not line_notifier.verify_line_signature(body_bytes, sig, ch_secret):
+                return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid X-Line-Signature"})
+        try:
+            payload = _parse_json_body(body_bytes)
+        except json.JSONDecodeError as exc:
+            return "400 Bad Request", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": f"Invalid JSON: {exc}"})
+        ch_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "").strip()
+        res = line_notifier.handle_line_webhook_payload(
+            payload,
+            channel_token=ch_token,
+            public_base_url=_derive_public_base_url(req_headers),
+        )
+        return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(res)
 
     if clean_path.startswith("/api/"):
         return "404 Not Found", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": f"Unknown endpoint: {clean_path}"})
@@ -837,6 +1251,10 @@ def _serve_static_request(
         target_name = "index.html"
     elif clean_no_slash in ("verification", "verification.html"):
         target_name = "verification.html"
+    elif clean_no_slash in ("briefing", "briefing.html"):
+        target_name = "briefing.html"
+    elif clean_no_slash in ("international", "international.html"):
+        target_name = "international.html"
     else:
         target_name = clean_no_slash
 
@@ -885,8 +1303,17 @@ def _handle_request(
     if_none_match: Optional[str] = None,
     if_modified_since: Optional[str] = None,
     accept_encoding: str = "",
+    body_bytes: bytes = b"",
+    req_headers: Optional[Dict[str, str]] = None,
 ) -> Tuple[str, List[Tuple[str, str]], bytes]:
-    api_res = _dispatch_api_request(method, clean_path, query, if_none_match=if_none_match)
+    api_res = _dispatch_api_request(
+        method,
+        clean_path,
+        query,
+        if_none_match=if_none_match,
+        body_bytes=body_bytes,
+        req_headers=req_headers,
+    )
     if api_res is not None:
         status_line, headers, body = api_res
         return _finalize_response(status_line, headers, body, accept_encoding=accept_encoding, method=method)
@@ -912,6 +1339,15 @@ class AeroCastHandler(http.server.BaseHTTPRequestHandler):
 
     def _send_handled(self, method: str) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        body_bytes = b""
+        if method in ("POST", "PUT", "PATCH"):
+            try:
+                content_len = max(0, min(MAX_REQUEST_BODY_BYTES, int(self.headers.get("Content-Length") or 0)))
+            except ValueError:
+                content_len = 0
+            if content_len > 0:
+                body_bytes = self.rfile.read(content_len)
+        req_hdrs = {k.lower(): v for k, v in self.headers.items()}
         res = _handle_request(
             method=method,
             clean_path=parsed.path,
@@ -919,6 +1355,8 @@ class AeroCastHandler(http.server.BaseHTTPRequestHandler):
             if_none_match=self.headers.get("If-None-Match"),
             if_modified_since=self.headers.get("If-Modified-Since"),
             accept_encoding=self.headers.get("Accept-Encoding", ""),
+            body_bytes=body_bytes,
+            req_headers=req_hdrs,
         )
         status_line, headers, body = res
         code = int(status_line.split(" ", 1)[0])
@@ -948,6 +1386,20 @@ def wsgi_app(environ, start_response):
     clean_path = raw_path.split("?")[0]
     query = environ.get("QUERY_STRING", "")
 
+    body_bytes = b""
+    if method in ("POST", "PUT", "PATCH") and environ.get("wsgi.input") is not None:
+        try:
+            content_len = max(0, min(MAX_REQUEST_BODY_BYTES, int(environ.get("CONTENT_LENGTH") or 0)))
+        except ValueError:
+            content_len = 0
+        if content_len > 0:
+            body_bytes = environ["wsgi.input"].read(content_len)
+
+    req_hdrs = {}
+    for k, v in environ.items():
+        if k.startswith("HTTP_"):
+            req_hdrs[k[5:].lower().replace("_", "-")] = str(v)
+
     status_line, headers, body = _handle_request(
         method=method,
         clean_path=clean_path,
@@ -955,6 +1407,8 @@ def wsgi_app(environ, start_response):
         if_none_match=environ.get("HTTP_IF_NONE_MATCH"),
         if_modified_since=environ.get("HTTP_IF_MODIFIED_SINCE"),
         accept_encoding=environ.get("HTTP_ACCEPT_ENCODING", ""),
+        body_bytes=body_bytes,
+        req_headers=req_hdrs,
     )
     start_response(status_line, headers)
     return [body] if body else []

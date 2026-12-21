@@ -177,9 +177,16 @@ def fetch_single_taf(icao: str, now_utc: Optional[datetime] = None) -> dict:
         now_utc = datetime.now(timezone.utc)
 
     icao = icao.upper()
-    aliases = getattr(database, "AIRPORTS_ALIASES", {})
+    aliases = getattr(database, "ALL_ALIASES", getattr(database, "AIRPORTS_ALIASES", {}))
     canonical = aliases.get(icao, icao)
-    query_icaos = [icao] if canonical == icao else [icao, canonical]
+    is_intl = database.is_international_icao(canonical) if hasattr(database, "is_international_icao") else False
+    query_icaos = [canonical]
+    if not is_intl:
+        if icao != canonical:
+            query_icaos.append(icao)
+        for a_code, a_canon in aliases.items():
+            if a_canon == canonical and a_code not in query_icaos:
+                query_icaos.append(a_code)
     ctx = database.get_ssl_context()
 
     raw_taf = ""
@@ -220,7 +227,7 @@ def fetch_single_taf(icao: str, now_utc: Optional[datetime] = None) -> dict:
             print(f"Warning: Secondary TAF fetch failed for {icao}: {e}", file=sys.stderr)
 
     # 3. Fallback to real persisted archive (never fabricate fake TAFs)
-    source = "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
+    source = "ICAO GTS Network (NOAA AWC)" if is_intl else "ICAO GTS Network (NOAA AWC / TMD Aeromet)"
     if not raw_taf:
         archived = database.get_latest_taf_from_archive(icao)
         if not archived and canonical != icao:
@@ -229,14 +236,17 @@ def fetch_single_taf(icao: str, now_utc: Optional[datetime] = None) -> dict:
             raw_taf = archived
             source = "Local Station TAF Archive"
         else:
-            raw_taf = f"TAF {icao} NIL"
+            raw_taf = f"TAF {canonical if is_intl else icao} NIL"
             source = "No Live TAF Available"
         is_live = False
+
+    if is_intl and icao != canonical and raw_taf:
+        raw_taf = re.sub(rf"\b{re.escape(icao)}\b", canonical, raw_taf, count=1)
 
     decoded_payload = decode_taf_payload(raw_taf, now_utc=now_utc)
     meta = compute_cycle_metadata(raw_taf, is_live=is_live, now_utc=now_utc)
     payload = {
-        "icao": icao,
+        "icao": canonical if is_intl else icao,
         "raw_taf": raw_taf,
         "is_live": is_live,
         "source": source,

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroCast-TH | International Airport Tactical Nowcast</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="logo.png" class="brand-logo" width="34" height="38" alt="AeroCast-TH Logo">
+        <span class="brand-title">AeroCast-TH</span>
+        <span class="brand-pill info">INTL OPS</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" id="btnNavDomestic" class="nav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/><line x1="9" y1="12" x2="21" y2="12"/></svg>
+          Thai Domestic
+        </a>
+        <a href="international.html" id="btnNavInternational" class="nav-pill primary" aria-current="page" style="background:rgba(0,229,255,0.14);color:#fff;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          International
+        </a>
+        <a href="briefing.html" id="btnNavBriefing" class="nav-pill primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Duty Briefing
+        </a>
+        <a href="verification.html" id="btnNavVerification" class="nav-pill primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+          Verification
+        </a>
+        <a href="/api/intl/export_csv" id="btnExportIntlCsv" target="_blank" class="nav-pill export" title="Download International Fleet Status CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Intl CSV
+        </a>
+      </nav>
+      <div class="clock-group">
+        <div class="clock-utc" id="clockUtc">--:--:-- UTC</div>
+        <div class="clock-lt" id="clockLt">--:--:-- BKK (UTC+7)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Compact Network Alert Strip -->
+    <section class="network-alert-strip normal" id="globalAlertTicker" aria-label="International Fleet Weather Alerts">
+      <div class="alert-strip-head" id="globalAlertTitle">
+        <span>MONITORING 16 INTERNATIONAL AERODROMES</span>
+      </div>
+      <span class="count-pill" id="discrepancyCount">SYNCING</span>
+      <div class="alert-chips-row collapsed" id="discrepancyList"></div>
+      <button type="button" id="btnToggleAlerts" class="btn-chip-toggle" style="display:none;" onclick="toggleAlertStrip()">Expand</button>
+    </section>
+
+    <!-- Station Selector, Quick Base Chips, Cadence & Sync Controls -->
+    <section class="control-toolbar" aria-label="International Station Controls">
+      <div class="station-controls">
+        <select id="airportSelect" class="station-select" aria-label="Select International Airport" onchange="onAirportChange(this.value)">
+          <option value="WMKK" selected>WMKK | Kuala Lumpur (KUL)</option>
+        </select>
+        <div class="quick-bases" id="quickBasesBar"></div>
+      </div>
+      <div class="sync-controls">
+        <div class="cadence-inline">
+          <span class="cadence-dot" id="cadencePulseDot"></span>
+          <div class="cadence-meta">
+            <span class="cadence-slot" id="cadenceStatusText">Next slot: --</span>
+            <span class="cadence-synced" id="cadenceLastSync">Syncing...</span>
+          </div>
+        </div>
+        <button type="button" id="btnRefreshTaf" class="btn-action" onclick="refreshCurrentTaf()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2-Column Cockpit Workspace -->
+    <div class="cockpit-grid">
+      <!-- Left Pane: Threat Summary + Tactical Runway / Windy Global Radar -->
+      <div class="cockpit-col">
+        <div class="local-banner" id="alertBanner">
+          <div class="local-banner-main">
+            <span class="status-tag" id="alertTag">NORMAL WX</span>
+            <span class="local-banner-msg" id="alertMsg">Evaluating station METAR &amp; TAF...</span>
+          </div>
+          <span class="local-banner-eta" id="alertEta">VMC</span>
+        </div>
+
+        <section class="card" aria-label="Tactical Runway and Global Weather Radar">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tactical Runway Vector &amp; Global Radar</div>
+              <div class="card-sub" id="radarStationBadge">Coverage: Windy.com Live Global Radar</div>
+            </div>
+            <span class="source-badge" id="activeRadarSourceTag">METAR RUNWAY VECTOR</span>
+          </div>
+
+          <div class="radar-tabs">
+            <button type="button" id="btnModeTactical" class="mode-btn active" onclick="setRadarDisplayMode('tactical')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 12l6-4"/></svg>
+              Tactical Runway Vector
+            </button>
+            <button type="button" id="btnModeWindy" class="mode-btn" onclick="setRadarDisplayMode('windy')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              Windy.com Live Global Radar
+            </button>
+          </div>
+
+          <div id="tacticalCanvasContainer" class="canvas-frame">
+            <canvas id="radarCanvas" width="460" height="330"></canvas>
+            <div id="canvasHudStatus" class="canvas-hud-pill">VMC CLEAR</div>
+            <div id="canvasHudRwy" class="canvas-hud-rwy">RWY --</div>
+          </div>
+
+          <div id="windyContainer" class="windy-frame-box">
+            <iframe id="windyFrame" title="Windy Live Global Weather Radar" src=""></iframe>
+          </div>
+
+          <div class="radar-links-row">
+            <a id="windyDirectLink" class="ext-link" href="https://www.windy.com/?radar,2.7456,101.7099,8" target="_blank" rel="noopener">Open Full Windy.com</a>
+            <a id="windySatLink" class="ext-link" href="https://www.windy.com/?satellite,2.7456,101.7099,7" target="_blank" rel="noopener">Windy Satellite</a>
+            <a id="awcDirectLink" class="ext-link" href="https://aviationweather.gov/data/metar/?ids=WMKK&amp;hours=3&amp;taf=1" target="_blank" rel="noopener">AviationWeather.gov METAR/TAF</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Pane: 4 KPI Cards, Comparison Table, Raw & Decoded Bulletins -->
+      <div class="cockpit-col">
+        <section class="kpi-strip" aria-label="Station Operational KPIs">
+          <div class="kpi-box">
+            <span class="kpi-label">Active Runway &amp; Wind</span>
+            <span class="kpi-val" id="kpiRwyVal">RWY --</span>
+            <span class="kpi-sub" id="kpiWindSub">--</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Obs Weather &amp; PoP</span>
+            <span class="kpi-val" id="kpiWxVal">--</span>
+            <span class="kpi-sub" id="kpiPopSub">NWP PoP: --</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Visibility &amp; Cloud</span>
+            <span class="kpi-val" id="kpiVisVal">--</span>
+            <span class="kpi-sub" id="kpiCloudSub">--</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Sounding (Open-Meteo)</span>
+            <span class="kpi-val" id="capeVal">--</span>
+            <span class="kpi-sub" id="soundingMeta">CIN -- | PWAT --</span>
+          </div>
+        </section>
+
+        <section class="card" aria-label="TAF vs METAR Comparison">
+          <div class="card-header">
+            <span class="card-title">TAF vs METAR Tactical Check</span>
+            <span class="card-sub mono">
+              <span id="tafCycleTag">Cycle: --</span>
+              <span id="tafCountdownTag" style="color:var(--text-dim);"> | Next: --</span>
+            </span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Element</th>
+                <th style="width:27%;">Published TAF</th>
+                <th style="width:25%;">Station METAR</th>
+                <th style="width:30%;">Tactical Status</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card bulletin-stack" aria-label="Official Aviation Weather Bulletins">
+          <div>
+            <div class="bulletin-head">
+              <span class="bulletin-title">Active Published TAF</span>
+              <span class="bulletin-badge" id="liveStatusBadge">SYNCING...</span>
+            </div>
+            <div class="raw-wx taf" id="rawTafBox">TAF WMKK — Awaiting live backend sync...</div>
+            <div class="raw-meta">
+              <span id="rawTafSource">Source: ICAO GTS / NOAA AWC</span>
+              <span id="tafStatusTag">OFFICIAL FORECAST</span>
+            </div>
+          </div>
+
+          <div class="decoded-box" id="decodedTafBox">
+            <div class="bulletin-head" style="margin-bottom:4px;">
+              <span class="bulletin-title" style="color:var(--cyan);">Decoded TAF Timeline (ICAO / NOAA)</span>
+              <span class="bulletin-badge" id="decodedActiveTag">Resolving...</span>
+            </div>
+            <div id="decodedTafActiveRow"></div>
+            <div class="decoded-groups" id="decodedTafGroupsList"></div>
+          </div>
+
+          <div>
+            <div class="bulletin-head">
+              <span class="bulletin-title">Latest Official Station METAR</span>
+              <span class="bulletin-badge" id="metarObsBadge">SYNCING...</span>
+            </div>
+            <div class="raw-wx metar" id="rawMetarBox">METAR WMKK — Awaiting live observation...</div>
+            <div class="raw-meta">
+              <span id="rawMetarSource">Source: Station GTS Observation</span>
+              <span id="metarObsMeta">T/Td: -- · QNH: --</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      const S = window.AeroCastShared;
+      const STORAGE_KEY = 'aerocast_last_intl_snap';
+      const DEFAULT_ICAO = 'WMKK';
+      const INTL_QUICK_BASES = S.INTL_QUICK_BASES || ['WMKK', 'WSSS', 'VVTS', 'VVNB', 'VMMC', 'ZGHA', 'ZUCK', 'VYYY'];
+      const INTL_ALIASES = S.INTL_ALIASES || { MWKP: 'WMKP', VDPP: 'VDTI', VDSI: 'VDTI', VDSR: 'VDSA' };
+      const normalizeIcao = S.normalizeIntlIcao || function (code) {
+        const clean = String(code || '').trim().toUpperCase();
+        return INTL_ALIASES[clean] || clean;
+      };
+
+      const urlParams = new URLSearchParams(window.location.search || '');
+      const requestedIcaoParam = normalizeIcao(urlParams.get('icao') || '');
+
+      let airports = {};
+      let airportList = [];
+      let currentAirport = requestedIcaoParam || DEFAULT_ICAO;
+      let currentRadarDisplayMode = 'tactical';
+      let databaseSnapshot = null;
+      let lastSyncedSlotKey = '';
+      let isSyncInFlight = false;
+      let syncInFlightPromise = null;
+      let lastSyncAttemptMs = 0;
+      let lastCheckClock = '';
+      let consecutiveSyncFailures = 0;
+      let lastSyncError = null;
+      let alertStripExpanded = false;
+      let loadedWindyUrl = '';
+      const stationFetchCooldownMs = {};
+
+      function populateIntlSelect(selectedIcao) {
+        S.populateAirportSelect(document.getElementById('airportSelect'), airportList, selectedIcao, {
+          defaultRegion: 'International Airports',
+          showAliases: false
+        });
+      }
+
+      function renderQuickBases() {
+        const bar = document.getElementById('quickBasesBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        INTL_QUICK_BASES.forEach(function (icao) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'base-chip' + (icao === currentAirport ? ' active' : '');
+          btn.textContent = icao;
+          btn.title = airports[icao] ? airports[icao].name : icao;
+          btn.onclick = function () {
+            const sel = document.getElementById('airportSelect');
+            if (sel) sel.value = icao;
+            onAirportChange(icao);
+          };
+          bar.appendChild(btn);
+        });
+      }
+
+      window.toggleAlertStrip = function () {
+        alertStripExpanded = !alertStripExpanded;
+        const row = document.getElementById('discrepancyList');
+        const btn = document.getElementById('btnToggleAlerts');
+        if (row) row.classList.toggle('collapsed', !alertStripExpanded);
+        if (btn) btn.textContent = alertStripExpanded ? 'Collapse' : 'Expand';
+      };
+
+      function getSnapshotRefIso(snap) {
+        return snap ? (snap.last_live_ingest_utc || snap.last_updated_utc || null) : null;
+      }
+
+      function getSnapshotAgeSec(snap, nowMs) {
+        const refIso = getSnapshotRefIso(snap);
+        if (!refIso) return 999999;
+        const ms = new Date(refIso).getTime();
+        return isNaN(ms) ? 999999 : ((nowMs === undefined ? Date.now() : nowMs) - ms) / 1000;
+      }
+
+      function updateClocks(skipAutoSync) {
+        const now = new Date();
+        const times = S.getFormattedTimes(now);
+        document.getElementById('clockUtc').textContent = times.utcStr;
+        document.getElementById('clockLt').textContent = times.ltStr;
+
+        const cycleInfo = S.getActiveTafCycleInfo(now);
+        const cdEl = document.getElementById('tafCountdownTag');
+        if (cdEl) cdEl.textContent = ' | Next: ' + cycleInfo.nextCycleZulu + ' (in ' + cycleInfo.countdown + ')';
+
+        if (now.getSeconds() === 0) {
+          renderGlobalAlertBar();
+          updateCadenceLastSyncDisplay();
+        }
+        checkAndRunCadenceSync(now, Boolean(skipAutoSync));
+      }
+
+      function updateCadenceLastSyncDisplay() {
+        const el = document.getElementById('cadenceLastSync');
+        if (!el) return;
+        const nowMs = Date.now();
+        if (isSyncInFlight) {
+          el.textContent = 'Syncing live weather...';
+          el.style.color = 'var(--cyan)';
+          return;
+        }
+        if (lastSyncError && !databaseSnapshot) {
+          el.textContent = 'Offline (' + lastSyncError + ')' + (lastCheckClock ? ' · Checked ' + lastCheckClock : '');
+          el.style.color = 'var(--red)';
+          return;
+        }
+        if (!databaseSnapshot) {
+          el.textContent = 'Awaiting initial sync';
+          el.style.color = 'var(--text-dim)';
+          return;
+        }
+        const refIso = getSnapshotRefIso(databaseSnapshot);
+        const refDate = refIso ? new Date(refIso) : null;
+        const refMs = refDate && !isNaN(refDate.getTime()) ? refDate.getTime() : 0;
+        const zStamp = refMs ? S.pad2(refDate.getUTCHours()) + ':' + S.pad2(refDate.getUTCMinutes()) + 'Z' : '--:--Z';
+        const ageStr = S.formatRelativeAge(refMs, nowMs);
+        const ageSec = refMs ? (nowMs - refMs) / 1000 : 999999;
+
+        if (lastSyncError) {
+          el.textContent = 'Sync err (' + lastSyncError + ') | Cached ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
+        } else if (databaseSnapshot.is_live === false) {
+          el.textContent = 'Archive ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
+        } else if (ageSec > 2400) {
+          el.textContent = 'Stale ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--amber)';
+        } else {
+          el.textContent = 'Live ' + zStamp + ' (' + ageStr + ')';
+          el.style.color = 'var(--green)';
+        }
+      }
+
+      function checkAndRunCadenceSync(now, skipAutoSync) {
+        // 24-hour international flight ops: sync on every :10Z / :40Z boundary
+        const h = now.getUTCHours();
+        const m = now.getUTCMinutes();
+        const statusEl = document.getElementById('cadenceStatusText');
+        const dotEl = document.getElementById('cadencePulseDot');
+
+        if (dotEl && !isSyncInFlight) {
+          dotEl.style.background = lastSyncError ? 'var(--red)' : 'var(--green)';
+          dotEl.style.boxShadow = lastSyncError ? '0 0 6px var(--red)' : '0 0 6px var(--green)';
+        }
+        let tMin = 10, tHour = h, dOff = 0;
+        if (m < 10) { tMin = 10; }
+        else if (m < 40) { tMin = 40; }
+        else { tMin = 10; tHour = (h + 1) % 24; if (h === 23) dOff = 1; }
+        const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + dOff, tHour, tMin, 0));
+        const diffSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+        if (statusEl) {
+          statusEl.textContent = '24H OPS · Next :' + S.pad2(tMin) + 'Z in ' + Math.floor(diffSec / 60) + 'm ' + S.pad2(diffSec % 60) + 's';
+          statusEl.style.color = lastSyncError ? 'var(--amber)' : 'var(--green)';
+        }
+
+        if (skipAutoSync || isSyncInFlight) return;
+        const nowMs = now.getTime();
+        const slotMin = m >= 40 ? '40' : (m >= 10 ? '10' : '00');
+        const currentSlotKey = now.getUTCFullYear() + '-' + S.pad2(now.getUTCMonth() + 1) + '-' + S.pad2(now.getUTCDate()) + '_' + S.pad2(h) + ':' + slotMin;
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot, nowMs);
+        const errorCooldownMs = Math.min(300000, 30000 * Math.pow(2, Math.min(Math.max(0, consecutiveSyncFailures - 1), 3)));
+        const staleRetryMs = lastSyncError ? errorCooldownMs : 120000;
+        const sinceLast = nowMs - lastSyncAttemptMs;
+        const isSlotBoundary = lastSyncedSlotKey !== currentSlotKey && (m === 10 || m === 40) && sinceLast >= (lastSyncError ? errorCooldownMs : 15000);
+        const needsRecovery = (!databaseSnapshot || snapAgeSec > 1800) && sinceLast >= staleRetryMs;
+
+        if (isSlotBoundary || needsRecovery) {
+          lastSyncedSlotKey = currentSlotKey;
+          triggerCadenceSync(isSlotBoundary ? 'Slot :' + S.pad2(m) + 'Z' : 'Auto Recovery', { force: isSlotBoundary || snapAgeSec > 1800 });
+        }
+      }
+
+      function applySnapshotToAirports(snap) {
+        if (!snap || !snap.airports) return;
+        const snapLive = snap.is_live !== false;
+        Object.keys(snap.airports).forEach(function (icao) {
+          if (!airports[icao]) {
+            const raw = snap.airports[icao];
+            airports[icao] = Object.assign({}, raw, {
+              radarName: raw.radar_name || raw.radar || 'Global Radar: Windy.com Live Satellite/Radar',
+              radarUrl: raw.radar_url || ('https://www.windy.com/?radar,' + (raw.lat || 2.7456) + ',' + (raw.lon || 101.7099) + ',8')
+            });
+          }
+          const sData = snap.airports[icao];
+          const apt = airports[icao];
+          const m = sData.latest_metar || {};
+          const t = sData.active_taf || {};
+          const v = sData.tactical_runway_vector || {};
+          const d = sData.discrepancy || {};
+
+          if (sData.runways) apt.runways = sData.runways;
+          if (sData.rwy_ends) apt.rwy_ends = sData.rwy_ends;
+          if (sData.rwy_ident) apt.rwy_ident = sData.rwy_ident;
+          if (sData.rwy_dimensions) apt.rwy_dimensions = sData.rwy_dimensions;
+          if (sData.aliases) apt.aliases = sData.aliases;
+          if (sData.region) apt.region = sData.region;
+          if (sData.radar_name || sData.radar) apt.radarName = sData.radar_name || sData.radar;
+          if (sData.radar_url) apt.radarUrl = sData.radar_url;
+          if (sData.is_neighbor_radar !== undefined) apt.is_neighbor_radar = sData.is_neighbor_radar;
+
+          apt.latestMetar = m.raw_text || '';
+          apt.latestMetarData = m;
+          apt.metarIsLive = m.is_live !== undefined ? Boolean(m.is_live) : snapLive;
+          apt.metarSource = m.source || '';
+
+          apt.actualTaf = t.raw_text || '';
+          apt.decodedTaf = t.decoded || null;
+          apt.tafIsLive = t.is_live !== undefined ? Boolean(t.is_live) : snapLive;
+          apt.tafSource = t.source || '';
+
+          apt.tactical_runway_vector = v;
+          apt.discrepancy = d;
+          apt.modelSounding = sData.model_sounding || null;
+        });
+        Object.keys(INTL_ALIASES).forEach(function (alias) {
+          if (airports[INTL_ALIASES[alias]]) airports[alias] = airports[INTL_ALIASES[alias]];
+        });
+      }
+
+      async function loadDatabaseSnapshot(forceRefresh) {
+        if (isSyncInFlight && syncInFlightPromise) return syncInFlightPromise;
+        isSyncInFlight = true;
+        lastSyncAttemptMs = Date.now();
+        const t = new Date(lastSyncAttemptMs);
+        lastCheckClock = S.pad2(t.getUTCHours()) + ':' + S.pad2(t.getUTCMinutes()) + ':' + S.pad2(t.getUTCSeconds()) + 'Z';
+        updateCadenceLastSyncDisplay();
+
+        syncInFlightPromise = (async function () {
+          try {
+            const url = S.apiUrl('/api/intl/snapshot' + (forceRefresh ? '?force=1' : ''));
+            const resp = await fetch(url, { cache: 'no-cache' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const snap = await resp.json();
+            if (!snap || typeof snap !== 'object' || !snap.airports) throw new Error('Invalid snapshot');
+            databaseSnapshot = snap;
+            lastSyncError = null;
+            consecutiveSyncFailures = 0;
+            try {
+              if (snap.is_live !== false) localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+            } catch (e) {}
+            applySnapshotToAirports(snap);
+            if (!airportList.length && snap.airports) {
+              airportList = Object.values(snap.airports);
+              if (!airports[currentAirport]) currentAirport = DEFAULT_ICAO;
+              populateIntlSelect(currentAirport);
+              renderQuickBases();
+            }
+            return { ok: true, snap: snap };
+          } catch (e) {
+            consecutiveSyncFailures++;
+            lastSyncError = (e && e.message) ? e.message : 'Fetch failed';
+            return { ok: false, error: lastSyncError };
+          } finally {
+            isSyncInFlight = false;
+            syncInFlightPromise = null;
+            updateCadenceLastSyncDisplay();
+          }
+        })();
+        return syncInFlightPromise;
+      }
+
+      async function triggerCadenceSync(reason, opts) {
+        const o = opts || {};
+        const force = o.force !== undefined ? Boolean(o.force) : true;
+        if (isSyncInFlight && !o.manual) return syncInFlightPromise;
+
+        const pulseDot = document.getElementById('cadencePulseDot');
+        const refreshBtn = document.getElementById('btnRefreshTaf');
+        if (pulseDot) {
+          pulseDot.style.background = 'var(--cyan)';
+          pulseDot.style.boxShadow = '0 0 8px var(--cyan)';
+        }
+        if (refreshBtn) {
+          refreshBtn.disabled = true;
+          refreshBtn.querySelector('span').textContent = 'Syncing...';
+        }
+        const startedMs = Date.now();
+        try {
+          const res = await loadDatabaseSnapshot(force);
+          if (o.manual) {
+            const elapsed = Date.now() - startedMs;
+            if (elapsed < 280) {
+              await new Promise(function (resolve) { setTimeout(resolve, 280 - elapsed); });
+            }
+          }
+          renderAirportView(currentAirport);
+          renderGlobalAlertBar();
+          if (pulseDot) {
+            if (res && res.ok && (!res.snap || res.snap.is_live !== false)) {
+              pulseDot.style.background = 'var(--green)';
+              pulseDot.style.boxShadow = '0 0 6px var(--green)';
+            } else if (res && res.ok) {
+              pulseDot.style.background = 'var(--amber)';
+              pulseDot.style.boxShadow = '0 0 6px var(--amber)';
+            } else {
+              pulseDot.style.background = 'var(--red)';
+              pulseDot.style.boxShadow = '0 0 6px var(--red)';
+            }
+          }
+          return res;
+        } finally {
+          if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.querySelector('span').textContent = o.manual && lastSyncError ? 'Retry' : 'Refresh';
+          }
+          updateCadenceLastSyncDisplay();
+        }
+      }
+
+      function renderGlobalAlertBar() {
+        const tickerEl = document.getElementById('globalAlertTicker');
+        const titleEl = document.getElementById('globalAlertTitle');
+        const countEl = document.getElementById('discrepancyCount');
+        const listEl = document.getElementById('discrepancyList');
+        const toggleBtn = document.getElementById('btnToggleAlerts');
+        if (!tickerEl || !listEl) return;
+        listEl.innerHTML = '';
+
+        if (!databaseSnapshot) {
+          tickerEl.className = lastSyncError ? 'network-alert-strip' : 'network-alert-strip normal';
+          countEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING';
+          if (lastSyncError) {
+            const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const targetOrigin = S.API_BASE || window.location.origin;
+            titleEl.textContent = isLocal
+              ? ('BACKEND OFFLINE (' + lastSyncError + ') — Start server (python aerocast_web/server.py) and open ' + targetOrigin)
+              : ('BACKEND OFFLINE (' + lastSyncError + ') — API unreachable on ' + targetOrigin);
+          } else {
+            titleEl.textContent = 'SYNCING 16 INTERNATIONAL AERODROMES';
+          }
+          toggleBtn.style.display = 'none';
+          return;
+        }
+
+        const rainAlerts = [];
+        const visAlerts = [];
+        const forecastRain = [];
+        const seen = new Set();
+
+        Object.keys(airports).forEach(function (icao) {
+          if (INTL_ALIASES[icao]) return;
+          const apt = airports[icao];
+          if (!apt || seen.has(apt)) return;
+          seen.add(apt);
+          const d = apt.discrepancy || {};
+          const m = apt.latestMetarData || {};
+          const rawM = apt.latestMetar || '';
+          const v = apt.tactical_runway_vector || {};
+          const shortMatch = (apt.name || '').match(/\(([A-Z0-9]+)\)/);
+          const shortCode = shortMatch ? shortMatch[1] : icao;
+
+          if (d.rain_discrepancy || d.ts_discrepancy) {
+            const tokens = (m.rain_phenomena && m.rain_phenomena.length)
+              ? m.rain_phenomena.join(' ')
+              : (m.vicinity_phenomena && m.vicinity_phenomena.length ? m.vicinity_phenomena.join(' ') : (v.condition_label || 'Rain/TS'));
+            rainAlerts.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode, label: tokens });
+          } else if (m.has_rain) {
+            forecastRain.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode });
+          }
+
+          const visM = S.parseMetarVisibility(rawM, m);
+          if (visM < 5000 || m.has_reduced_vis) {
+            visAlerts.push({ icao: icao, fullName: apt.name || icao, shortCode: shortCode, visM: visM, cause: m.reduced_vis_cause || 'Low Vis' });
+          }
+        });
+
+        const total = rainAlerts.length + visAlerts.length;
+        toggleBtn.style.display = total > 4 ? 'inline-block' : 'none';
+
+        if (total > 0) {
+          tickerEl.className = rainAlerts.length > 0 ? 'network-alert-strip' : 'network-alert-strip amber';
+          countEl.textContent = total + (total === 1 ? ' ALERT' : ' ALERTS');
+          titleEl.textContent = rainAlerts.length > 0 && visAlerts.length > 0
+            ? 'TAF DEFICIT & LOW VISIBILITY'
+            : (rainAlerts.length > 0 ? 'UNFORECAST PRECIP / TS' : 'LOW VISIBILITY (<5000M)');
+
+          rainAlerts.forEach(function (item) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'alert-chip';
+            chip.title = item.icao + ' — ' + item.fullName + ': ' + item.label + ' (Unforecast in active TAF)';
+            chip.innerHTML = '<strong>' + S.escapeHtml(item.icao) + '</strong> (' + S.escapeHtml(item.shortCode) + ') · ' + S.escapeHtml(item.label);
+            chip.onclick = function () {
+              const sel = document.getElementById('airportSelect');
+              if (sel) sel.value = item.icao;
+              onAirportChange(item.icao);
+            };
+            listEl.appendChild(chip);
+          });
+
+          visAlerts.forEach(function (item) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'alert-chip vis';
+            chip.title = item.icao + ' — ' + item.fullName + ': Visibility ' + item.visM + 'm (' + item.cause + ')';
+            chip.innerHTML = '<strong>' + S.escapeHtml(item.icao) + '</strong> (' + S.escapeHtml(item.shortCode) + ') · VIS ' + S.escapeHtml(item.visM) + 'm';
+            chip.onclick = function () {
+              const sel = document.getElementById('airportSelect');
+              if (sel) sel.value = item.icao;
+              onAirportChange(item.icao);
+            };
+            listEl.appendChild(chip);
+          });
+        } else {
+          tickerEl.className = 'network-alert-strip normal';
+          countEl.textContent = '0 ALERTS';
+          titleEl.textContent = forecastRain.length > 0
+            ? '0 TAF DEFICITS · ' + forecastRain.length + ' FORECAST RAIN'
+            : 'ALL 16 INTL AERODROMES VMC / TAF COMPLIANT';
+          const chip = document.createElement('span');
+          chip.className = forecastRain.length > 0 ? 'alert-chip info' : 'alert-chip ok';
+          chip.textContent = forecastRain.length > 0
+            ? 'TAF-covered rain at: ' + forecastRain.map(function (s) { return s.icao + ' (' + s.shortCode + ')'; }).join(', ')
+            : 'No unforecast rain/TS or visibility <5000m reported across international fleet.';
+          listEl.appendChild(chip);
+        }
+      }
+
+      window.setRadarDisplayMode = function (mode) {
+        currentRadarDisplayMode = mode;
+        const btnWindy = document.getElementById('btnModeWindy');
+        const btnTactical = document.getElementById('btnModeTactical');
+        const tacticalBox = document.getElementById('tacticalCanvasContainer');
+        const windyBox = document.getElementById('windyContainer');
+        const srcTag = document.getElementById('activeRadarSourceTag');
+        const apt = airports[currentAirport];
+
+        if (mode === 'windy') {
+          btnWindy.classList.add('active');
+          btnTactical.classList.remove('active');
+          tacticalBox.style.display = 'none';
+          windyBox.style.display = 'block';
+          if (srcTag) {
+            srcTag.textContent = 'WINDY GLOBAL RADAR';
+            srcTag.style.borderColor = '#0284c7';
+            srcTag.style.color = 'var(--sky)';
+          }
+          if (apt && apt.lat !== undefined && apt.lon !== undefined) {
+            const targetUrl = 'https://embed.windy.com/embed2.html?lat=' + apt.lat + '&lon=' + apt.lon +
+              '&detailLat=' + apt.lat + '&detailLon=' + apt.lon +
+              '&width=460&height=330&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1';
+            if (loadedWindyUrl !== targetUrl) {
+              document.getElementById('windyFrame').src = targetUrl;
+              loadedWindyUrl = targetUrl;
+            }
+          }
+        } else {
+          btnTactical.classList.add('active');
+          btnWindy.classList.remove('active');
+          tacticalBox.style.display = 'block';
+          windyBox.style.display = 'none';
+          if (srcTag) {
+            srcTag.textContent = 'METAR RUNWAY VECTOR';
+            srcTag.style.borderColor = 'rgba(0, 229, 255, 0.3)';
+            srcTag.style.color = 'var(--cyan)';
+          }
+          drawRadar();
+        }
+      };
+
+      function drawRadar() {
+        const canvas = document.getElementById('radarCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = 5.4;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Range rings (5 / 10 / 25 NM) with unobstructed upper-left labels
+        const rings = [
+          { nm: 5, label: '5 NM' },
+          { nm: 10, label: '10 NM' },
+          { nm: 25, label: '25 NM' }
+        ];
+        ctx.lineWidth = 1;
+        ctx.textAlign = 'right';
+        rings.forEach(function (r) {
+          const rad = r.nm * scale;
+          ctx.strokeStyle = '#1b2942';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#5c7294';
+          ctx.font = '10px monospace';
+          ctx.fillText(r.label, cx - rad * 0.707 - 4, cy - rad * 0.707 - 3);
+        });
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = '#121d30';
+        ctx.beginPath();
+        ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12);
+        ctx.moveTo(12, cy); ctx.lineTo(w - 12, cy);
+        ctx.stroke();
+
+        const apt = airports[currentAirport] || {};
+        const vec = apt.resolved_vector || S.computeRunwayVectorFromMetar(apt, apt.latestMetar || '', apt.tactical_runway_vector, apt.latestMetarData);
+        const backendVec = apt.tactical_runway_vector || {};
+        const activeIdent = vec.active_runway_ident || '--';
+        const parallelActive = Array.isArray(backendVec.parallel_active_idents) ? backendVec.parallel_active_idents : [];
+        const heading = vec.active_runway_heading || apt.rwy || 146;
+        const hdgRad = heading * (Math.PI / 180);
+
+        // Draw all configured runways (supports 1, 2, and 3 parallel runways)
+        const runways = (Array.isArray(apt.runways) && apt.runways.length)
+          ? apt.runways
+          : [{ ident: activeIdent, ends: [{ ident: activeIdent, heading: heading }] }];
+        const perpX = Math.cos(hdgRad);
+        const perpY = Math.sin(hdgRad);
+        const rwyLen = 24;
+        const spacing = runways.length >= 3 ? 11 : 12;
+
+        let activeLine = null;
+        runways.forEach(function (rw, idx) {
+          const ends = Array.isArray(rw.ends) ? rw.ends : [];
+          const matchedEnd = ends.find(function (e) { return e.ident === activeIdent; }) || null;
+          const isParallelActive = !matchedEnd && ends.some(function (e) { return parallelActive.indexOf(e.ident) >= 0; });
+          const end0 = matchedEnd || ends[0] || { heading: heading, ident: activeIdent };
+          const rwyHeading = (end0.heading !== undefined && end0.heading !== null) ? Number(end0.heading) : Number(heading);
+          const rRad = rwyHeading * (Math.PI / 180);
+          const offset = (idx - (runways.length - 1) / 2) * spacing;
+          const ox = cx + perpX * offset;
+          const oy = cy + perpY * offset;
+          const x1 = ox - Math.sin(rRad) * rwyLen;
+          const y1 = oy + Math.cos(rRad) * rwyLen;
+          const x2 = ox + Math.sin(rRad) * rwyLen;
+          const y2 = oy - Math.cos(rRad) * rwyLen;
+
+          const isPrimary = Boolean(matchedEnd) || (!activeLine && idx === 0);
+          ctx.strokeStyle = isPrimary ? '#00e5ff' : (isParallelActive ? '#38bdf8' : '#2563eb');
+          ctx.lineWidth = isPrimary ? 4 : (isParallelActive ? 3 : 2.5);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          if (Boolean(matchedEnd) || (!activeLine && idx === 0)) {
+            activeLine = { x1: x1, y1: y1, x2: x2, y2: y2, rRad: rRad, ox: ox, oy: oy };
+          }
+        });
+
+        // Extended final approach centerline for active landing runway
+        const approachLen = 18 * scale;
+        const appStartX = activeLine ? activeLine.x1 : (cx - Math.sin(hdgRad) * rwyLen);
+        const appStartY = activeLine ? activeLine.y1 : (cy + Math.cos(hdgRad) * rwyLen);
+        const appRad = activeLine ? activeLine.rRad : hdgRad;
+        const appX = appStartX - Math.sin(appRad) * approachLen;
+        const appY = appStartY + Math.cos(appRad) * approachLen;
+
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.52)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(appStartX, appStartY);
+        ctx.lineTo(appX, appY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Wind variability sector arc & wind/gust vector barb
+        if (!vec.is_calm && vec.wind_spd_kt > 0 && !vec.is_vrb && vec.wind_dir !== undefined) {
+          const wRad = Number(vec.wind_dir) * (Math.PI / 180);
+          if (vec.wind_var_from !== undefined && vec.wind_var_from !== null && vec.wind_var_to !== undefined && vec.wind_var_to !== null) {
+            ctx.strokeStyle = 'rgba(255, 171, 0, 0.35)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 42, (vec.wind_var_from - 90) * Math.PI / 180, (vec.wind_var_to - 90) * Math.PI / 180);
+            ctx.stroke();
+          }
+          const outerR = 52;
+          const innerR = 30;
+          const wx1 = cx + Math.sin(wRad) * outerR;
+          const wy1 = cy - Math.cos(wRad) * outerR;
+          const wx2 = cx + Math.sin(wRad) * innerR;
+          const wy2 = cy - Math.cos(wRad) * innerR;
+          ctx.strokeStyle = vec.wind_gust_kt ? '#ffab00' : '#00e676';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(wx1, wy1);
+          ctx.lineTo(wx2, wy2);
+          ctx.stroke();
+          const aLen = 7;
+          const ang = Math.atan2(wy2 - wy1, wx2 - wx1);
+          ctx.beginPath();
+          ctx.moveTo(wx2, wy2);
+          ctx.lineTo(wx2 - aLen * Math.cos(ang - 0.5), wy2 - aLen * Math.sin(ang - 0.5));
+          ctx.moveTo(wx2, wy2);
+          ctx.lineTo(wx2 - aLen * Math.cos(ang + 0.5), wy2 - aLen * Math.sin(ang + 0.5));
+          ctx.stroke();
+        }
+
+        // Airport ARP marker
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Active runway threshold pill positioned clearly outside approach threshold (zero center overlap)
+        const lblDist = 20;
+        const lblX = appStartX - Math.sin(appRad) * lblDist;
+        const lblY = appStartY + Math.cos(appRad) * lblDist;
+        const rwyLabel = 'RWY ' + activeIdent;
+        ctx.font = 'bold 10px monospace';
+        const tw = ctx.measureText(rwyLabel).width;
+        const clampedX = Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, lblX));
+        const clampedY = Math.max(38, Math.min(h - 32, lblY));
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+        ctx.fillRect(clampedX - tw / 2 - 4, clampedY - 8, tw + 8, 14);
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(clampedX - tw / 2 - 4, clampedY - 8, tw + 8, 14);
+        ctx.fillStyle = '#00e5ff';
+        ctx.textAlign = 'center';
+        ctx.fillText(rwyLabel, clampedX, clampedY + 2.5);
+
+        // Corner telemetry labels (never collide with center rings/runways)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e6edf8';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(currentAirport + (apt.runways && apt.runways.length > 1 ? ' · ' + apt.runways.length + ' RWYS' : ''), 10, h - 10);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = vec.wind_gust_kt ? '#ffab00' : (vec.is_calm ? '#7b8ca8' : '#00e676');
+        ctx.font = 'bold 10px monospace';
+        let windTag = 'WIND --';
+        if (vec.is_calm) windTag = 'WIND CALM';
+        else if (vec.is_vrb && vec.wind_spd_kt !== undefined) windTag = 'WIND VRB/' + vec.wind_spd_kt + (vec.wind_gust_kt ? 'G' + vec.wind_gust_kt : '') + 'KT';
+        else if (vec.wind_dir !== undefined && vec.wind_spd_kt !== undefined) windTag = 'WIND ' + String(vec.wind_dir).padStart(3, '0') + '°/' + vec.wind_spd_kt + (vec.wind_gust_kt ? 'G' + vec.wind_gust_kt : '') + 'KT';
+        ctx.fillText(windTag, w - 10, h - 10);
+        ctx.textAlign = 'left';
+      }
+
+      async function refreshStationLive(icao, force) {
+        const nowMs = Date.now();
+        if (!force && (nowMs - (stationFetchCooldownMs[icao] || 0)) < 30000) return;
+        stationFetchCooldownMs[icao] = nowMs;
+        const fq = force ? '&force=1' : '';
+        const apt = airports[icao];
+        if (!apt) return;
+
+        try {
+          const [tafResp, metarResp] = await Promise.all([
+            fetch(S.apiUrl('/api/taf?icao=' + encodeURIComponent(icao) + fq + '&t=' + nowMs), { cache: 'no-store' }).catch(function () { return null; }),
+            fetch(S.apiUrl('/api/metar_history?icao=' + encodeURIComponent(icao) + '&hours=1' + fq + '&t=' + nowMs), { cache: 'no-store' }).catch(function () { return null; })
+          ]);
+          let updated = false;
+          if (tafResp && tafResp.ok) {
+            const tJson = await tafResp.json();
+            const returnedIcao = tJson && tJson.icao ? normalizeIcao(tJson.icao) : icao;
+            if (tJson && tJson.raw_taf && returnedIcao === icao) {
+              apt.actualTaf = tJson.raw_taf;
+              apt.tafIsLive = Boolean(tJson.is_live);
+              apt.tafSource = tJson.source || '';
+              apt.decodedTaf = tJson.decoded || null;
+              updated = true;
+            }
+          }
+          if (metarResp && metarResp.ok) {
+            const mJson = await metarResp.json();
+            let latestObs = null;
+            if (mJson && Array.isArray(mJson.observations) && mJson.observations.length > 0) {
+              latestObs = mJson.observations[0];
+            } else if (mJson && mJson.metars) {
+              const rawByIcao = mJson.metars[icao] || (apt.aliases && apt.aliases.map(function (a) { return mJson.metars[a]; }).find(Boolean));
+              if (rawByIcao) latestObs = { raw_text: rawByIcao };
+            }
+            if (latestObs && latestObs.raw_text) {
+              apt.latestMetar = latestObs.raw_text;
+              apt.latestMetarData = Object.assign({}, apt.latestMetarData || {}, latestObs);
+              apt.metarIsLive = Boolean(mJson.is_live);
+              apt.metarSource = mJson.source || '';
+              apt.resolved_vector = S.computeRunwayVectorFromMetar(apt, apt.latestMetar, null, apt.latestMetarData);
+              updated = true;
+            }
+          }
+          if (updated && currentAirport === icao) {
+            renderAirportView(icao);
+            renderGlobalAlertBar();
+          }
+        } catch (e) {
+          console.warn('Station refresh failed for ' + icao + ':', e);
+        }
+      }
+
+      window.onAirportChange = async function (icao, forceRefresh) {
+        const canonical = normalizeIcao(icao);
+        currentAirport = airports[canonical] ? canonical : (airports[DEFAULT_ICAO] ? DEFAULT_ICAO : canonical);
+        const sel = document.getElementById('airportSelect');
+        if (sel && sel.value !== currentAirport) sel.value = currentAirport;
+        renderQuickBases();
+        renderAirportView(currentAirport);
+        const data = airports[currentAirport];
+        if (!data) return;
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot);
+        const needsFetch = Boolean(forceRefresh) ||
+          !data.actualTaf || data.actualTaf.includes('NIL') ||
+          !data.latestMetar || data.latestMetar.includes('NIL') ||
+          !databaseSnapshot || snapAgeSec > 1500;
+        if (needsFetch && !isSyncInFlight) {
+          await refreshStationLive(currentAirport, Boolean(forceRefresh));
+        }
+      };
+
+      function renderAirportView(icao) {
+        const canonical = normalizeIcao(icao);
+        currentAirport = canonical;
+        const data = airports[canonical];
+        if (!data) {
+          const banner = document.getElementById('alertBanner');
+          const tagEl = document.getElementById('alertTag');
+          const msgEl = document.getElementById('alertMsg');
+          const etaEl = document.getElementById('alertEta');
+          const targetOrigin = S.API_BASE || window.location.origin;
+          if (banner && tagEl && msgEl && etaEl) {
+            banner.className = lastSyncError ? 'local-banner alert' : 'local-banner';
+            tagEl.className = lastSyncError ? 'status-tag alert' : 'status-tag';
+            tagEl.textContent = lastSyncError ? 'BACKEND OFFLINE' : 'SYNCING';
+            const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            msgEl.textContent = lastSyncError
+              ? (isLocal
+                  ? ('Backend API unreachable at ' + targetOrigin + ' (' + lastSyncError + '). Run python aerocast_web/server.py.')
+                  : ('Backend API unreachable on ' + targetOrigin + ' (' + lastSyncError + ').'))
+              : 'Connecting to AeroCast international backend...';
+            etaEl.textContent = lastSyncError ? 'OFFLINE' : 'SYNC';
+          }
+          const rawTafBox = document.getElementById('rawTafBox');
+          const rawMetarBox = document.getElementById('rawMetarBox');
+          const liveBadge = document.getElementById('liveStatusBadge');
+          const metarBadge = document.getElementById('metarObsBadge');
+          if (rawTafBox) rawTafBox.textContent = lastSyncError ? ('TAF ' + canonical + ' — OFFLINE (' + lastSyncError + ')') : ('TAF ' + canonical + ' — Awaiting backend...');
+          if (rawMetarBox) rawMetarBox.textContent = lastSyncError ? ('METAR ' + canonical + ' — OFFLINE (' + lastSyncError + ')') : ('METAR ' + canonical + ' — Awaiting backend...');
+          if (liveBadge) { liveBadge.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING...'; liveBadge.style.color = lastSyncError ? 'var(--red)' : 'var(--cyan)'; }
+          if (metarBadge) { metarBadge.textContent = lastSyncError ? 'OFFLINE' : 'SYNCING...'; metarBadge.style.color = lastSyncError ? 'var(--red)' : 'var(--cyan)'; }
+          return;
+        }
+        const now = new Date();
+        const dynamicCycle = S.getActiveTafCycleInfo(now);
+        const snapAgeSec = getSnapshotAgeSec(databaseSnapshot, now.getTime());
+        const isSnapStale = !databaseSnapshot || snapAgeSec > 2400;
+
+        const tafText = data.actualTaf || '';
+        const hasValidTaf = Boolean(tafText && !/\b(NIL|CNL)\b/i.test(tafText));
+        const displayTafText = tafText || (lastSyncError ? 'TAF ' + canonical + ' — OFFLINE (' + lastSyncError + ')' : 'TAF ' + canonical + ' — Awaiting live backend sync...');
+
+        const stationMetar = data.latestMetar || '';
+        const hasValidMetar = Boolean(stationMetar && !/\bNIL\b/i.test(stationMetar));
+        const displayMetarText = stationMetar || (lastSyncError ? 'METAR ' + canonical + ' — OFFLINE (' + lastSyncError + ')' : 'METAR ' + canonical + ' — Awaiting live observation...');
+
+        const mData = data.latestMetarData || {};
+        const backendVec = data.tactical_runway_vector || {};
+        const vec = S.computeRunwayVectorFromMetar(data, hasValidMetar ? stationMetar : '', backendVec, mData);
+        data.resolved_vector = vec;
+
+        const d = data.discrepancy || {};
+        const dec = hasValidTaf ? S.decodeAviationTaf(tafText, now) : null;
+
+        // 1. Local Banner + Canvas HUD Pill
+        const banner = document.getElementById('alertBanner');
+        const tagEl = document.getElementById('alertTag');
+        const msgEl = document.getElementById('alertMsg');
+        const etaEl = document.getElementById('alertEta');
+        const hudStatus = document.getElementById('canvasHudStatus');
+        const hudRwy = document.getElementById('canvasHudRwy');
+
+        const activeGroupText = dec && dec.activeFluctuations && dec.activeFluctuations.length
+          ? dec.activeFluctuations.map(function (g) { return g.rawText; }).join('; ')
+          : (dec && dec.prevailing && dec.prevailing.allWx && dec.prevailing.allWx.length ? dec.prevailing.allWx.join(' ') : 'NSW Prevailing');
+
+        const parallelSuffix = (backendVec.parallel_active_idents && backendVec.parallel_active_idents.length > 1)
+          ? ' (' + backendVec.parallel_active_idents.join('/') + ')'
+          : '';
+        if (hudRwy) hudRwy.textContent = 'RWY ' + vec.active_runway_ident + parallelSuffix + ' · ' + vec.active_runway_heading + '°';
+
+        const visValue = hasValidMetar ? S.parseMetarVisibility(stationMetar, mData) : 9999;
+        const isLowVis = hasValidMetar && visValue < 5000;
+        const condLabel = backendVec.condition_label || (mData.has_rain ? 'Rain Active' : (isLowVis ? 'Low Vis' : 'NSW Clear'));
+
+        if (d.rain_discrepancy || d.ts_discrepancy) {
+          banner.className = 'local-banner alert';
+          tagEl.textContent = d.ts_discrepancy && !d.rain_discrepancy ? 'UNFORECAST TS' : 'TAF DEFICIT';
+          msgEl.textContent = (backendVec.intensity || condLabel) + ' observed in METAR; active TAF states ' + activeGroupText + '.';
+          etaEl.textContent = 'ACTIVE NOW';
+          hudStatus.className = 'canvas-hud-pill alert';
+          hudStatus.textContent = condLabel.toUpperCase();
+        } else if (isLowVis) {
+          banner.className = 'local-banner caution';
+          tagEl.textContent = d.vis_discrepancy ? 'UNFORECAST LOW VIS' : 'LOW VIS <5000M';
+          msgEl.textContent = 'Reported visibility ' + visValue + 'm (' + (mData.reduced_vis_cause || 'Reduced Vis') + ').';
+          etaEl.textContent = visValue + 'm';
+          hudStatus.className = 'canvas-hud-pill caution';
+          hudStatus.textContent = 'VIS ' + visValue + 'M';
+        } else if (mData.has_rain) {
+          banner.className = 'local-banner caution';
+          tagEl.textContent = 'TAF COMPLIANT WX';
+          msgEl.textContent = (backendVec.intensity || condLabel) + ' covered by published TAF (' + activeGroupText + ').';
+          etaEl.textContent = 'FORECAST MATCH';
+          hudStatus.className = 'canvas-hud-pill caution';
+          hudStatus.textContent = condLabel.toUpperCase();
+        } else {
+          banner.className = 'local-banner';
+          tagEl.textContent = 'NORMAL WX';
+          msgEl.textContent = 'Observed conditions align with published TAF (' + activeGroupText + ').';
+          etaEl.textContent = visValue + 'm VMC';
+          hudStatus.className = 'canvas-hud-pill';
+          hudStatus.textContent = 'VMC · ' + condLabel.toUpperCase();
+        }
+
+        // 2. Radar Header & Global External Links (NO Thai TMD links)
+        const rBadge = document.getElementById('radarStationBadge');
+        rBadge.textContent = 'Coverage: ' + (data.radarName || 'Global Radar: Windy.com Live Satellite/Radar');
+        rBadge.style.color = 'var(--cyan)';
+        const lat = data.lat !== undefined ? data.lat : 2.7456;
+        const lon = data.lon !== undefined ? data.lon : 101.7099;
+        document.getElementById('windyDirectLink').href = 'https://www.windy.com/?radar,' + lat + ',' + lon + ',8';
+        document.getElementById('windySatLink').href = 'https://www.windy.com/?satellite,' + lat + ',' + lon + ',7';
+        const awcIds = (Array.isArray(data.aliases) && data.aliases.length)
+          ? [canonical].concat(data.aliases).join(',')
+          : canonical;
+        const awcLink = document.getElementById('awcDirectLink');
+        awcLink.href = 'https://aviationweather.gov/data/metar/?ids=' + encodeURIComponent(awcIds) + '&hours=3&taf=1';
+        awcLink.textContent = 'AviationWeather.gov (' + canonical + ')';
+
+        if (currentRadarDisplayMode === 'windy') {
+          setRadarDisplayMode('windy');
+        } else {
+          drawRadar();
+        }
+
+        // 3. 4-Card KPI Strip
+        document.getElementById('kpiRwyVal').textContent = 'RWY ' + vec.active_runway_ident + parallelSuffix;
+        document.getElementById('kpiWindSub').textContent = S.formatWindVectorSummary(vec).replace(/^RWY [^|]+\|\s*/, '');
+
+        const wxValEl = document.getElementById('kpiWxVal');
+        wxValEl.textContent = condLabel;
+        wxValEl.style.color = (d.rain_discrepancy || d.ts_discrepancy) ? 'var(--red)' : (mData.has_rain ? 'var(--amber)' : 'var(--green)');
+
+        const snd = data.modelSounding || {};
+        const popPct = (backendVec.pop_percent !== undefined && backendVec.pop_percent !== null) ? backendVec.pop_percent : snd.model_pop;
+        const precipMm = snd.model_precip_mm !== undefined && snd.model_precip_mm !== null ? ' · ' + snd.model_precip_mm + 'mm' : '';
+        document.getElementById('kpiPopSub').textContent = 'Open-Meteo PoP: ' + (popPct !== null && popPct !== undefined ? popPct + '%' + precipMm : '--');
+
+        const visEl = document.getElementById('kpiVisVal');
+        visEl.textContent = hasValidMetar ? visValue + ' m' : '--';
+        visEl.style.color = isLowVis ? 'var(--amber)' : 'var(--green)';
+        const cloudsStr = (mData.clouds && mData.clouds.length) ? mData.clouds.slice(0, 3).join(' ') : 'No Sig Cloud';
+        document.getElementById('kpiCloudSub').textContent = cloudsStr;
+
+        const capeEl = document.getElementById('capeVal');
+        const sndMeta = document.getElementById('soundingMeta');
+        const ratings = S.getDynamicSoundingRating(snd.cape, snd.cin);
+        if (snd.cape !== null && snd.cape !== undefined) {
+          capeEl.textContent = Math.round(Number(snd.cape)).toLocaleString() + ' J/kg';
+          capeEl.style.color = ratings.capeColor;
+          const validHr = snd.valid_time_utc ? snd.valid_time_utc.substring(11, 16) + 'Z' : '';
+          sndMeta.textContent = 'CIN ' + (snd.cin !== null && snd.cin !== undefined ? Math.round(Number(snd.cin)) : '--') +
+            ' | PWAT ' + (snd.pwat !== null && snd.pwat !== undefined ? Number(snd.pwat).toFixed(0) + 'mm' : '--') +
+            (validHr ? ' (' + validHr + ')' : '');
+        } else {
+          capeEl.textContent = 'Unavailable';
+          capeEl.style.color = 'var(--text-dim)';
+          sndMeta.textContent = 'Open-Meteo NWP offline';
+        }
+
+        // 4. 4-Column Comparison Table
+        document.getElementById('tafCycleTag').textContent = 'Cycle: ' + dynamicCycle.issueCycleZulu;
+        document.getElementById('tafCountdownTag').textContent = ' | Next: ' + dynamicCycle.nextCycleZulu + ' (in ' + dynamicCycle.countdown + ')';
+
+        const metarWindMatch = hasValidMetar ? stationMetar.match(/\b(VRB|\d{3})\d{2,3}(?:G\d{2,3})?KT(?:\s+\d{3}V\d{3})?\b/) : null;
+        const metarWindStr = metarWindMatch ? metarWindMatch[0] : '--';
+        const metarRainStr = !hasValidMetar ? 'Awaiting METAR' : (mData.has_rain ? 'Rain (' + (mData.rain_phenomena || []).join(' ') + ')' : (mData.has_ts ? 'Vicinity TS' : (mData.has_cb ? 'CB/TCU Nearby' : 'NSW (No Rain)')));
+        const metarVisStr = !hasValidMetar ? '--' : (isLowVis ? visValue + 'm (' + (mData.reduced_vis_cause || 'Low Vis') + ')' : visValue + 'm VMC');
+
+        const rows = [
+          {
+            item: 'Weather',
+            taf: hasValidTaf ? activeGroupText : 'No Active TAF',
+            metar: metarRainStr,
+            now: condLabel,
+            cls: (d.rain_discrepancy || d.ts_discrepancy) ? 'td-deficit' : (mData.has_rain ? 'td-caution' : '')
+          },
+          {
+            item: 'Wind / RWY',
+            taf: dec && dec.prevailing ? dec.prevailing.windStr : '--',
+            metar: metarWindStr,
+            now: S.formatWindVectorSummary(vec),
+            cls: ''
+          },
+          {
+            item: 'Visibility',
+            taf: dec ? dec.minVisM + 'm' : '--',
+            metar: metarVisStr,
+            now: !hasValidMetar ? '--' : (isLowVis ? 'ALERT <5000m (' + visValue + 'm)' : visValue + 'm VMC'),
+            cls: isLowVis ? 'td-caution' : ''
+          },
+          {
+            item: 'Sources',
+            taf: 'ICAO GTS / AWC',
+            metar: 'Station METAR',
+            now: snd.source && snd.source !== 'Unavailable' ? 'METAR + Open-Meteo NWP' : 'METAR Vector Only',
+            cls: ''
+          }
+        ];
+
+        const tbody = document.getElementById('compareTableBody');
+        tbody.innerHTML = '';
+        rows.forEach(function (r) {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="td-label">' + S.escapeHtml(r.item) + '</td>' +
+            '<td data-col="TAF">' + S.escapeHtml(r.taf) + '</td>' +
+            '<td data-col="METAR" style="color:var(--sky);">' + S.escapeHtml(r.metar) + '</td>' +
+            '<td data-col="Status" class="' + S.escapeHtml(r.cls) + '">' + S.escapeHtml(r.now) + '</td>';
+          tbody.appendChild(tr);
+        });
+
+        // 5. Raw & Decoded Bulletins
+        document.getElementById('rawTafBox').textContent = displayTafText;
+        const liveBadge = document.getElementById('liveStatusBadge');
+        const tafStatusTag = document.getElementById('tafStatusTag');
+        const rawTafSource = document.getElementById('rawTafSource');
+
+        if (isSyncInFlight && !tafText) {
+          liveBadge.textContent = 'SYNCING...';
+          liveBadge.style.color = 'var(--cyan)';
+        } else if (lastSyncError && !databaseSnapshot) {
+          liveBadge.textContent = 'OFFLINE';
+          liveBadge.style.color = 'var(--red)';
+        } else if (!hasValidTaf) {
+          liveBadge.textContent = 'NO LIVE TAF (NIL)';
+          liveBadge.style.color = 'var(--amber)';
+        } else if (data.tafIsLive === false || (databaseSnapshot && databaseSnapshot.is_live === false)) {
+          liveBadge.textContent = 'CACHED ARCHIVE TAF';
+          liveBadge.style.color = 'var(--amber)';
+        } else if (isSnapStale) {
+          liveBadge.textContent = 'STALE SNAPSHOT';
+          liveBadge.style.color = 'var(--amber)';
+        } else {
+          liveBadge.textContent = 'LIVE ICAO TAF';
+          liveBadge.style.color = 'var(--green)';
+        }
+        tafStatusTag.textContent = hasValidTaf ? (data.tafIsLive === false ? 'ARCHIVED FORECAST' : 'OFFICIAL FORECAST') : 'UNAVAILABLE';
+        const aliasHint = (Array.isArray(data.aliases) && data.aliases.length) ? ' (Aliases: ' + data.aliases.join(', ') + ')' : '';
+        rawTafSource.textContent = 'Source: ' + (data.tafSource || 'ICAO GTS / NOAA AWC') + aliasHint;
+
+        S.renderDecodedTafPanel(dec, {
+          activeTag: document.getElementById('decodedActiveTag'),
+          activeRow: document.getElementById('decodedTafActiveRow'),
+          groupsList: document.getElementById('decodedTafGroupsList'),
+          offline: Boolean(lastSyncError && !databaseSnapshot),
+          cached: data.tafIsLive === false
+        }, lastSyncError ? 'Backend unreachable — unable to decode live TAF.' : 'No valid ICAO TAF bulletin available.');
+
+        document.getElementById('rawMetarBox').textContent = displayMetarText;
+        document.getElementById('rawMetarSource').textContent = 'Source: ' + (data.metarSource || 'NOAA AWC / GTS') + aliasHint;
+        const metarBadge = document.getElementById('metarObsBadge');
+        const obsZuluMatch = hasValidMetar ? stationMetar.match(/\b(\d{6}Z)\b/) : null;
+        const obsZulu = obsZuluMatch ? obsZuluMatch[1] : '';
+        const obsAgeHrs = hasValidMetar ? S.parseObsAgeHours(stationMetar, now) : null;
+        if (isSyncInFlight && !hasValidMetar) {
+          metarBadge.textContent = 'SYNCING...';
+          metarBadge.style.color = 'var(--cyan)';
+        } else if (lastSyncError && !databaseSnapshot) {
+          metarBadge.textContent = 'OFFLINE';
+          metarBadge.style.color = 'var(--red)';
+        } else if (!hasValidMetar) {
+          metarBadge.textContent = 'NO LIVE METAR (NIL)';
+          metarBadge.style.color = 'var(--amber)';
+        } else if (data.metarIsLive === false || (databaseSnapshot && databaseSnapshot.is_live === false)) {
+          metarBadge.textContent = 'CACHED (' + (obsZulu || 'ARCHIVE') + ')';
+          metarBadge.style.color = 'var(--amber)';
+        } else if ((obsAgeHrs !== null && obsAgeHrs > 3.5) || isSnapStale) {
+          metarBadge.textContent = 'STALE (' + obsZulu + ')';
+          metarBadge.style.color = 'var(--amber)';
+        } else {
+          metarBadge.textContent = obsZulu ? 'LIVE (' + obsZulu + ')' : 'LIVE OBSERVED';
+          metarBadge.style.color = 'var(--green)';
+        }
+
+        const tempStr = (mData.temp_c !== null && mData.temp_c !== undefined) ? mData.temp_c + '/' + (mData.dewpoint_c !== null && mData.dewpoint_c !== undefined ? mData.dewpoint_c : '--') + '°C' : '--';
+        const qnhStr = mData.qnh_hpa ? 'Q' + mData.qnh_hpa + ' hPa' : '--';
+        document.getElementById('metarObsMeta').textContent = 'T/Td: ' + tempStr + ' · QNH: ' + qnhStr;
+      }
+
+      window.refreshCurrentTaf = function () {
+        triggerCadenceSync('Manual Refresh', { force: true, manual: true });
+      };
+
+      async function boot() {
+        const expCsv = document.getElementById('btnExportIntlCsv');
+        if (expCsv) expCsv.href = S.apiUrl('/api/intl/export_csv');
+        try {
+          const cached = localStorage.getItem(STORAGE_KEY);
+          if (cached) {
+            const snap = JSON.parse(cached);
+            const isFresh = snap && snap.airports && typeof snap.airports === 'object' && !snap.airports.VTBD && snap.is_live !== false && getSnapshotAgeSec(snap) < (25 * 60);
+            if (isFresh) {
+              databaseSnapshot = snap;
+              applySnapshotToAirports(snap);
+            } else {
+              localStorage.removeItem(STORAGE_KEY);
+            }
+          }
+        } catch (e) {}
+
+        updateClocks(true);
+        updateCadenceLastSyncDisplay();
+        setInterval(function () { updateClocks(false); }, 1000);
+
+        const [metaRes, snapRes] = await Promise.all([
+          S.hydrateAirportsFromApi('/api/intl/airports', {
+            aliases: INTL_ALIASES,
+            defaultRadarName: 'Global Radar: Windy.com Live Satellite/Radar',
+            defaultRadarUrl: 'https://www.windy.com/?radar,2.7456,101.7099,8'
+          }).catch(function () { return null; }),
+          loadDatabaseSnapshot(false)
+        ]);
+
+        if (metaRes) {
+          airportList = metaRes.list;
+          Object.keys(metaRes.map).forEach(function (k) {
+            airports[k] = Object.assign(metaRes.map[k], airports[k] || {});
+          });
+        } else if (databaseSnapshot && databaseSnapshot.airports) {
+          airportList = Object.values(databaseSnapshot.airports);
+        }
+
+        if (snapRes && snapRes.ok && snapRes.snap) {
+          applySnapshotToAirports(snapRes.snap);
+        }
+
+        if (Object.keys(airports).length && !airports[currentAirport]) {
+          currentAirport = DEFAULT_ICAO;
+        }
+        populateIntlSelect(currentAirport);
+        renderQuickBases();
+        renderAirportView(currentAirport);
+        renderGlobalAlertBar();
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !isSyncInFlight) {
+            const snapAgeSec = getSnapshotAgeSec(databaseSnapshot);
+            const sinceLast = Date.now() - lastSyncAttemptMs;
+            if (snapAgeSec > (15 * 60) && sinceLast >= 30000) {
+              triggerCadenceSync('Tab Focus Sync', { force: true });
+            }
+          }
+        });
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
