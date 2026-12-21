@@ -60,7 +60,12 @@
       "headers": { "Cache-Control": "no-cache" }
     },
     {
-      "src": "/(app\\.css|shared\\.js|briefing\\.js|logo\\.png|favicon\\.png|manifest\\.json)",
+      "src": "/(app\\.css|shared\\.js|briefing\\.js)",
+      "dest": "/$1",
+      "headers": { "Cache-Control": "no-cache" }
+    },
+    {
+      "src": "/(logo\\.png|favicon\\.png|manifest\\.json)",
       "dest": "/$1",
       "headers": { "Cache-Control": "public, max-age=86400" }
     },

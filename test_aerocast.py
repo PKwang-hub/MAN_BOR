@@ -1282,6 +1282,20 @@ class TestInternationalAirportsAndIsolation(_IsolatedPersistenceMixin, unittest.
             self.assertEqual(len(snap_mem["airports"]), 16)
             self.assertEqual(database.load_intl_database()["last_updated_utc"], snap_mem["last_updated_utc"])
 
+    def test_optional_briefing_modules_missing_returns_503_without_crashing_core_apis(self):
+        now_utc = datetime.now(timezone.utc)
+        responder = _build_synthetic_upstream_responder(now_utc)
+        with mock.patch("urllib.request.urlopen", side_effect=responder), \
+             mock.patch.object(server, "duty_briefing", None), \
+             mock.patch.object(server, "line_notifier", None):
+            for path in ("/api/intl/airports", "/api/intl/snapshot", "/api/airports", "/api/snapshot"):
+                code, _, body = _invoke_wsgi("GET", path, {"Accept-Encoding": "gzip"})
+                self.assertEqual(code, 200, f"Expected 200 on {path} when briefing modules absent")
+                self.assertTrue(len(body) > 10)
+            code_b, _, body_b = _invoke_wsgi("GET", "/api/briefing?date=2026-12-21")
+            self.assertEqual(code_b, 503)
+            self.assertIn("not deployed", json.loads(body_b)["error"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

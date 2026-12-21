@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="logo.png">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=20261221b">
 </head>
 <body>
   <header class="topbar">
@@ -214,7 +214,7 @@
     </div>
   </main>
 
-  <script src="shared.js"></script>
+  <script src="shared.js?v=20261221b"></script>
   <script>
     (function () {
       const S = window.AeroCastShared;
@@ -230,9 +230,40 @@
       const urlParams = new URLSearchParams(window.location.search || '');
       const requestedIcaoParam = normalizeIcao(urlParams.get('icao') || '');
 
+      const FALLBACK_INTL_AIRPORTS = [
+        { icao: 'VYYY', name: 'Yangon (RGN)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 214, rwy_ident: '03/21', rwy_dimensions: '3,414m x 61m', rwy_ends: [{ ident: '21', heading: 214 }, { ident: '03', heading: 34 }], runways: [{ ident: '03/21', dimensions: '3,414m x 61m', ends: [{ ident: '21', heading: 214 }, { ident: '03', heading: 34 }] }], lat: 16.9073, lon: 96.1332 },
+        { icao: 'VVNB', name: 'Hanoi Noi Bai (HAN)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 109, rwy_ident: '11L/29R & 11R/29L', rwy_dimensions: '3,200m / 3,800m x 45m', rwy_ends: [{ ident: '11L', heading: 109 }, { ident: '29R', heading: 289 }], runways: [{ ident: '11L/29R', dimensions: '3,200m x 45m', ends: [{ ident: '11L', heading: 109 }, { ident: '29R', heading: 289 }] }, { ident: '11R/29L', dimensions: '3,800m x 45m', ends: [{ ident: '11R', heading: 109 }, { ident: '29L', heading: 289 }] }], lat: 21.2212, lon: 105.8072 },
+        { icao: 'VVDN', name: 'Da Nang (DAD)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 172, rwy_ident: '17L/35R & 17R/35L', rwy_dimensions: '3,048m / 3,500m x 45m', rwy_ends: [{ ident: '17L', heading: 172 }, { ident: '35R', heading: 352 }], runways: [{ ident: '17L/35R', dimensions: '3,048m x 45m', ends: [{ ident: '17L', heading: 172 }, { ident: '35R', heading: 352 }] }, { ident: '17R/35L', dimensions: '3,500m x 45m', ends: [{ ident: '17R', heading: 172 }, { ident: '35L', heading: 352 }] }], lat: 16.0439, lon: 108.1994 },
+        { icao: 'VDSA', name: 'Siem Reap-Angkor (SAI)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 54, rwy_ident: '05/23', rwy_dimensions: '3,600m x 45m', rwy_ends: [{ ident: '05', heading: 54 }, { ident: '23', heading: 234 }], runways: [{ ident: '05/23', dimensions: '3,600m x 45m', ends: [{ ident: '05', heading: 54 }, { ident: '23', heading: 234 }] }], lat: 13.3622, lon: 104.2231 },
+        { icao: 'VLVT', name: 'Vientiane Wattay (VTE)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 130, rwy_ident: '13/31', rwy_dimensions: '3,000m x 45m', rwy_ends: [{ ident: '13', heading: 130 }, { ident: '31', heading: 310 }], runways: [{ ident: '13/31', dimensions: '3,000m x 45m', ends: [{ ident: '13', heading: 130 }, { ident: '31', heading: 310 }] }], lat: 17.9883, lon: 102.5633 },
+        { icao: 'VVPQ', name: 'Phu Quoc (PQC)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 100, rwy_ident: '10/28', rwy_dimensions: '3,000m x 45m', rwy_ends: [{ ident: '10', heading: 100 }, { ident: '28', heading: 280 }], runways: [{ ident: '10/28', dimensions: '3,000m x 45m', ends: [{ ident: '10', heading: 100 }, { ident: '28', heading: 280 }] }], lat: 10.1698, lon: 103.9931 },
+        { icao: 'VVTS', name: 'Ho Chi Minh Tan Son Nhat (SGN)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 69, rwy_ident: '07L/25R & 07R/25L', rwy_dimensions: '3,048m / 3,800m x 45m', rwy_ends: [{ ident: '07L', heading: 69 }, { ident: '25R', heading: 249 }], runways: [{ ident: '07L/25R', dimensions: '3,048m x 45m', ends: [{ ident: '07L', heading: 69 }, { ident: '25R', heading: 249 }] }, { ident: '07R/25L', dimensions: '3,800m x 45m', ends: [{ ident: '07R', heading: 69 }, { ident: '25L', heading: 249 }] }], lat: 10.8188, lon: 106.6519 },
+        { icao: 'VVCR', name: 'Cam Ranh / Nha Trang (CXR)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 20, rwy_ident: '02L/20R & 02R/20L', rwy_dimensions: '3,048m x 45m', rwy_ends: [{ ident: '02L', heading: 20 }, { ident: '20R', heading: 200 }], runways: [{ ident: '02L/20R', dimensions: '3,048m x 45m', ends: [{ ident: '02L', heading: 20 }, { ident: '20R', heading: 200 }] }, { ident: '02R/20L', dimensions: '3,048m x 45m', ends: [{ ident: '02R', heading: 20 }, { ident: '20L', heading: 200 }] }], lat: 11.9982, lon: 109.2194 },
+        { icao: 'VDTI', name: 'Phnom Penh Techo (KTI)', region: 'CLMV (Cambodia / Laos / Myanmar / Vietnam)', rwy: 51, rwy_ident: '05/23', rwy_dimensions: '4,000m x 60m', rwy_ends: [{ ident: '05', heading: 51 }, { ident: '23', heading: 231 }], runways: [{ ident: '05/23', dimensions: '4,000m x 60m', ends: [{ ident: '05', heading: 51 }, { ident: '23', heading: 231 }] }], lat: 11.3542, lon: 104.9222 },
+        { icao: 'WMKK', name: 'Kuala Lumpur (KUL)', region: 'Malaysia & Singapore', rwy: 146, rwy_ident: '14L/32R, 14R/32L & 15/33', rwy_dimensions: '4,056m x 60m', rwy_ends: [{ ident: '14L', heading: 146 }, { ident: '32R', heading: 326 }], runways: [{ ident: '14L/32R', dimensions: '4,056m x 60m', ends: [{ ident: '14L', heading: 146 }, { ident: '32R', heading: 326 }] }, { ident: '14R/32L', dimensions: '4,056m x 60m', ends: [{ ident: '14R', heading: 146 }, { ident: '32L', heading: 326 }] }, { ident: '15/33', dimensions: '3,960m x 60m', ends: [{ ident: '15', heading: 146 }, { ident: '33', heading: 326 }] }], lat: 2.7456, lon: 101.7099 },
+        { icao: 'WMKP', name: 'Penang (PEN)', region: 'Malaysia & Singapore', rwy: 41, rwy_ident: '04/22', rwy_dimensions: '3,352m x 45m', rwy_ends: [{ ident: '04', heading: 41 }, { ident: '22', heading: 221 }], runways: [{ ident: '04/22', dimensions: '3,352m x 45m', ends: [{ ident: '04', heading: 41 }, { ident: '22', heading: 221 }] }], lat: 5.2971, lon: 100.2769 },
+        { icao: 'WSSS', name: 'Singapore Changi (SIN)', region: 'Malaysia & Singapore', rwy: 23, rwy_ident: '02L/20R, 02C/20C & 02R/20L', rwy_dimensions: '4,000m x 60m', rwy_ends: [{ ident: '02L', heading: 23 }, { ident: '20R', heading: 203 }], runways: [{ ident: '02L/20R', dimensions: '4,000m x 60m', ends: [{ ident: '02L', heading: 23 }, { ident: '20R', heading: 203 }] }, { ident: '02C/20C', dimensions: '4,000m x 60m', ends: [{ ident: '02C', heading: 23 }, { ident: '20C', heading: 203 }] }, { ident: '02R/20L', dimensions: '4,000m x 60m', ends: [{ ident: '02R', heading: 23 }, { ident: '20L', heading: 203 }] }], lat: 1.3502, lon: 103.9940 },
+        { icao: 'WMKJ', name: 'Johor Bahru Senai (JHB)', region: 'Malaysia & Singapore', rwy: 161, rwy_ident: '16/34', rwy_dimensions: '3,800m x 45m', rwy_ends: [{ ident: '16', heading: 161 }, { ident: '34', heading: 341 }], runways: [{ ident: '16/34', dimensions: '3,800m x 45m', ends: [{ ident: '16', heading: 161 }, { ident: '34', heading: 341 }] }], lat: 1.6413, lon: 103.6696 },
+        { icao: 'ZGHA', name: 'Changsha Huanghua (CSX)', region: 'Greater China & Macau', rwy: 181, rwy_ident: '18L/36R & 18R/36L', rwy_dimensions: '3,200m x 45m / 3,800m x 60m', rwy_ends: [{ ident: '18L', heading: 181 }, { ident: '36R', heading: 1 }], runways: [{ ident: '18L/36R', dimensions: '3,200m x 45m', ends: [{ ident: '18L', heading: 181 }, { ident: '36R', heading: 1 }] }, { ident: '18R/36L', dimensions: '3,800m x 60m', ends: [{ ident: '18R', heading: 181 }, { ident: '36L', heading: 1 }] }], lat: 28.1892, lon: 113.2200 },
+        { icao: 'ZUCK', name: 'Chongqing Jiangbei (CKG)', region: 'Greater China & Macau', rwy: 22, rwy_ident: '02L/20R, 02R/20L & 03/21', rwy_dimensions: '3,200m-3,800m', rwy_ends: [{ ident: '02L', heading: 22 }, { ident: '20R', heading: 202 }], runways: [{ ident: '02L/20R', dimensions: '3,200m x 45m', ends: [{ ident: '02L', heading: 22 }, { ident: '20R', heading: 202 }] }, { ident: '02R/20L', dimensions: '3,600m x 45m', ends: [{ ident: '02R', heading: 22 }, { ident: '20L', heading: 202 }] }, { ident: '03/21', dimensions: '3,800m x 60m', ends: [{ ident: '03', heading: 22 }, { ident: '21', heading: 202 }] }], lat: 29.7192, lon: 106.6417 },
+        { icao: 'VMMC', name: 'Macau (MFM)', region: 'Greater China & Macau', rwy: 164, rwy_ident: '16/34', rwy_dimensions: '3,360m x 45m', rwy_ends: [{ ident: '16', heading: 164 }, { ident: '34', heading: 344 }], runways: [{ ident: '16/34', dimensions: '3,360m x 45m', ends: [{ ident: '16', heading: 164 }, { ident: '34', heading: 344 }] }], lat: 22.1496, lon: 113.5915 }
+      ];
+
       let airports = {};
-      let airportList = [];
-      let currentAirport = requestedIcaoParam || DEFAULT_ICAO;
+      let airportList = FALLBACK_INTL_AIRPORTS.map(function (a) {
+        const entry = Object.assign({}, a, {
+          radarName: 'Global Radar: Windy.com Live Satellite/Radar',
+          radarUrl: 'https://www.windy.com/?radar,' + a.lat + ',' + a.lon + ',8',
+          actualTaf: '', latestMetar: '', latestMetarData: null, decodedTaf: null, modelSounding: null,
+          tafIsLive: false, metarIsLive: false, tafSource: '', metarSource: ''
+        });
+        airports[a.icao] = entry;
+        return entry;
+      });
+      Object.keys(INTL_ALIASES).forEach(function (alias) {
+        if (airports[INTL_ALIASES[alias]]) airports[alias] = airports[INTL_ALIASES[alias]];
+      });
+      let currentAirport = (requestedIcaoParam && airports[requestedIcaoParam]) ? requestedIcaoParam : DEFAULT_ICAO;
       let currentRadarDisplayMode = 'tactical';
       let databaseSnapshot = null;
       let lastSyncedSlotKey = '';
@@ -1224,6 +1255,9 @@
 
         updateClocks(true);
         updateCadenceLastSyncDisplay();
+        populateIntlSelect(currentAirport);
+        renderQuickBases();
+        renderAirportView(currentAirport);
         setInterval(function () { updateClocks(false); }, 1000);
 
         const [metaRes, snapRes] = await Promise.all([
@@ -1235,12 +1269,12 @@
           loadDatabaseSnapshot(false)
         ]);
 
-        if (metaRes) {
+        if (metaRes && Array.isArray(metaRes.list) && metaRes.map && !metaRes.map.VTBD) {
           airportList = metaRes.list;
           Object.keys(metaRes.map).forEach(function (k) {
             airports[k] = Object.assign(metaRes.map[k], airports[k] || {});
           });
-        } else if (databaseSnapshot && databaseSnapshot.airports) {
+        } else if (databaseSnapshot && databaseSnapshot.airports && !databaseSnapshot.airports.VTBD) {
           airportList = Object.values(databaseSnapshot.airports);
         }
 

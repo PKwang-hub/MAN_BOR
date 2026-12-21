@@ -42,10 +42,19 @@ except ImportError:
 
 try:
     import duty_briefing
+except ImportError:
+    try:
+        import aerocast_web.duty_briefing as duty_briefing
+    except ImportError:
+        duty_briefing = None  # Optional module (may be absent on partial deploys)
+
+try:
     import line_notifier
 except ImportError:
-    import aerocast_web.duty_briefing as duty_briefing
-    import aerocast_web.line_notifier as line_notifier
+    try:
+        import aerocast_web.line_notifier as line_notifier
+    except ImportError:
+        line_notifier = None  # Optional module (may be absent on partial deploys)
 
 
 PORT = int(os.environ.get("PORT", 8080))
@@ -1079,6 +1088,14 @@ def _dispatch_api_request(
 
         return "200 OK", _api_headers("application/json; charset=utf-8"), _json_bytes(data)
 
+    if clean_path in ("/api/briefing", "/api/briefing/ingest", "/api/briefing/sync_local_calendar", "/api/mel_status", "/api/mel_sync", "/api/briefing/test_line", "/api/briefing/gas_script", "/api/line_webhook"):
+        if duty_briefing is None or line_notifier is None:
+            return (
+                "503 Service Unavailable",
+                _api_headers("application/json; charset=utf-8"),
+                _json_bytes({"error": "Briefing modules not deployed (duty_briefing.py / line_notifier.py / briefing_catalog.py missing)"}),
+            )
+
     if clean_path == "/api/briefing":
         if not _check_briefing_auth(req_headers, query):
             return "401 Unauthorized", _api_headers("application/json; charset=utf-8"), _json_bytes({"error": "Invalid or missing X-Briefing-Token"})
@@ -1400,16 +1417,23 @@ def wsgi_app(environ, start_response):
         if k.startswith("HTTP_"):
             req_hdrs[k[5:].lower().replace("_", "-")] = str(v)
 
-    status_line, headers, body = _handle_request(
-        method=method,
-        clean_path=clean_path,
-        query=query,
-        if_none_match=environ.get("HTTP_IF_NONE_MATCH"),
-        if_modified_since=environ.get("HTTP_IF_MODIFIED_SINCE"),
-        accept_encoding=environ.get("HTTP_ACCEPT_ENCODING", ""),
-        body_bytes=body_bytes,
-        req_headers=req_hdrs,
-    )
+    try:
+        status_line, headers, body = _handle_request(
+            method=method,
+            clean_path=clean_path,
+            query=query,
+            if_none_match=environ.get("HTTP_IF_NONE_MATCH"),
+            if_modified_since=environ.get("HTTP_IF_MODIFIED_SINCE"),
+            accept_encoding=environ.get("HTTP_ACCEPT_ENCODING", ""),
+            body_bytes=body_bytes,
+            req_headers=req_hdrs,
+        )
+    except Exception as exc:
+        print(f"Unhandled WSGI error on {clean_path}: {exc}", file=sys.stderr)
+        status_line = "500 Internal Server Error"
+        body = _json_bytes({"error": f"{type(exc).__name__}: {exc}", "path": clean_path})
+        headers = _api_headers("application/json; charset=utf-8")
+        headers.append(("Content-Length", str(len(body))))
     start_response(status_line, headers)
     return [body] if body else []
 
